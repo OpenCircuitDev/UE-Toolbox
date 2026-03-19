@@ -1,0 +1,541 @@
+[
+  {
+    "name": "inputforge_device_scan",
+    "category": "InputForge",
+    "description": "Scan all connected USB HID devices and enrich results by matching against the InputForge device profile database.",
+    "parameters": [
+      { "name": "device_type", "type": "string", "description": "Filter by device type: hotas, flight_stick, throttle_quadrant, rudder_pedals, racing_wheel, gamepad, button_box", "required": false },
+      { "name": "vendor_id", "type": "number", "description": "Filter by USB Vendor ID (decimal)", "required": false },
+      { "name": "product_id", "type": "number", "description": "Filter by USB Product ID (decimal)", "required": false }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "inputforge_device_identify",
+    "category": "InputForge",
+    "description": "Identify a specific HID device by Vendor ID and Product ID, matching against the device profile database and returning detailed information.",
+    "parameters": [
+      { "name": "vendor_id", "type": "number", "description": "USB Vendor ID (decimal or hex)", "required": true },
+      { "name": "product_id", "type": "number", "description": "USB Product ID (decimal or hex)", "required": true }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "inputforge_device_info",
+    "category": "InputForge",
+    "description": "Get detailed device information including all axes, buttons, hats, displays, and force feedback capabilities by VID/PID or device name.",
+    "parameters": [
+      { "name": "vendor_id", "type": "number", "description": "USB Vendor ID", "required": false },
+      { "name": "product_id", "type": "number", "description": "USB Product ID", "required": false },
+      { "name": "device_name", "type": "string", "description": "Device name to search for", "required": false }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "inputforge_device_monitor",
+    "category": "InputForge",
+    "description": "Monitor a connected device's raw input reports for a specified duration and return captured data samples.",
+    "parameters": [
+      { "name": "vendor_id", "type": "number", "description": "USB Vendor ID of the device to monitor", "required": true },
+      { "name": "product_id", "type": "number", "description": "USB Product ID of the device to monitor", "required": true },
+      { "name": "duration_seconds", "type": "number", "description": "How long to monitor in seconds (1-30, default 5)", "required": false, "default": "5" },
+      { "name": "sample_interval_ms", "type": "number", "description": "Interval between reads in milliseconds (10-1000, default 100)", "required": false, "default": "100" }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "inputforge_device_platform_caps",
+    "category": "InputForge",
+    "description": "Query the current platform's input capabilities including supported input systems, HID access, display output tiers, and force feedback methods.",
+    "parameters": [
+      { "name": "platform", "type": "string", "description": "Override platform for querying capabilities: windows, macos, linux, xbox, playstation. If not specified, detects current platform.", "required": false }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "inputforge_profile_load",
+    "category": "InputForge",
+    "description": "Load a device profile from the InputForge shared device database by name or USB Vendor/Product ID.",
+    "parameters": [
+      { "name": "profile_name", "type": "string", "description": "Device profile name to look up (supports partial matching)", "required": false },
+      { "name": "vendor_id", "type": "number", "description": "USB Vendor ID (decimal). Used with product_id for exact VID/PID lookup.", "required": false, "default": "0" },
+      { "name": "product_id", "type": "number", "description": "USB Product ID (decimal). Used with vendor_id for exact VID/PID lookup.", "required": false, "default": "0" }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "inputforge_profile_create",
+    "category": "InputForge",
+    "description": "Create a new device profile in the InputForge database, optionally scanning a connected device to auto-populate axes, buttons, and hats.",
+    "parameters": [
+      { "name": "device_name", "type": "string", "description": "Human-readable device name (e.g. 'Logitech Extreme 3D Pro')", "required": true },
+      { "name": "manufacturer", "type": "string", "description": "Device manufacturer name", "required": true },
+      { "name": "device_type", "type": "string", "description": "Device category: hotas, flight_stick, throttle_quadrant, rudder_pedals, racing_wheel, gamepad, button_box, custom", "required": true },
+      { "name": "vendor_id", "type": "number", "description": "USB Vendor ID (decimal). 0 for generic profiles.", "required": false, "default": "0" },
+      { "name": "product_id", "type": "number", "description": "USB Product ID (decimal). 0 for generic profiles.", "required": false, "default": "0" },
+      { "name": "platform_notes", "type": "string", "description": "Notes about platform-specific behavior", "required": false },
+      { "name": "auto_scan", "type": "string", "description": "Set to 'true' to auto-populate axes/buttons/hats by scanning a connected device matching the VID/PID", "required": false, "default": "false" },
+      { "name": "save_to_file", "type": "string", "description": "Set to 'true' to save the profile as a JSON file in the shared device database", "required": false, "default": "true" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "inputforge_profile_edit",
+    "category": "InputForge",
+    "description": "Edit an existing device profile: rename, change type, add/remove axes, add/remove buttons, set force feedback, or update metadata.",
+    "parameters": [
+      { "name": "profile_name", "type": "string", "description": "Name of the profile to edit (supports partial matching)", "required": false },
+      { "name": "vendor_id", "type": "number", "description": "USB Vendor ID for VID/PID lookup", "required": false, "default": "0" },
+      { "name": "product_id", "type": "number", "description": "USB Product ID for VID/PID lookup", "required": false, "default": "0" },
+      { "name": "set_device_name", "type": "string", "description": "New device name", "required": false },
+      { "name": "set_device_type", "type": "string", "description": "New device type: hotas, flight_stick, throttle_quadrant, rudder_pedals, racing_wheel, gamepad, button_box, custom", "required": false },
+      { "name": "set_platform_notes", "type": "string", "description": "New platform notes", "required": false },
+      { "name": "add_axis", "type": "string", "description": "Add an axis. JSON object: {\"name\": \"...\", \"hid_usage\": \"...\", \"min_value\": 0, \"max_value\": 65535}", "required": false },
+      { "name": "remove_axis", "type": "string", "description": "Remove an axis by name (exact match)", "required": false },
+      { "name": "add_button", "type": "string", "description": "Add a button. JSON object: {\"name\": \"...\", \"button_index\": 0, \"type\": \"momentary\"}", "required": false },
+      { "name": "remove_button", "type": "string", "description": "Remove a button by name (exact match)", "required": false },
+      { "name": "set_force_feedback", "type": "string", "description": "Set force feedback. JSON: {\"enabled\": true, \"type\": \"directinput\", \"axes\": 1}", "required": false },
+      { "name": "set_metadata", "type": "string", "description": "Set metadata key-value pair. Format: 'key=value'. Comma-separated for multiple pairs.", "required": false },
+      { "name": "save_to_file", "type": "string", "description": "Save edited profile to disk. Default: true.", "required": false, "default": "true" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "inputforge_profile_list",
+    "category": "InputForge",
+    "description": "List all available device profiles in the InputForge shared database with optional filtering by type, force feedback, or display capability.",
+    "parameters": [
+      { "name": "device_type", "type": "string", "description": "Filter by device type: hotas, flight_stick, throttle_quadrant, rudder_pedals, racing_wheel, gamepad, button_box", "required": false },
+      { "name": "has_force_feedback", "type": "string", "description": "Filter to devices with force feedback: 'true' or 'false'", "required": false },
+      { "name": "has_display", "type": "string", "description": "Filter to devices with onboard displays: 'true' or 'false'", "required": false }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "inputforge_mapping_create",
+    "category": "InputForge",
+    "description": "Create a new input mapping configuration for a device and input system combination, optionally auto-populating bindings from a device profile.",
+    "parameters": [
+      { "name": "mapping_name", "type": "string", "description": "Name for this mapping configuration (e.g. 'My Flight Controls')", "required": true },
+      { "name": "device_profile", "type": "string", "description": "Name of the device profile to base this mapping on. If provided, axes and buttons are auto-populated.", "required": false },
+      { "name": "target_input_system", "type": "string", "description": "Target input system: enhanced, rawinput, legacy, unity_new, unity_old, all. Default: enhanced.", "required": false, "default": "enhanced" },
+      { "name": "target_platform", "type": "string", "description": "Target platform: windows, macos, xbox, playstation, all. Default: all.", "required": false, "default": "all" },
+      { "name": "game_genre", "type": "string", "description": "Game genre hint for default bindings: flight, racing, space, mech, custom. Default: custom.", "required": false, "default": "custom" },
+      { "name": "description", "type": "string", "description": "Optional description of this mapping", "required": false },
+      { "name": "auto_populate", "type": "string", "description": "Auto-populate axis/button bindings from device profile. Default: true.", "required": false, "default": "true" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "inputforge_mapping_edit",
+    "category": "InputForge",
+    "description": "Edit an existing input mapping by adding, modifying, or removing action bindings and updating mapping metadata.",
+    "parameters": [
+      { "name": "mapping_name", "type": "string", "description": "Name of the mapping to edit", "required": true },
+      { "name": "add_binding", "type": "string", "description": "Add a binding. JSON: {\"action_name\": \"Roll\", \"action_type\": \"axis1d\", \"device_control_path\": \"Axis/0\", \"modifiers\": [\"deadzone\"]}", "required": false },
+      { "name": "remove_binding", "type": "string", "description": "Remove a binding by action name (exact match)", "required": false },
+      { "name": "modify_binding", "type": "string", "description": "Modify an existing binding. JSON: {\"action_name\": \"Roll\", \"device_control_path\": \"Axis/2\"}. Only specified fields are changed.", "required": false },
+      { "name": "set_description", "type": "string", "description": "Update the mapping description", "required": false },
+      { "name": "set_target_system", "type": "string", "description": "Update target input system: enhanced, rawinput, legacy, unity_new, unity_old, all", "required": false },
+      { "name": "set_game_genre", "type": "string", "description": "Update game genre: flight, racing, space, mech, custom", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "inputforge_mapping_export_enhanced",
+    "category": "InputForge",
+    "description": "Export an InputForge mapping as UE5 Enhanced Input assets (UInputAction objects and UInputMappingContext) in the Content Browser.",
+    "parameters": [
+      { "name": "mapping_name", "type": "string", "description": "Name of the mapping to export", "required": true },
+      { "name": "output_path", "type": "string", "description": "Content Browser path for generated assets. Default: /Game/InputForge/Generated.", "required": false, "default": "/Game/InputForge/Generated" },
+      { "name": "context_name", "type": "string", "description": "Name for the generated UInputMappingContext. Default: derived from mapping name.", "required": false },
+      { "name": "apply_to_player", "type": "string", "description": "Apply the generated mapping context to the local player. Default: false.", "required": false, "default": "false" },
+      { "name": "priority", "type": "number", "description": "Mapping context priority (higher = takes precedence). Default: 0.", "required": false, "default": "0" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "inputforge_mapping_export_rawinput",
+    "category": "InputForge",
+    "description": "Export an InputForge mapping as UE5 RawInput plugin configuration with GenericUSBController device config (Windows only).",
+    "parameters": [
+      { "name": "mapping_name", "type": "string", "description": "Name of the mapping to export", "required": true },
+      { "name": "controller_name", "type": "string", "description": "Name for the GenericUSBController. Default: derived from mapping name.", "required": false },
+      { "name": "output_path", "type": "string", "description": "Config output path. Default: /Game/InputForge/RawInput/.", "required": false, "default": "/Game/InputForge/RawInput/" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "inputforge_mapping_export_legacy",
+    "category": "InputForge",
+    "description": "Export an InputForge mapping as UE5 Legacy Input System configuration (FInputAxisKeyMapping / FInputActionKeyMapping).",
+    "parameters": [
+      { "name": "mapping_name", "type": "string", "description": "Name of the mapping to export", "required": true },
+      { "name": "apply_immediately", "type": "string", "description": "Apply to current UInputSettings. Default: false.", "required": false, "default": "false" },
+      { "name": "clear_existing", "type": "string", "description": "Clear existing axis/action mappings before applying. Default: false.", "required": false, "default": "false" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "inputforge_mapping_export_unity",
+    "category": "InputForge",
+    "description": "Export an InputForge mapping as a Unity Input System InputActionAsset JSON file importable in Unity Editor.",
+    "parameters": [
+      { "name": "mapping_name", "type": "string", "description": "Name of the mapping to export", "required": true },
+      { "name": "action_map_name", "type": "string", "description": "Name for the Unity InputActionMap. Default: derived from mapping name.", "required": false },
+      { "name": "output_file", "type": "string", "description": "Output file path for the .inputactions JSON. Default: Content/InputForge/Exported/<mapping_name>.inputactions", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "inputforge_calibration_start",
+    "category": "InputForge",
+    "description": "Start a calibration session for a device axis, recording raw input samples to determine axis range and center position.",
+    "parameters": [
+      { "name": "device_name", "type": "string", "description": "Name of the device to calibrate (as reported by inputforge_device_scan)", "required": true },
+      { "name": "axis_index", "type": "number", "description": "Index of the axis to calibrate (0-based)", "required": true },
+      { "name": "duration_seconds", "type": "number", "description": "Duration of the calibration recording period in seconds. Default: 5.", "required": false, "default": "5" },
+      { "name": "sample_rate_hz", "type": "number", "description": "Sample rate in Hz for recording raw axis values. Default: 60.", "required": false, "default": "60" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "inputforge_calibration_apply",
+    "category": "InputForge",
+    "description": "Apply calibration settings to a device axis including dead zone, response curve, inversion, and range normalization.",
+    "parameters": [
+      { "name": "device_name", "type": "string", "description": "Name of the device to apply calibration to", "required": true },
+      { "name": "axis_index", "type": "number", "description": "Index of the axis to calibrate (0-based)", "required": true },
+      { "name": "inner_dead_zone", "type": "number", "description": "Inner dead zone (0.0-1.0). Values within this range from center snap to 0. Default: 0.05.", "required": false, "default": "0.05" },
+      { "name": "outer_dead_zone", "type": "number", "description": "Outer dead zone (0.0-1.0). Values beyond this snap to +/-1. Default: 0.98.", "required": false, "default": "0.98" },
+      { "name": "exponent", "type": "number", "description": "Response curve exponent. 1.0=linear, 2.0=quadratic, 0.5=square root. Default: 1.0.", "required": false, "default": "1.0" },
+      { "name": "s_curve_midpoint", "type": "number", "description": "S-curve midpoint (0.0-1.0). If provided, enables S-curve mode.", "required": false },
+      { "name": "s_curve_steepness", "type": "number", "description": "S-curve steepness (0.5-10.0). Default: 2.0.", "required": false, "default": "2.0" },
+      { "name": "inverted", "type": "string", "description": "Invert the axis output. Default: false.", "required": false, "default": "false" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "inputforge_calibration_preview",
+    "category": "InputForge",
+    "description": "Preview how a calibration curve transforms input values without applying changes, returning a table of raw-to-calibrated value pairs.",
+    "parameters": [
+      { "name": "inner_dead_zone", "type": "number", "description": "Inner dead zone (0.0-1.0). Default: 0.05.", "required": false, "default": "0.05" },
+      { "name": "outer_dead_zone", "type": "number", "description": "Outer dead zone (0.0-1.0). Default: 0.98.", "required": false, "default": "0.98" },
+      { "name": "exponent", "type": "number", "description": "Response curve exponent. 1.0=linear, 2.0=quadratic, 0.5=square root. Default: 1.0.", "required": false, "default": "1.0" },
+      { "name": "s_curve_midpoint", "type": "number", "description": "S-curve midpoint (0.0-1.0). If provided, enables S-curve mode.", "required": false },
+      { "name": "s_curve_steepness", "type": "number", "description": "S-curve steepness (0.5-10.0). Default: 2.0.", "required": false, "default": "2.0" },
+      { "name": "inverted", "type": "string", "description": "Invert the axis output. Default: false.", "required": false, "default": "false" },
+      { "name": "sensitivity", "type": "number", "description": "Sensitivity multiplier. Default: 1.0.", "required": false, "default": "1.0" },
+      { "name": "test_values", "type": "string", "description": "Comma-separated raw values to transform (e.g. '0.0,0.25,0.5,0.75,1.0'). Default: 11 evenly spaced values.", "required": false }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "inputforge_calibration_reset",
+    "category": "InputForge",
+    "description": "Reset calibration for a device axis to defaults (linear curve, no dead zone, no inversion). Can reset a single axis or all axes.",
+    "parameters": [
+      { "name": "device_name", "type": "string", "description": "Name of the device to reset calibration for", "required": true },
+      { "name": "axis_index", "type": "string", "description": "Index of the axis to reset (0-based), or 'all' to reset all axes on the device", "required": true, "default": "all" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "inputforge_display_connect",
+    "category": "InputForge",
+    "description": "Connect to a HOTAS device display, auto-detecting the best available driver tier (SimConnect, HID, SimHub, DirectOutput).",
+    "parameters": [
+      { "name": "device_name", "type": "string", "description": "Name of the device to connect to (e.g. 'Turtle Beach VelocityOne Flight')", "required": true },
+      { "name": "driver_tier", "type": "string", "description": "Preferred driver tier: auto, simconnect, hid, simhub, directoutput. Default: auto.", "required": false, "default": "auto" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "inputforge_display_disconnect",
+    "category": "InputForge",
+    "description": "Disconnect from a device display, stopping all telemetry updates and releasing the driver connection.",
+    "parameters": [
+      { "name": "device_name", "type": "string", "description": "Name of the device to disconnect from", "required": true }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "inputforge_display_send_page",
+    "category": "InputForge",
+    "description": "Send a display page to a connected device with text overlays, telemetry data fields, and templates for instrument panels.",
+    "parameters": [
+      { "name": "device_name", "type": "string", "description": "Name of the connected device", "required": true },
+      { "name": "page_index", "type": "string", "description": "Page index (0-based)", "required": true, "default": "0" },
+      { "name": "template", "type": "string", "description": "Page template: telemetry, nav, engine, custom. Default: custom.", "required": false, "default": "custom" },
+      { "name": "title", "type": "string", "description": "Page title text displayed at the top", "required": false },
+      { "name": "fields", "type": "string", "description": "JSON array of field objects: [{\"label\": \"Speed\", \"value\": \"250\", \"unit\": \"kts\"}, ...]", "required": false },
+      { "name": "text_overlay", "type": "string", "description": "Raw text to display on the page for simple text output", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "inputforge_display_set_page",
+    "category": "InputForge",
+    "description": "Set the active display page on a connected device, switching which page is shown on the LCD/OLED display.",
+    "parameters": [
+      { "name": "device_name", "type": "string", "description": "Name of the connected device", "required": true },
+      { "name": "page_index", "type": "string", "description": "Page index to activate (0-based)", "required": true, "default": "0" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "inputforge_display_telemetry",
+    "category": "InputForge",
+    "description": "Push real-time telemetry data to a connected device display, updating the active page with current flight/sim values.",
+    "parameters": [
+      { "name": "device_name", "type": "string", "description": "Name of the connected device", "required": true },
+      { "name": "data", "type": "string", "description": "JSON object with field:value pairs, e.g. {\"speed\": 250, \"altitude\": 15000, \"heading\": 270}", "required": true }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "inputforge_display_list",
+    "category": "InputForge",
+    "description": "List all devices with display capabilities from the device database, their connection status, available driver tiers, and display specifications.",
+    "parameters": [
+      { "name": "connected_only", "type": "string", "description": "If 'true', only list devices that are currently connected. Default: false.", "required": false, "default": "false" }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "inputforge_ff_capabilities",
+    "category": "InputForge",
+    "description": "Connect to a device's force feedback system and query its capabilities including supported effect types, axis count, and max simultaneous effects.",
+    "parameters": [
+      { "name": "device_name", "type": "string", "description": "Name of the device to query force feedback capabilities for", "required": true },
+      { "name": "driver", "type": "string", "description": "Force feedback driver: auto, directinput, xinput, hid, gameinput, dualsense. Default: auto.", "required": false, "default": "auto" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "inputforge_ff_test",
+    "category": "InputForge",
+    "description": "Play a force feedback effect on a connected device for testing purposes, supporting constant, spring, damper, periodic, and rumble effects.",
+    "parameters": [
+      { "name": "device_name", "type": "string", "description": "Name of the connected device", "required": true },
+      { "name": "effect_type", "type": "string", "description": "Type of force effect: constant, spring, damper, friction, sine, square, triangle, sawtooth_up, sawtooth_down, rumble", "required": true },
+      { "name": "magnitude", "type": "number", "description": "Effect magnitude from 0.0 (none) to 1.0 (full). Default: 0.5.", "required": false, "default": "0.5" },
+      { "name": "duration", "type": "number", "description": "Duration in seconds. 0 = infinite. Default: 1.0.", "required": false, "default": "1.0" },
+      { "name": "frequency", "type": "number", "description": "Frequency in Hz for periodic effects. Default: 0.", "required": false, "default": "0" },
+      { "name": "attack_time", "type": "number", "description": "Fade-in time in seconds. Default: 0.", "required": false, "default": "0" },
+      { "name": "fade_time", "type": "number", "description": "Fade-out time in seconds. Default: 0.", "required": false, "default": "0" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "inputforge_ff_create_effect",
+    "category": "InputForge",
+    "description": "Configure global force feedback settings for a device including master gain, auto-centering spring, and list supported effect types.",
+    "parameters": [
+      { "name": "device_name", "type": "string", "description": "Name of the connected device", "required": true },
+      { "name": "gain", "type": "number", "description": "Global force gain (master strength) from 0.0 (off) to 1.0 (full)", "required": false },
+      { "name": "auto_center", "type": "string", "description": "Enable or disable the auto-centering spring: true or false", "required": false },
+      { "name": "auto_center_strength", "type": "number", "description": "Strength of the auto-centering spring from 0.0 to 1.0", "required": false },
+      { "name": "list_effects", "type": "string", "description": "Set to 'true' to list all supported effect types for the device driver", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "inputforge_ff_bind_event",
+    "category": "InputForge",
+    "description": "Stop force feedback effects on a connected device, either a specific effect by ID or all active effects.",
+    "parameters": [
+      { "name": "device_name", "type": "string", "description": "Name of the connected device", "required": true },
+      { "name": "effect_id", "type": "number", "description": "ID of a specific effect to stop (as returned by inputforge_ff_test). Omit to stop all effects.", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "inputforge_rebind_start",
+    "category": "InputForge",
+    "description": "Start listening for input to rebind a specific action; the next detected input will be assigned to the specified action.",
+    "parameters": [
+      { "name": "mapping_name", "type": "string", "description": "Name of the mapping containing the action to rebind", "required": true },
+      { "name": "action_name", "type": "string", "description": "Name of the action to rebind (e.g. 'Pitch', 'FirePrimary')", "required": true },
+      { "name": "timeout_seconds", "type": "number", "description": "Seconds to listen before timing out. Default: 5.", "required": false, "default": "5" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "inputforge_rebind_load",
+    "category": "InputForge",
+    "description": "Load bindings from a previously saved JSON file, replacing the current bindings in the specified mapping.",
+    "parameters": [
+      { "name": "mapping_name", "type": "string", "description": "Name of the mapping to load bindings into", "required": true },
+      { "name": "file_path", "type": "string", "description": "Path to the JSON bindings file", "required": true }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "inputforge_rebind_save",
+    "category": "InputForge",
+    "description": "Save current bindings (including runtime rebinds) to a JSON file that can be loaded later with inputforge_rebind_load.",
+    "parameters": [
+      { "name": "mapping_name", "type": "string", "description": "Name of the mapping to save", "required": true },
+      { "name": "file_path", "type": "string", "description": "Output JSON file path. Default: Saved/InputForge/<mapping_name>_bindings.json.", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "inputforge_rebind_cancel",
+    "category": "InputForge",
+    "description": "Cancel an active rebind listen operation, stopping the listen and reverting to the previous binding.",
+    "parameters": [
+      { "name": "mapping_name", "type": "string", "description": "Name of the mapping with the active rebind", "required": true }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "inputforge_rebind_reset",
+    "category": "InputForge",
+    "description": "Reset a binding to its default value, or pass 'all' as action_name to reset all bindings in the mapping.",
+    "parameters": [
+      { "name": "mapping_name", "type": "string", "description": "Name of the mapping to reset bindings in", "required": true },
+      { "name": "action_name", "type": "string", "description": "Name of the action to reset, or 'all' to reset all bindings", "required": true }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "inputforge_ui_gen_rebind_screen",
+    "category": "InputForge",
+    "description": "Generate a complete rebinding screen UMG widget Blueprint with pre-configured action rows, save/load/reset buttons, and optional axis visualizer.",
+    "parameters": [
+      { "name": "mapping_name", "type": "string", "description": "Name of the mapping to generate the rebinding screen for", "required": true },
+      { "name": "widget_name", "type": "string", "description": "Name for the generated widget Blueprint. Default: WBP_Rebind_<MappingName>.", "required": false },
+      { "name": "output_path", "type": "string", "description": "Content Browser path for the generated widget. Default: /Game/InputForge/UI/.", "required": false, "default": "/Game/InputForge/UI/" },
+      { "name": "style", "type": "string", "description": "UI style preset: minimal, full, compact. Default: full.", "required": false, "default": "full" },
+      { "name": "include_axis_visualizer", "type": "string", "description": "Embed an axis visualizer panel in the rebinding screen. Default: true.", "required": false, "default": "true" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "inputforge_ui_gen_axis_visualizer",
+    "category": "InputForge",
+    "description": "Generate an axis visualizer widget showing live input axis values as animated bars for the specified device.",
+    "parameters": [
+      { "name": "device_name", "type": "string", "description": "Name of the device to visualize axes for", "required": true },
+      { "name": "axis_count", "type": "number", "description": "Number of axes to display. Default: auto-detect from device profile.", "required": false },
+      { "name": "show_calibrated", "type": "string", "description": "Show calibrated values instead of raw. Default: true.", "required": false, "default": "true" },
+      { "name": "widget_name", "type": "string", "description": "Name for the generated widget. Default: WBP_AxisViz_<DeviceName>.", "required": false },
+      { "name": "output_path", "type": "string", "description": "Content Browser path for the generated widget. Default: /Game/InputForge/UI/.", "required": false, "default": "/Game/InputForge/UI/" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "inputforge_ui_gen_button_tester",
+    "category": "InputForge",
+    "description": "Generate a button tester widget showing button press states as lit/unlit indicator lights for the specified device.",
+    "parameters": [
+      { "name": "device_name", "type": "string", "description": "Name of the device to test buttons for", "required": true },
+      { "name": "button_count", "type": "number", "description": "Number of buttons to display. Default: auto-detect from device profile.", "required": false },
+      { "name": "widget_name", "type": "string", "description": "Name for the generated widget. Default: WBP_ButtonTest_<DeviceName>.", "required": false },
+      { "name": "output_path", "type": "string", "description": "Content Browser path for the generated widget. Default: /Game/InputForge/UI/.", "required": false, "default": "/Game/InputForge/UI/" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "inputforge_ui_gen_input_overlay",
+    "category": "InputForge",
+    "description": "Generate a debug overlay widget showing all current input values (axes, buttons, hats) in real-time at a screen corner.",
+    "parameters": [
+      { "name": "device_name", "type": "string", "description": "Name of the device to show overlay for", "required": true },
+      { "name": "show_axes", "type": "string", "description": "Show axis value bars. Default: true.", "required": false, "default": "true" },
+      { "name": "show_buttons", "type": "string", "description": "Show button press indicators. Default: true.", "required": false, "default": "true" },
+      { "name": "show_hats", "type": "string", "description": "Show hat switch direction indicator. Default: true.", "required": false, "default": "true" },
+      { "name": "position", "type": "string", "description": "Screen position: top_left, top_right, bottom_left, bottom_right. Default: top_right.", "required": false, "default": "top_right" },
+      { "name": "widget_name", "type": "string", "description": "Name for the generated widget. Default: WBP_InputOverlay_<DeviceName>.", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "inputforge_preset_save",
+    "category": "InputForge",
+    "description": "Save a mapping configuration as a reusable preset to the shared preset library for later use or cross-project sharing.",
+    "parameters": [
+      { "name": "mapping_name", "type": "string", "description": "Name of the active mapping to save as a preset", "required": true },
+      { "name": "preset_name", "type": "string", "description": "Name for the saved preset file (without .json extension)", "required": true },
+      { "name": "category", "type": "string", "description": "Preset category: flight, racing, space, mech, general. Default: general.", "required": false, "default": "general" },
+      { "name": "description", "type": "string", "description": "Description of this preset", "required": false },
+      { "name": "tags", "type": "string", "description": "Comma-separated tags for searchability (e.g. 'hotas,combat,arcade')", "required": false },
+      { "name": "overwrite", "type": "string", "description": "Set to 'true' to overwrite an existing preset with the same name. Default: false.", "required": false, "default": "false" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "inputforge_preset_load",
+    "category": "InputForge",
+    "description": "Load a mapping preset from the shared library into the active session.",
+    "parameters": [
+      { "name": "preset_name", "type": "string", "description": "Name of the preset to load (without .json extension)", "required": true },
+      { "name": "mapping_name", "type": "string", "description": "Name to assign the loaded mapping in the session. Defaults to the preset name.", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "inputforge_preset_list",
+    "category": "InputForge",
+    "description": "List available mapping presets in the shared library with optional filtering by category, tag, device type, or search term.",
+    "parameters": [
+      { "name": "category", "type": "string", "description": "Filter by category: flight, racing, space, mech, general", "required": false },
+      { "name": "tag", "type": "string", "description": "Filter by tag (presets containing this tag are returned)", "required": false },
+      { "name": "device_type", "type": "string", "description": "Filter by device type mentioned in the preset (e.g. hotas, gamepad)", "required": false },
+      { "name": "search", "type": "string", "description": "Search preset names and descriptions (case-insensitive substring match)", "required": false }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "inputforge_preset_delete",
+    "category": "InputForge",
+    "description": "Delete a mapping preset from the shared library, requiring explicit confirmation to prevent accidental deletion.",
+    "parameters": [
+      { "name": "preset_name", "type": "string", "description": "Name of the preset to delete (without .json extension)", "required": true },
+      { "name": "confirm", "type": "string", "description": "Must be 'yes' to actually delete the preset (safety measure)", "required": true }
+    ],
+    "annotations": { "readOnly": false, "destructive": true, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "inputforge_session_status",
+    "category": "InputForge",
+    "description": "Get the current InputForge session status including connected devices, active mappings, calibration state, display connections, and force feedback state.",
+    "parameters": [
+      { "name": "verbose", "type": "string", "description": "Set to 'true' to include full binding details for each active mapping. Default: false.", "required": false, "default": "false" }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "inputforge_session_export",
+    "category": "InputForge",
+    "description": "Export the entire current InputForge session (all mappings, calibrations, device configs) as a single JSON bundle for later import.",
+    "parameters": [
+      { "name": "output_path", "type": "string", "description": "File path for the exported session bundle. Default: Content/InputForge/Sessions/<timestamp>.json.", "required": false },
+      { "name": "include_device_profiles", "type": "string", "description": "Set to 'true' to embed full device profiles in the export. Default: false.", "required": false, "default": "false" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "inputforge_session_import",
+    "category": "InputForge",
+    "description": "Import a previously exported session bundle, restoring all mappings and configurations with optional merge or replace.",
+    "parameters": [
+      { "name": "file_path", "type": "string", "description": "Path to the session bundle JSON file", "required": true },
+      { "name": "merge", "type": "string", "description": "Set to 'true' to merge with current session, 'false' to replace. Default: false.", "required": false, "default": "false" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "inputforge_session_reset",
+    "category": "InputForge",
+    "description": "Reset the InputForge session, clearing all active mappings and calibrations with explicit confirmation required.",
+    "parameters": [
+      { "name": "confirm", "type": "string", "description": "Must be 'yes' to actually reset the session (safety measure)", "required": true },
+      { "name": "keep_device_connections", "type": "string", "description": "Set to 'true' to keep HID device connections active after reset. Default: true.", "required": false, "default": "true" }
+    ],
+    "annotations": { "readOnly": false, "destructive": true, "idempotent": false, "openWorld": false }
+  }
+]

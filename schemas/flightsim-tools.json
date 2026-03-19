@@ -1,0 +1,1681 @@
+[
+  {
+    "name": "fs_weather_metar_parse",
+    "category": "FlightSim",
+    "description": "Parse a METAR or TAF string into structured weather data including wind, visibility, ceiling, temperature, dewpoint, altimeter setting, and significant weather phenomena. Supports standard ICAO METAR format and US TAF extensions.",
+    "parameters": [
+      {
+        "name": "metar_string",
+        "type": "string",
+        "description": "Raw METAR or TAF string to parse (e.g., KJFK 151856Z 31012G18KT 10SM FEW250 M04/M17 A3042)",
+        "required": true
+      },
+      {
+        "name": "include_taf",
+        "type": "boolean",
+        "description": "If true and input contains TAF data, parse forecast groups as well",
+        "required": false,
+        "default": "false"
+      }
+    ],
+    "annotations": {
+      "readOnly": true,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "fs_weather_fetch_real",
+    "category": "FlightSim",
+    "description": "Fetch live real-world weather data for a given ICAO airport code from NOAA or AVWX weather services. Returns current METAR, TAF, and decoded conditions including wind, visibility, cloud layers, temperature, and pressure.",
+    "parameters": [
+      {
+        "name": "icao_code",
+        "type": "string",
+        "description": "ICAO airport identifier (e.g., KJFK, EGLL, RJTT)",
+        "required": true
+      },
+      {
+        "name": "source",
+        "type": "string",
+        "description": "Weather data source: avwx or noaa",
+        "required": false,
+        "default": "avwx"
+      }
+    ],
+    "annotations": {
+      "readOnly": true,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": true
+    }
+  },
+  {
+    "name": "fs_weather_generate",
+    "category": "FlightSim",
+    "description": "Generate procedural weather profiles for simulation scenarios. Can create random weather, season-appropriate conditions, or specific profiles like IFR, thunderstorm, or clear day. Uses latitude and season to generate realistic temperature, pressure, and cloud distributions.",
+    "parameters": [
+      {
+        "name": "profile",
+        "type": "string",
+        "description": "Weather profile preset: random, clear, overcast, ifr, mvfr, thunderstorm, winter_storm, fog, or custom",
+        "required": false,
+        "default": "random"
+      },
+      {
+        "name": "season",
+        "type": "string",
+        "description": "Season for weather generation: spring, summer, autumn, winter",
+        "required": false
+      },
+      {
+        "name": "latitude",
+        "type": "number",
+        "description": "Latitude in degrees for climate-appropriate weather generation (-90 to 90)",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": true,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "fs_weather_wind_model",
+    "category": "FlightSim",
+    "description": "Configure a multi-layer wind model including surface winds, wind shear, and jet stream. Wind direction and speed vary with altitude according to configurable profiles. Supports gusts, wind shifts, and thermal convective patterns.",
+    "parameters": [
+      {
+        "name": "surface_dir_deg",
+        "type": "number",
+        "description": "Surface wind direction in degrees true (0-360)",
+        "required": true
+      },
+      {
+        "name": "surface_speed_kts",
+        "type": "number",
+        "description": "Surface wind speed in knots",
+        "required": true
+      },
+      {
+        "name": "gust_speed_kts",
+        "type": "number",
+        "description": "Maximum gust speed in knots. Set to 0 for no gusts.",
+        "required": false
+      },
+      {
+        "name": "shear_altitude_ft",
+        "type": "number",
+        "description": "Altitude in feet where wind shear layer begins",
+        "required": false
+      },
+      {
+        "name": "jet_stream_speed_kts",
+        "type": "number",
+        "description": "Jet stream core speed in knots (typically FL300-FL400)",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "fs_weather_turbulence",
+    "category": "FlightSim",
+    "description": "Configure turbulence models for flight simulation. Supports clear-air turbulence (CAT), mountain wave, thermal convective, and convective (thunderstorm) turbulence types with configurable intensity and altitude ranges.",
+    "parameters": [
+      {
+        "name": "type",
+        "type": "string",
+        "description": "Turbulence type: cat, mountain_wave, thermal, or convective",
+        "required": true
+      },
+      {
+        "name": "intensity",
+        "type": "string",
+        "description": "Turbulence intensity: light, moderate, or severe",
+        "required": false
+      },
+      {
+        "name": "altitude_range_ft",
+        "type": "string",
+        "description": "Altitude range as min-max (e.g., 20000-40000) where turbulence is active",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "fs_weather_atmosphere",
+    "category": "FlightSim",
+    "description": "Calculate ISA (International Standard Atmosphere) properties at a given altitude with optional ISA deviation. Returns temperature, pressure, density, speed of sound, and viscosity. Used for performance calculations and flight model initialization.",
+    "parameters": [
+      {
+        "name": "altitude_ft",
+        "type": "number",
+        "description": "Altitude in feet above mean sea level",
+        "required": true
+      },
+      {
+        "name": "isa_deviation_c",
+        "type": "number",
+        "description": "ISA temperature deviation in degrees Celsius (positive = warmer than standard)",
+        "required": false,
+        "default": "0"
+      }
+    ],
+    "annotations": {
+      "readOnly": true,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "fs_weather_density_alt",
+    "category": "FlightSim",
+    "description": "Calculate density altitude from field elevation, altimeter setting, and temperature. Returns density altitude, pressure altitude, density ratio, and performance impact estimates for takeoff distance and rate of climb.",
+    "parameters": [
+      {
+        "name": "field_elevation_ft",
+        "type": "number",
+        "description": "Field elevation in feet MSL",
+        "required": true
+      },
+      {
+        "name": "altimeter_hpa",
+        "type": "number",
+        "description": "Altimeter setting in hectopascals (QNH)",
+        "required": true
+      },
+      {
+        "name": "temperature_c",
+        "type": "number",
+        "description": "Outside air temperature in degrees Celsius",
+        "required": true
+      }
+    ],
+    "annotations": {
+      "readOnly": true,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "fs_weather_apply_fdm",
+    "category": "FlightSim",
+    "description": "Apply weather effects to the active flight dynamics model. Injects wind vectors, turbulence perturbations, and density corrections into the FDM runtime. Requires an active session with initialized weather and flight model.",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Active FlightSim session identifier",
+        "required": true
+      },
+      {
+        "name": "apply_wind",
+        "type": "boolean",
+        "description": "Apply wind model forces to FDM",
+        "required": false,
+        "default": "true"
+      },
+      {
+        "name": "apply_turbulence",
+        "type": "boolean",
+        "description": "Apply turbulence perturbations to FDM",
+        "required": false,
+        "default": "true"
+      },
+      {
+        "name": "apply_density",
+        "type": "boolean",
+        "description": "Apply density altitude corrections to engine and aerodynamic models",
+        "required": false,
+        "default": "true"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "fs_terrain_import_srtm",
+    "category": "FlightSim",
+    "description": "Import SRTM (Shuttle Radar Topography Mission) or DEM elevation data for a geographic bounding box. Downloads and caches elevation tiles, stitches them into a unified heightmap, and stores in the session terrain database.",
+    "parameters": [
+      {
+        "name": "lat_min",
+        "type": "number",
+        "description": "Southern latitude boundary in degrees (-90 to 90)",
+        "required": true
+      },
+      {
+        "name": "lon_min",
+        "type": "number",
+        "description": "Western longitude boundary in degrees (-180 to 180)",
+        "required": true
+      },
+      {
+        "name": "lat_max",
+        "type": "number",
+        "description": "Northern latitude boundary in degrees (-90 to 90)",
+        "required": true
+      },
+      {
+        "name": "lon_max",
+        "type": "number",
+        "description": "Eastern longitude boundary in degrees (-180 to 180)",
+        "required": true
+      },
+      {
+        "name": "resolution",
+        "type": "string",
+        "description": "SRTM resolution: 1arc (30m) or 3arc (90m)",
+        "required": false,
+        "default": "1arc"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "fs_terrain_generate_mesh",
+    "category": "FlightSim",
+    "description": "Generate a terrain mesh from imported elevation data with configurable LOD levels. Creates a multi-resolution mesh hierarchy suitable for real-time rendering. Supports texture draping and landclass overlay.",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Active FlightSim session identifier with imported terrain data",
+        "required": true
+      },
+      {
+        "name": "lod_levels",
+        "type": "number",
+        "description": "Number of LOD levels to generate (1-8)",
+        "required": false,
+        "default": "4"
+      },
+      {
+        "name": "mesh_resolution",
+        "type": "number",
+        "description": "Base mesh resolution in vertices per side (64, 128, 256, 512)",
+        "required": false,
+        "default": "256"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "fs_nav_airport_create",
+    "category": "FlightSim",
+    "description": "Create a new airport definition with runways, taxiways, and ramp positions. Generates runway geometry with configurable surface type, lighting, and approach aids. Supports multiple runways with configurable headings and dimensions.",
+    "parameters": [
+      {
+        "name": "icao",
+        "type": "string",
+        "description": "ICAO airport identifier (4 characters, e.g., KJFK)",
+        "required": true
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "description": "Human-readable airport name",
+        "required": true
+      },
+      {
+        "name": "latitude",
+        "type": "number",
+        "description": "Airport reference point latitude in degrees",
+        "required": true
+      },
+      {
+        "name": "longitude",
+        "type": "number",
+        "description": "Airport reference point longitude in degrees",
+        "required": true
+      },
+      {
+        "name": "elevation_ft",
+        "type": "number",
+        "description": "Airport elevation in feet MSL",
+        "required": true
+      },
+      {
+        "name": "runways",
+        "type": "string",
+        "description": "JSON string defining runways: [{heading, length_ft, width_ft, surface, ils}]",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "fs_nav_airport_import",
+    "category": "FlightSim",
+    "description": "Import an airport definition from X-Plane apt.dat format or MSFS BGL scenery files. Parses runway, taxiway, apron, and navaid data into the session navigation database. Supports apt.dat version 1100+ and MSFS SDK BGL format.",
+    "parameters": [
+      {
+        "name": "file_path",
+        "type": "string",
+        "description": "Path to the apt.dat or BGL file to import",
+        "required": true
+      },
+      {
+        "name": "format",
+        "type": "string",
+        "description": "Import format: apt_dat (X-Plane) or bgl (MSFS)",
+        "required": false,
+        "default": "apt_dat"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "fs_nav_navaid_db",
+    "category": "FlightSim",
+    "description": "Manage the navigation aid database including VOR, NDB, DME, ILS localizer/glideslope, and TACAN stations. Supports adding, removing, listing, and querying navaids by type, identifier, frequency, or geographic area.",
+    "parameters": [
+      {
+        "name": "action",
+        "type": "string",
+        "description": "Database action: add, remove, list, or query",
+        "required": true
+      },
+      {
+        "name": "navaid_type",
+        "type": "string",
+        "description": "Navaid type: vor, ndb, dme, ils, tacan",
+        "required": false
+      },
+      {
+        "name": "identifier",
+        "type": "string",
+        "description": "Navaid identifier (e.g., JFK, BOS)",
+        "required": false
+      },
+      {
+        "name": "frequency_mhz",
+        "type": "number",
+        "description": "Navaid frequency in MHz (VOR: 108.0-117.95, NDB: 0.19-1.75, ILS: 108.1-111.95)",
+        "required": false
+      },
+      {
+        "name": "latitude",
+        "type": "number",
+        "description": "Navaid latitude in degrees (for add or geographic query)",
+        "required": false
+      },
+      {
+        "name": "longitude",
+        "type": "number",
+        "description": "Navaid longitude in degrees (for add or geographic query)",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "fs_nav_airway_define",
+    "category": "FlightSim",
+    "description": "Define airways (jet routes and victor airways) with RNAV waypoints. Creates named airways with sequenced waypoints, altitude constraints, and directionality. Supports both high-altitude (jet) and low-altitude (victor) airways.",
+    "parameters": [
+      {
+        "name": "airway_id",
+        "type": "string",
+        "description": "Airway identifier (e.g., J80, V16, T292)",
+        "required": true
+      },
+      {
+        "name": "waypoints",
+        "type": "string",
+        "description": "JSON string of ordered waypoints: [{id, lat, lon, type}] where type is vor, ndb, fix, or rnav",
+        "required": true
+      },
+      {
+        "name": "altitude_min_ft",
+        "type": "number",
+        "description": "Minimum en-route altitude in feet (MEA)",
+        "required": false
+      },
+      {
+        "name": "altitude_max_ft",
+        "type": "number",
+        "description": "Maximum authorized altitude in feet",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "fs_nav_procedure_create",
+    "category": "FlightSim",
+    "description": "Create instrument flight procedures: SIDs (Standard Instrument Departures), STARs (Standard Terminal Arrival Routes), and instrument approach procedures. Defines waypoint sequences with altitude, speed, and course constraints.",
+    "parameters": [
+      {
+        "name": "airport_icao",
+        "type": "string",
+        "description": "ICAO code of the airport this procedure belongs to",
+        "required": true
+      },
+      {
+        "name": "procedure_type",
+        "type": "string",
+        "description": "Procedure type: sid, star, or approach",
+        "required": true
+      },
+      {
+        "name": "procedure_name",
+        "type": "string",
+        "description": "Procedure name (e.g., RNAV RWY 22L, CANARSIE TWO)",
+        "required": true
+      },
+      {
+        "name": "runway",
+        "type": "string",
+        "description": "Associated runway designator (e.g., 22L, 04R)",
+        "required": true
+      },
+      {
+        "name": "waypoints",
+        "type": "string",
+        "description": "JSON string of procedure waypoints: [{id, lat, lon, alt_constraint, speed_constraint, leg_type}]",
+        "required": true
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "fs_nav_validate",
+    "category": "FlightSim",
+    "description": "Validate the navigation database for integrity and consistency. Checks airway connectivity, navaid frequency conflicts, procedure waypoint references, runway alignment with magnetic variation, and ILS glideslope geometry.",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "FlightSim session identifier to validate (validates all nav data if omitted)",
+        "required": false
+      },
+      {
+        "name": "check_connectivity",
+        "type": "boolean",
+        "description": "Check that all airway segments connect properly",
+        "required": false,
+        "default": "true"
+      },
+      {
+        "name": "check_frequencies",
+        "type": "boolean",
+        "description": "Check for navaid frequency conflicts within reception range",
+        "required": false,
+        "default": "true"
+      }
+    ],
+    "annotations": {
+      "readOnly": true,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "fs_instrument_pfd_generate",
+    "category": "FlightSim",
+    "description": "Generate a glass cockpit Primary Flight Display (PFD) widget with attitude indicator, airspeed tape, altitude tape, vertical speed indicator, heading indicator, and flight mode annunciator. Configurable for GA, airliner, or military aircraft types.",
+    "parameters": [
+      {
+        "name": "aircraft_type",
+        "type": "string",
+        "description": "Aircraft type for PFD layout: ga, airliner, or military",
+        "required": false,
+        "default": "ga"
+      },
+      {
+        "name": "show_fma",
+        "type": "boolean",
+        "description": "Show Flight Mode Annunciator bar at top of PFD",
+        "required": false,
+        "default": "true"
+      },
+      {
+        "name": "show_minimums",
+        "type": "boolean",
+        "description": "Show decision height/minimum descent altitude indicator",
+        "required": false,
+        "default": "true"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "fs_instrument_mfd_generate",
+    "category": "FlightSim",
+    "description": "Generate a Multi-Function Display (MFD) with configurable pages including navigation map, engine parameters, synoptic system diagrams, and weather radar. Supports page cycling and cursor control for interactive menus.",
+    "parameters": [
+      {
+        "name": "pages",
+        "type": "string",
+        "description": "Comma-separated list of MFD pages: nav, eng, sys, wx, chkl, fpl",
+        "required": false,
+        "default": "nav,eng,sys,wx"
+      },
+      {
+        "name": "default_page",
+        "type": "string",
+        "description": "Default active page on startup",
+        "required": false,
+        "default": "nav"
+      },
+      {
+        "name": "size",
+        "type": "string",
+        "description": "Display resolution as WxH (e.g., 640x480, 1024x768)",
+        "required": false,
+        "default": "640x480"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "fs_instrument_engine_generate",
+    "category": "FlightSim",
+    "description": "Generate an engine gauge cluster with configurable instruments based on engine type. Piston: RPM, manifold pressure, CHT, EGT, oil temp/pressure, fuel flow. Turboprop: torque, ITT, prop RPM, Ng. Jet: N1, N2, EGT, fuel flow.",
+    "parameters": [
+      {
+        "name": "engine_count",
+        "type": "number",
+        "description": "Number of engines (1-4)",
+        "required": false,
+        "default": "1"
+      },
+      {
+        "name": "engine_type",
+        "type": "string",
+        "description": "Engine type: piston, turboprop, or jet",
+        "required": false,
+        "default": "piston"
+      },
+      {
+        "name": "show_egt",
+        "type": "boolean",
+        "description": "Show EGT/ITT gauge per engine",
+        "required": false,
+        "default": "true"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "fs_instrument_fms_generate",
+    "category": "FlightSim",
+    "description": "Generate an FMS/CDU (Flight Management System / Control Display Unit) mockup with line-select keys, scratchpad, and page navigation. Simulates Garmin, Collins Pro Line, or Honeywell FMC page structures with flight plan, performance, and nav pages.",
+    "parameters": [
+      {
+        "name": "fms_type",
+        "type": "string",
+        "description": "FMS manufacturer style: garmin, collins, or honeywell",
+        "required": false,
+        "default": "garmin"
+      },
+      {
+        "name": "scratchpad_lines",
+        "type": "number",
+        "description": "Number of scratchpad display lines (4-14)",
+        "required": false,
+        "default": "6"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "fs_instrument_autopilot_panel",
+    "category": "FlightSim",
+    "description": "Generate an autopilot mode control panel with configurable modes. Renders pushbutton/rotary-knob panel for heading, altitude, vertical speed, navigation, approach, and back-course modes with annunciator lights.",
+    "parameters": [
+      {
+        "name": "modes",
+        "type": "string",
+        "description": "Comma-separated AP modes: hdg, alt, vs, nav, apr, bc, vnav, flch, spd",
+        "required": false,
+        "default": "hdg,alt,vs,nav,apr,bc"
+      },
+      {
+        "name": "show_fd",
+        "type": "boolean",
+        "description": "Include flight director on/off button",
+        "required": false,
+        "default": "true"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "fs_instrument_radio_stack",
+    "category": "FlightSim",
+    "description": "Generate a communication and navigation radio stack with COM, NAV, ADF, and transponder units. Each radio has active/standby frequency with flip-flop, volume, and ident controls. Transponder supports Mode A, C, and S.",
+    "parameters": [
+      {
+        "name": "com_count",
+        "type": "number",
+        "description": "Number of COM radios (1-3)",
+        "required": false,
+        "default": "2"
+      },
+      {
+        "name": "nav_count",
+        "type": "number",
+        "description": "Number of NAV radios (1-3)",
+        "required": false,
+        "default": "2"
+      },
+      {
+        "name": "has_adf",
+        "type": "boolean",
+        "description": "Include ADF receiver",
+        "required": false,
+        "default": "true"
+      },
+      {
+        "name": "has_transponder",
+        "type": "boolean",
+        "description": "Include transponder unit",
+        "required": false,
+        "default": "true"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "fs_instrument_annunciator",
+    "category": "FlightSim",
+    "description": "Generate a master caution/warning annunciator panel with configurable warning, caution, and advisory messages. Supports master caution/warning buttons with acknowledge logic and cascading alert priority.",
+    "parameters": [
+      {
+        "name": "warnings",
+        "type": "string",
+        "description": "Comma-separated warning messages (red, e.g., FIRE,ENGINE FAIL,LOW OIL PRESS)",
+        "required": true
+      },
+      {
+        "name": "cautions",
+        "type": "string",
+        "description": "Comma-separated caution messages (amber, e.g., LOW FUEL,GEN OFF,PITOT HEAT)",
+        "required": true
+      },
+      {
+        "name": "advisories",
+        "type": "string",
+        "description": "Comma-separated advisory messages (green/blue, e.g., AUTOPILOT,TRIM,FLAPS)",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "fs_instrument_hud_generate",
+    "category": "FlightSim",
+    "description": "Generate Head-Up Display overlay symbology including flight path marker, boresight, pitch ladder, heading tape, airspeed/altitude readouts, and weapon/landing cues. Supports military and civilian HUD standards.",
+    "parameters": [
+      {
+        "name": "hud_type",
+        "type": "string",
+        "description": "HUD symbology standard: military (MIL-STD) or civilian (FAA/EASA)",
+        "required": false,
+        "default": "military"
+      },
+      {
+        "name": "show_fpm",
+        "type": "boolean",
+        "description": "Show Flight Path Marker (velocity vector)",
+        "required": false,
+        "default": "true"
+      },
+      {
+        "name": "show_waterline",
+        "type": "boolean",
+        "description": "Show aircraft boresight/waterline symbol",
+        "required": false,
+        "default": "true"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "fs_system_electrical",
+    "category": "FlightSim",
+    "description": "Configure the aircraft electrical system model including DC/AC buses, generators, batteries, and APU. Defines bus topology, load shedding priority, cross-tie logic, and emergency power behavior for realistic failure simulation.",
+    "parameters": [
+      {
+        "name": "bus_count",
+        "type": "number",
+        "description": "Number of electrical buses (DC + AC, 1-6)",
+        "required": false,
+        "default": "2"
+      },
+      {
+        "name": "generator_count",
+        "type": "number",
+        "description": "Number of engine-driven generators (1-4)",
+        "required": false,
+        "default": "2"
+      },
+      {
+        "name": "battery_count",
+        "type": "number",
+        "description": "Number of batteries (1-3)",
+        "required": false,
+        "default": "1"
+      },
+      {
+        "name": "has_apu",
+        "type": "boolean",
+        "description": "Aircraft has APU with generator capability",
+        "required": false,
+        "default": "false"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "fs_system_hydraulic",
+    "category": "FlightSim",
+    "description": "Configure the aircraft hydraulic system model including pump sources, accumulators, and actuator circuits. Defines system pressure, flow rates, reservoir capacity, and backup/emergency power for flight controls, landing gear, and brakes.",
+    "parameters": [
+      {
+        "name": "system_count",
+        "type": "number",
+        "description": "Number of independent hydraulic systems (1-3)",
+        "required": false,
+        "default": "2"
+      },
+      {
+        "name": "pressure_psi",
+        "type": "number",
+        "description": "Nominal system pressure in PSI",
+        "required": false,
+        "default": "3000"
+      },
+      {
+        "name": "has_backup",
+        "type": "boolean",
+        "description": "Include backup/standby hydraulic system (electric pump or RAT)",
+        "required": false,
+        "default": "true"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "fs_system_fuel",
+    "category": "FlightSim",
+    "description": "Configure the aircraft fuel system model including tank geometry, pump logic, crossfeed valves, and CG effects. Tracks fuel quantity, flow rates, temperature, and imbalance conditions. Supports gravity feed and boost pump configurations.",
+    "parameters": [
+      {
+        "name": "tank_count",
+        "type": "number",
+        "description": "Number of fuel tanks (1-8)",
+        "required": false,
+        "default": "2"
+      },
+      {
+        "name": "total_capacity_lbs",
+        "type": "number",
+        "description": "Total fuel capacity in pounds",
+        "required": true
+      },
+      {
+        "name": "has_crossfeed",
+        "type": "boolean",
+        "description": "Enable crossfeed valve between tank groups",
+        "required": false,
+        "default": "true"
+      },
+      {
+        "name": "cg_effects",
+        "type": "boolean",
+        "description": "Model CG shift due to fuel burn and transfer",
+        "required": false,
+        "default": "true"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "fs_system_pneumatic",
+    "category": "FlightSim",
+    "description": "Configure the bleed air and pneumatic system model including engine bleed, APU bleed, and ground air connections. Drives pressurization, anti-ice, and air-driven accessories. Models duct pressure, temperature, and valve positions.",
+    "parameters": [
+      {
+        "name": "source",
+        "type": "string",
+        "description": "Primary bleed air source: engine, apu, or ground",
+        "required": false,
+        "default": "engine"
+      },
+      {
+        "name": "has_anti_ice",
+        "type": "boolean",
+        "description": "Include wing and engine anti-ice bleed systems",
+        "required": false,
+        "default": "true"
+      },
+      {
+        "name": "has_pressurization",
+        "type": "boolean",
+        "description": "Include cabin pressurization pack(s)",
+        "required": false,
+        "default": "true"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "fs_system_engine_mgmt",
+    "category": "FlightSim",
+    "description": "Configure engine management and control system. Defines engine type characteristics, start sequence logic, throttle response curves, power management modes (FADEC or manual), and operating limits including ITT, torque, N1/N2 redlines.",
+    "parameters": [
+      {
+        "name": "engine_type",
+        "type": "string",
+        "description": "Engine type: piston, turboprop, turbofan, or turboshaft",
+        "required": true
+      },
+      {
+        "name": "has_fadec",
+        "type": "boolean",
+        "description": "Engine has Full Authority Digital Engine Control",
+        "required": false,
+        "default": "false"
+      },
+      {
+        "name": "start_type",
+        "type": "string",
+        "description": "Engine start method: starter (electric/pneumatic) or air_start (crossbleed/APU)",
+        "required": false,
+        "default": "starter"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "fs_system_pressurization",
+    "category": "FlightSim",
+    "description": "Configure the cabin pressurization control system. Defines maximum differential pressure, cabin altitude scheduling, outflow valve logic, and emergency depressurization behavior. Supports automatic and manual modes with dump valve.",
+    "parameters": [
+      {
+        "name": "max_differential_psi",
+        "type": "number",
+        "description": "Maximum cabin-to-ambient pressure differential in PSI",
+        "required": false,
+        "default": "8.6"
+      },
+      {
+        "name": "max_cabin_alt_ft",
+        "type": "number",
+        "description": "Maximum cabin altitude in feet (triggers warning above this)",
+        "required": false,
+        "default": "8000"
+      },
+      {
+        "name": "auto_schedule",
+        "type": "boolean",
+        "description": "Enable automatic cabin altitude scheduling based on flight plan",
+        "required": false,
+        "default": "true"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "fs_system_failure_inject",
+    "category": "FlightSim",
+    "description": "Inject failures into aircraft systems for training scenarios. Supports immediate, gradual degradation, and intermittent failure modes. Failures can be triggered randomly, at specific times, altitudes, or flight phases.",
+    "parameters": [
+      {
+        "name": "system",
+        "type": "string",
+        "description": "System to fail: electrical, hydraulic, fuel, engine, instruments, pitot_static, flight_controls, landing_gear",
+        "required": true
+      },
+      {
+        "name": "failure_type",
+        "type": "string",
+        "description": "Failure behavior: immediate (instant), gradual (degrading over time), or intermittent (comes and goes)",
+        "required": true
+      },
+      {
+        "name": "severity",
+        "type": "string",
+        "description": "Failure severity: minor (partial degradation), major (significant loss), or critical (complete failure)",
+        "required": false
+      },
+      {
+        "name": "trigger",
+        "type": "string",
+        "description": "Failure trigger condition: random, time (elapsed), altitude (above/below), or phase (takeoff/cruise/approach)",
+        "required": false,
+        "default": "random"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "fs_system_validate",
+    "category": "FlightSim",
+    "description": "Validate the aircraft systems configuration for completeness and consistency. Checks redundancy requirements, electrical power budget against load, hydraulic system capacity, fuel system plumbing, and cross-system dependencies.",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Active FlightSim session identifier",
+        "required": true
+      },
+      {
+        "name": "check_redundancy",
+        "type": "boolean",
+        "description": "Verify redundancy levels meet certification requirements",
+        "required": false,
+        "default": "true"
+      },
+      {
+        "name": "check_power_budget",
+        "type": "boolean",
+        "description": "Verify electrical load does not exceed generator capacity",
+        "required": false,
+        "default": "true"
+      }
+    ],
+    "annotations": {
+      "readOnly": true,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "fs_guidance_autopilot_logic",
+    "category": "FlightSim",
+    "description": "Configure autopilot mode engagement logic, arming rules, and priority/reversion behavior. Defines which modes can be simultaneously active, automatic mode transitions (e.g., altitude capture), and failure reversion chains.",
+    "parameters": [
+      {
+        "name": "modes",
+        "type": "string",
+        "description": "JSON string of AP mode definitions: [{name, type, engage_rules, disengage_rules}]",
+        "required": true
+      },
+      {
+        "name": "armed_modes",
+        "type": "string",
+        "description": "JSON string of armed mode capture criteria (e.g., altitude capture within 1000ft)",
+        "required": false
+      },
+      {
+        "name": "reversion_rules",
+        "type": "string",
+        "description": "JSON string of failure reversion rules: [{from_mode, to_mode, condition}]",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "fs_guidance_vor_ils",
+    "category": "FlightSim",
+    "description": "Configure VOR/ILS navigation guidance for course tracking and precision approaches. Sets up CDI deviation computation, VOR radial interception, ILS localizer/glideslope tracking, and back-course approach logic.",
+    "parameters": [
+      {
+        "name": "nav_source",
+        "type": "string",
+        "description": "Navigation source: vor1, vor2, or ils",
+        "required": true
+      },
+      {
+        "name": "frequency_mhz",
+        "type": "number",
+        "description": "Navaid frequency in MHz",
+        "required": true
+      },
+      {
+        "name": "course_deg",
+        "type": "number",
+        "description": "Selected course/OBS setting in degrees (0-360)",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "fs_guidance_rnav_gps",
+    "category": "FlightSim",
+    "description": "Configure RNAV/GPS waypoint sequencing and approach guidance. Supports LNAV (lateral only), LNAV/VNAV (barometric vertical), and LPV (WAAS precision) approach types with configurable CDI scaling and integrity monitoring.",
+    "parameters": [
+      {
+        "name": "waypoints",
+        "type": "string",
+        "description": "JSON string of RNAV waypoints: [{id, lat, lon, alt_constraint}]",
+        "required": true
+      },
+      {
+        "name": "approach_type",
+        "type": "string",
+        "description": "RNAV approach type: lnav, lnav_vnav, or lpv",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "fs_guidance_lnav",
+    "category": "FlightSim",
+    "description": "Configure lateral navigation mode behavior including course intercept geometry, holding pattern entry and tracking, DME arc procedures, and transition logic between leg types (TF, CF, DF, RF turns).",
+    "parameters": [
+      {
+        "name": "mode",
+        "type": "string",
+        "description": "LNAV mode: course_intercept, holding, or arc",
+        "required": true
+      },
+      {
+        "name": "course_deg",
+        "type": "number",
+        "description": "Desired course in degrees true (for course_intercept mode)",
+        "required": false
+      },
+      {
+        "name": "hold_direction",
+        "type": "string",
+        "description": "Holding pattern direction: left or right (for holding mode)",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "fs_guidance_vnav",
+    "category": "FlightSim",
+    "description": "Configure vertical navigation profile including climb, cruise, and descent path computation. Defines altitude constraints, speed schedules (IAS/Mach), top of descent calculation, and idle-path descent profiles.",
+    "parameters": [
+      {
+        "name": "profile",
+        "type": "string",
+        "description": "JSON string of VNAV profile segments: [{waypoint, alt_constraint, constraint_type, speed_kts}]",
+        "required": true
+      },
+      {
+        "name": "constraints",
+        "type": "string",
+        "description": "JSON string of altitude/speed constraints: [{waypoint, at|above|below, value}]",
+        "required": false
+      },
+      {
+        "name": "speed_schedule",
+        "type": "string",
+        "description": "Speed schedule as climb_ias/climb_mach/descent_mach/descent_ias (e.g., 250/0.78/0.78/280)",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "fs_guidance_flight_plan",
+    "category": "FlightSim",
+    "description": "Create or edit a flight plan with departure, arrival, en-route waypoints, and alternate airport. Computes great-circle distances, fuel estimates, time en route, and wind-corrected headings. Supports SID/STAR integration.",
+    "parameters": [
+      {
+        "name": "departure",
+        "type": "string",
+        "description": "Departure airport ICAO code",
+        "required": true
+      },
+      {
+        "name": "arrival",
+        "type": "string",
+        "description": "Arrival airport ICAO code",
+        "required": true
+      },
+      {
+        "name": "route",
+        "type": "string",
+        "description": "Route string with airways and waypoints (e.g., MERIT2 J80 ALB V16 BOS ROBUC3)",
+        "required": false
+      },
+      {
+        "name": "cruise_altitude_ft",
+        "type": "number",
+        "description": "Planned cruise altitude in feet",
+        "required": false
+      },
+      {
+        "name": "alternate",
+        "type": "string",
+        "description": "Alternate airport ICAO code",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "fs_guidance_hsi_cdi",
+    "category": "FlightSim",
+    "description": "Configure HSI (Horizontal Situation Indicator) and CDI (Course Deviation Indicator) display parameters. Sets navigation source, deviation scaling (VOR full-scale 10deg, LOC full-scale 2.5deg, GPS varies), and glideslope display.",
+    "parameters": [
+      {
+        "name": "nav_source",
+        "type": "string",
+        "description": "Navigation source to display: vor1, vor2, gps, or fms",
+        "required": true
+      },
+      {
+        "name": "deviation_scale",
+        "type": "string",
+        "description": "CDI deviation scaling mode: vor (10deg), loc (2.5deg), or gps (adaptive)",
+        "required": false
+      },
+      {
+        "name": "show_glideslope",
+        "type": "boolean",
+        "description": "Show glideslope/glidepath deviation indicator",
+        "required": false,
+        "default": "true"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "fs_guidance_approach_monitor",
+    "category": "FlightSim",
+    "description": "Configure approach monitoring and alerting. Defines decision height for precision approaches, minimum descent altitude for non-precision approaches, stabilized approach criteria, and go-around initiation rules.",
+    "parameters": [
+      {
+        "name": "decision_height_ft",
+        "type": "number",
+        "description": "Decision height in feet AGL for precision approaches (e.g., 200 for CAT I)",
+        "required": false
+      },
+      {
+        "name": "minimum_descent_alt_ft",
+        "type": "number",
+        "description": "Minimum descent altitude in feet MSL for non-precision approaches",
+        "required": false
+      },
+      {
+        "name": "go_around_rules",
+        "type": "string",
+        "description": "JSON string of go-around criteria: [{condition, threshold}] (e.g., excessive deviation, no visual at DH)",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "fs_env_wake_turbulence",
+    "category": "FlightSim",
+    "description": "Configure the wake vortex turbulence model based on ICAO aircraft weight categories. Computes vortex strength, descent rate, and lateral drift for realistic wake encounter effects during approach and departure sequences.",
+    "parameters": [
+      {
+        "name": "aircraft_category",
+        "type": "string",
+        "description": "ICAO wake turbulence category: light, medium, heavy, or super",
+        "required": true
+      },
+      {
+        "name": "separation_nm",
+        "type": "number",
+        "description": "Override minimum wake turbulence separation in nautical miles",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "fs_env_cloud_system",
+    "category": "FlightSim",
+    "description": "Configure volumetric cloud layers for the simulation environment. Defines cloud bases, tops, coverage, and types (stratus, cumulus, cumulonimbus, cirrus). Supports multiple layers with configurable density and scattering properties.",
+    "parameters": [
+      {
+        "name": "layers",
+        "type": "string",
+        "description": "JSON string of cloud layers: [{base_ft, top_ft, coverage, type}] where coverage is few|sct|bkn|ovc",
+        "required": true
+      },
+      {
+        "name": "cloud_types",
+        "type": "string",
+        "description": "Comma-separated cloud type overrides: stratus, cumulus, cumulonimbus, cirrus, altocumulus",
+        "required": false
+      },
+      {
+        "name": "precipitation",
+        "type": "boolean",
+        "description": "Enable precipitation from cloud layers that support it",
+        "required": false,
+        "default": "false"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "fs_env_precipitation",
+    "category": "FlightSim",
+    "description": "Configure precipitation effects including visual rendering, windshield effects, and operational impacts. Supports rain, snow, hail, and mixed precipitation with configurable intensity and runway braking action degradation.",
+    "parameters": [
+      {
+        "name": "type",
+        "type": "string",
+        "description": "Precipitation type: rain, snow, hail, or mixed",
+        "required": true
+      },
+      {
+        "name": "intensity",
+        "type": "string",
+        "description": "Precipitation intensity: light, moderate, or heavy",
+        "required": false
+      },
+      {
+        "name": "braking_action",
+        "type": "string",
+        "description": "Runway braking action override: good, fair, poor, or nil",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "fs_env_lighting_cockpit",
+    "category": "FlightSim",
+    "description": "Configure cockpit lighting environment including day/night/NVG modes, flood lighting, panel backlighting, and individual instrument lighting. Supports dimming curves and automatic day/night transitions.",
+    "parameters": [
+      {
+        "name": "mode",
+        "type": "string",
+        "description": "Lighting mode: day, night, or nvg (night vision goggle compatible)",
+        "required": false,
+        "default": "day"
+      },
+      {
+        "name": "flood_brightness",
+        "type": "number",
+        "description": "Flood light brightness (0.0 to 1.0)",
+        "required": false,
+        "default": "0.5"
+      },
+      {
+        "name": "panel_brightness",
+        "type": "number",
+        "description": "Panel backlight brightness (0.0 to 1.0)",
+        "required": false,
+        "default": "0.7"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "fs_env_g_effects",
+    "category": "FlightSim",
+    "description": "Configure G-force visual and physiological effects including greyout, blackout, redout, and G-LOC (G-induced loss of consciousness). Defines onset thresholds, duration curves, and recovery dynamics for pilot incapacitation modeling.",
+    "parameters": [
+      {
+        "name": "positive_g_onset",
+        "type": "number",
+        "description": "Positive G threshold for greyout onset (typically 3.5-5.0 G)",
+        "required": false,
+        "default": "4.0"
+      },
+      {
+        "name": "negative_g_onset",
+        "type": "number",
+        "description": "Negative G threshold for redout onset (typically -1.5 to -3.0 G)",
+        "required": false,
+        "default": "-2.0"
+      },
+      {
+        "name": "greyout_duration_s",
+        "type": "number",
+        "description": "Duration in seconds for greyout to progress to blackout",
+        "required": false,
+        "default": "3.0"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "fs_atc_traffic_generate",
+    "category": "FlightSim",
+    "description": "Generate AI traffic around an airport with configurable density and aircraft mix. Creates departure, arrival, and pattern traffic with realistic routing, callsigns, and flight paths based on active runway configuration.",
+    "parameters": [
+      {
+        "name": "airport_icao",
+        "type": "string",
+        "description": "ICAO code of the airport to generate traffic for",
+        "required": true
+      },
+      {
+        "name": "traffic_density",
+        "type": "string",
+        "description": "Traffic density: light (2-5 aircraft), medium (5-15), or heavy (15-30)",
+        "required": false
+      },
+      {
+        "name": "aircraft_mix",
+        "type": "string",
+        "description": "JSON string of aircraft type mix: [{type, percentage}]",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "fs_atc_traffic_schedule",
+    "category": "FlightSim",
+    "description": "Create a time-based traffic schedule for an airport with configurable arrival and departure events. Defines specific flights with callsigns, aircraft types, routing, and timing for scenario-based training sessions.",
+    "parameters": [
+      {
+        "name": "airport_icao",
+        "type": "string",
+        "description": "ICAO code of the airport",
+        "required": true
+      },
+      {
+        "name": "schedule",
+        "type": "string",
+        "description": "JSON string of scheduled flights: [{callsign, type, origin_or_dest, event_type, time_offset_min}]",
+        "required": true
+      },
+      {
+        "name": "start_time",
+        "type": "string",
+        "description": "Schedule start time in UTC (HH:MM format, e.g., 14:00)",
+        "required": false
+      },
+      {
+        "name": "duration_hours",
+        "type": "number",
+        "description": "Schedule duration in hours",
+        "required": false,
+        "default": "24"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "fs_atc_clearance_parse",
+    "category": "FlightSim",
+    "description": "Parse an ATC clearance text string into structured data including cleared route, altitude, squawk code, departure frequency, and any restrictions. Understands standard ICAO phraseology and common abbreviations.",
+    "parameters": [
+      {
+        "name": "clearance_text",
+        "type": "string",
+        "description": "ATC clearance text to parse (e.g., Cleared to KJFK via MERIT2 departure, J80 ALB, maintain FL350, squawk 4231)",
+        "required": true
+      }
+    ],
+    "annotations": {
+      "readOnly": true,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "fs_atc_instruction_execute",
+    "category": "FlightSim",
+    "description": "Translate an ATC instruction into autopilot and flight management commands. Parses heading, altitude, speed, and approach instructions and generates the corresponding AP mode selections and target values.",
+    "parameters": [
+      {
+        "name": "instruction",
+        "type": "string",
+        "description": "ATC instruction text (e.g., Turn left heading 270, descend and maintain 4000)",
+        "required": true
+      },
+      {
+        "name": "current_altitude_ft",
+        "type": "number",
+        "description": "Current aircraft altitude in feet for context-aware parsing",
+        "required": false
+      },
+      {
+        "name": "current_heading_deg",
+        "type": "number",
+        "description": "Current aircraft heading in degrees for turn direction resolution",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "fs_atc_separation_check",
+    "category": "FlightSim",
+    "description": "Check ICAO wake turbulence separation requirements between a lead and following aircraft. Returns required radar separation in nautical miles and time-based separation in minutes based on aircraft categories and approach type.",
+    "parameters": [
+      {
+        "name": "lead_aircraft_category",
+        "type": "string",
+        "description": "Lead aircraft ICAO wake category: light, medium, heavy, or super",
+        "required": true
+      },
+      {
+        "name": "follow_aircraft_category",
+        "type": "string",
+        "description": "Following aircraft ICAO wake category: light, medium, heavy, or super",
+        "required": true
+      },
+      {
+        "name": "approach_type",
+        "type": "string",
+        "description": "Approach type for separation rules: ils (radar) or visual (visual)",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": true,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  }
+]

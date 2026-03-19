@@ -1,0 +1,381 @@
+{
+  "plugin": "GameForge",
+  "brand": "GameForge",
+  "version": "1.0.0",
+  "tool_count": 40,
+  "prefix": "gf_",
+  "description": "AI-powered game co-creation orchestrator. Guides users through Q&A to design, generate GDD, scaffold, and iteratively build complete games.",
+  "categories": {
+    "Session Management": {
+      "tools": [
+        {
+          "name": "gf_session_create",
+          "description": "Start a new game co-creation session.",
+          "parameters": [
+            {"name": "project_name", "type": "string", "description": "Name for the game project", "required": true}
+          ],
+          "annotation": "Modifying"
+        },
+        {
+          "name": "gf_session_resume",
+          "description": "Resume a saved session by ID.",
+          "parameters": [
+            {"name": "session_id", "type": "string", "description": "Session identifier", "required": true}
+          ],
+          "annotation": "ReadOnly"
+        },
+        {
+          "name": "gf_session_list",
+          "description": "List all sessions with status.",
+          "parameters": [
+            {"name": "filter", "type": "string", "description": "Filter: all, active, complete", "required": false}
+          ],
+          "annotation": "ReadOnly"
+        },
+        {
+          "name": "gf_session_status",
+          "description": "Get detailed session status.",
+          "parameters": [
+            {"name": "session_id", "type": "string", "description": "Session identifier", "required": true},
+            {"name": "include_features", "type": "boolean", "description": "Include per-feature status", "required": false}
+          ],
+          "annotation": "ReadOnly"
+        },
+        {
+          "name": "gf_session_export",
+          "description": "Export session as ZIP.",
+          "parameters": [
+            {"name": "session_id", "type": "string", "description": "Session identifier", "required": true},
+            {"name": "format", "type": "string", "description": "Export format: zip, folder", "required": false}
+          ],
+          "annotation": "ReadOnly"
+        }
+      ]
+    },
+    "Q&A Flow": {
+      "tools": [
+        {
+          "name": "gf_qa_next",
+          "description": "Get the next question with AI suggestions.",
+          "parameters": [
+            {"name": "session_id", "type": "string", "description": "Session identifier", "required": true}
+          ],
+          "annotation": "ReadOnly"
+        },
+        {
+          "name": "gf_qa_answer",
+          "description": "Record user answer to current question.",
+          "parameters": [
+            {"name": "session_id", "type": "string", "description": "Session identifier", "required": true},
+            {"name": "answer", "type": "string", "description": "User's answer text", "required": true}
+          ],
+          "annotation": "Modifying"
+        },
+        {
+          "name": "gf_qa_suggest",
+          "description": "Generate AI suggestions for a question.",
+          "parameters": [
+            {"name": "session_id", "type": "string", "description": "Session identifier", "required": true},
+            {"name": "question_id", "type": "string", "description": "Question to generate suggestions for", "required": false}
+          ],
+          "annotation": "ReadOnly"
+        },
+        {
+          "name": "gf_qa_summary",
+          "description": "Natural-language summary of all answers.",
+          "parameters": [
+            {"name": "session_id", "type": "string", "description": "Session identifier", "required": true}
+          ],
+          "annotation": "ReadOnly"
+        },
+        {
+          "name": "gf_qa_reset",
+          "description": "Reset Q&A to a specific question.",
+          "parameters": [
+            {"name": "session_id", "type": "string", "description": "Session identifier", "required": true},
+            {"name": "question_index", "type": "number", "description": "Question index to reset to", "required": true}
+          ],
+          "annotation": "Destructive"
+        }
+      ]
+    },
+    "Genre & Template": {
+      "tools": [
+        {
+          "name": "gf_genre_list",
+          "description": "List all genre templates.",
+          "parameters": [],
+          "annotation": "ReadOnly"
+        },
+        {
+          "name": "gf_genre_select",
+          "description": "Select a genre for the session.",
+          "parameters": [
+            {"name": "session_id", "type": "string", "description": "Session identifier", "required": true},
+            {"name": "genre_id", "type": "string", "description": "Genre template ID", "required": true}
+          ],
+          "annotation": "Modifying"
+        },
+        {
+          "name": "gf_genre_customize",
+          "description": "Customize genre parameters.",
+          "parameters": [
+            {"name": "session_id", "type": "string", "description": "Session identifier", "required": true},
+            {"name": "overrides", "type": "object", "description": "Key-value genre parameter overrides", "required": true}
+          ],
+          "annotation": "Modifying"
+        },
+        {
+          "name": "gf_genre_preview",
+          "description": "Preview genre output.",
+          "parameters": [
+            {"name": "session_id", "type": "string", "description": "Session identifier", "required": true}
+          ],
+          "annotation": "ReadOnly"
+        }
+      ]
+    },
+    "GDD Generation": {
+      "tools": [
+        {
+          "name": "gf_gdd_generate",
+          "description": "Generate full GDD from Q&A answers.",
+          "parameters": [
+            {"name": "session_id", "type": "string", "description": "Session identifier", "required": true},
+            {"name": "detail_level", "type": "string", "description": "mini, standard, or detailed", "required": false}
+          ],
+          "annotation": "Modifying"
+        },
+        {
+          "name": "gf_gdd_update",
+          "description": "Regenerate a specific GDD section.",
+          "parameters": [
+            {"name": "session_id", "type": "string", "description": "Session identifier", "required": true},
+            {"name": "section_id", "type": "string", "description": "GDD section to update", "required": true},
+            {"name": "instructions", "type": "string", "description": "Instructions for regeneration", "required": false}
+          ],
+          "annotation": "Modifying"
+        },
+        {
+          "name": "gf_gdd_section",
+          "description": "Read a specific GDD section.",
+          "parameters": [
+            {"name": "session_id", "type": "string", "description": "Session identifier", "required": true},
+            {"name": "section_id", "type": "string", "description": "Section to read", "required": true}
+          ],
+          "annotation": "ReadOnly"
+        },
+        {
+          "name": "gf_gdd_export",
+          "description": "Export GDD as Markdown, JSON, or PDF.",
+          "parameters": [
+            {"name": "session_id", "type": "string", "description": "Session identifier", "required": true},
+            {"name": "format", "type": "string", "description": "md, json, or pdf", "required": false}
+          ],
+          "annotation": "ReadOnly"
+        },
+        {
+          "name": "gf_gdd_validate",
+          "description": "Validate GDD completeness and consistency.",
+          "parameters": [
+            {"name": "session_id", "type": "string", "description": "Session identifier", "required": true}
+          ],
+          "annotation": "ReadOnly"
+        }
+      ]
+    },
+    "Scaffolding": {
+      "tools": [
+        {
+          "name": "gf_scaffold_project",
+          "description": "Create full project folder structure from GDD.",
+          "parameters": [
+            {"name": "session_id", "type": "string", "description": "Session identifier", "required": true},
+            {"name": "output_path", "type": "string", "description": "Project output directory", "required": false}
+          ],
+          "annotation": "Modifying"
+        },
+        {
+          "name": "gf_scaffold_gamemode",
+          "description": "Create GameMode Blueprint with genre rules.",
+          "parameters": [
+            {"name": "session_id", "type": "string", "description": "Session identifier", "required": true}
+          ],
+          "annotation": "Modifying"
+        },
+        {
+          "name": "gf_scaffold_player",
+          "description": "Create PlayerController + Character.",
+          "parameters": [
+            {"name": "session_id", "type": "string", "description": "Session identifier", "required": true}
+          ],
+          "annotation": "Modifying"
+        },
+        {
+          "name": "gf_scaffold_hud",
+          "description": "Create HUD widgets matching genre.",
+          "parameters": [
+            {"name": "session_id", "type": "string", "description": "Session identifier", "required": true}
+          ],
+          "annotation": "Modifying"
+        },
+        {
+          "name": "gf_scaffold_level",
+          "description": "Create initial level with basic geometry.",
+          "parameters": [
+            {"name": "session_id", "type": "string", "description": "Session identifier", "required": true},
+            {"name": "level_name", "type": "string", "description": "Level name", "required": false}
+          ],
+          "annotation": "Modifying"
+        },
+        {
+          "name": "gf_scaffold_input",
+          "description": "Set up input mappings (Enhanced Input).",
+          "parameters": [
+            {"name": "session_id", "type": "string", "description": "Session identifier", "required": true}
+          ],
+          "annotation": "Modifying"
+        },
+        {
+          "name": "gf_scaffold_ui",
+          "description": "Create menu system (main, pause, settings).",
+          "parameters": [
+            {"name": "session_id", "type": "string", "description": "Session identifier", "required": true}
+          ],
+          "annotation": "Modifying"
+        }
+      ]
+    },
+    "Build & Iteration": {
+      "tools": [
+        {
+          "name": "gf_build_feature",
+          "description": "Implement a feature from the GDD.",
+          "parameters": [
+            {"name": "session_id", "type": "string", "description": "Session identifier", "required": true},
+            {"name": "feature_id", "type": "string", "description": "Feature to build", "required": true}
+          ],
+          "annotation": "Modifying"
+        },
+        {
+          "name": "gf_build_iterate",
+          "description": "Apply user feedback to a feature.",
+          "parameters": [
+            {"name": "session_id", "type": "string", "description": "Session identifier", "required": true},
+            {"name": "feature_id", "type": "string", "description": "Feature to iterate", "required": true},
+            {"name": "feedback", "type": "string", "description": "User feedback", "required": true}
+          ],
+          "annotation": "Modifying"
+        },
+        {
+          "name": "gf_build_test",
+          "description": "Run validation checks on features.",
+          "parameters": [
+            {"name": "session_id", "type": "string", "description": "Session identifier", "required": true},
+            {"name": "feature_id", "type": "string", "description": "Feature to test (or all)", "required": false}
+          ],
+          "annotation": "ReadOnly"
+        },
+        {
+          "name": "gf_build_rollback",
+          "description": "Rollback a feature to previous iteration.",
+          "parameters": [
+            {"name": "session_id", "type": "string", "description": "Session identifier", "required": true},
+            {"name": "feature_id", "type": "string", "description": "Feature to rollback", "required": true}
+          ],
+          "annotation": "Destructive"
+        },
+        {
+          "name": "gf_build_status",
+          "description": "Build progress across all features.",
+          "parameters": [
+            {"name": "session_id", "type": "string", "description": "Session identifier", "required": true}
+          ],
+          "annotation": "ReadOnly"
+        }
+      ]
+    },
+    "Addon Orchestration": {
+      "tools": [
+        {
+          "name": "gf_addon_discover",
+          "description": "Detect installed addon plugins.",
+          "parameters": [
+            {"name": "session_id", "type": "string", "description": "Session identifier", "required": false}
+          ],
+          "annotation": "ReadOnly"
+        },
+        {
+          "name": "gf_addon_delegate",
+          "description": "Execute an addon tool within session context.",
+          "parameters": [
+            {"name": "session_id", "type": "string", "description": "Session identifier", "required": true},
+            {"name": "tool_name", "type": "string", "description": "Addon tool name to execute", "required": true},
+            {"name": "tool_params", "type": "object", "description": "Parameters for the addon tool", "required": true}
+          ],
+          "annotation": "Modifying"
+        },
+        {
+          "name": "gf_addon_plan",
+          "description": "AI plan mapping GDD features to addon tools.",
+          "parameters": [
+            {"name": "session_id", "type": "string", "description": "Session identifier", "required": true}
+          ],
+          "annotation": "Modifying"
+        }
+      ]
+    },
+    "Analysis & Review": {
+      "tools": [
+        {
+          "name": "gf_analyze_project",
+          "description": "Analyze project state.",
+          "parameters": [
+            {"name": "session_id", "type": "string", "description": "Session identifier", "required": true}
+          ],
+          "annotation": "ReadOnly"
+        },
+        {
+          "name": "gf_analyze_complexity",
+          "description": "Estimate complexity and effort.",
+          "parameters": [
+            {"name": "session_id", "type": "string", "description": "Session identifier", "required": true}
+          ],
+          "annotation": "ReadOnly"
+        },
+        {
+          "name": "gf_analyze_suggest",
+          "description": "AI suggestions for design improvements.",
+          "parameters": [
+            {"name": "session_id", "type": "string", "description": "Session identifier", "required": true}
+          ],
+          "annotation": "ReadOnly"
+        },
+        {
+          "name": "gf_analyze_scope",
+          "description": "Scope creep risk analysis.",
+          "parameters": [
+            {"name": "session_id", "type": "string", "description": "Session identifier", "required": true}
+          ],
+          "annotation": "ReadOnly"
+        },
+        {
+          "name": "gf_analyze_playtest",
+          "description": "Generate playtest checklist.",
+          "parameters": [
+            {"name": "session_id", "type": "string", "description": "Session identifier", "required": true}
+          ],
+          "annotation": "ReadOnly"
+        },
+        {
+          "name": "gf_analyze_compare",
+          "description": "Compare project against genre benchmarks.",
+          "parameters": [
+            {"name": "session_id", "type": "string", "description": "Session identifier", "required": true}
+          ],
+          "annotation": "ReadOnly"
+        }
+      ]
+    }
+  }
+}

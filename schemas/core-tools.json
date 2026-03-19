@@ -1,0 +1,88 @@
+[
+  {
+    "name": "status",
+    "category": "Core",
+    "description": "Get BlueprintForge server status, engine version, project info, and tool count.",
+    "parameters": [],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "health_check",
+    "category": "Core",
+    "description": "Run diagnostics on the BlueprintForge environment. Checks editor subsystems, Blueprint compilation, node/pin integrity, and generates a health report.",
+    "parameters": [
+      { "name": "operation", "type": "string", "description": "Check to run: 'full', 'quick', 'nodes', 'pins', 'compile', 'subsystems', 'report'", "required": false, "default": "full" },
+      { "name": "verbose", "type": "boolean", "description": "Include detailed per-check output (default: false)", "required": false, "default": "false" }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "blueprint_query",
+    "category": "Core",
+    "description": "Query Blueprint information. Operations: 'list' (find BPs), 'inspect' (variables, functions, parent), 'get_graph' (node count, events, connections).",
+    "parameters": [
+      { "name": "operation", "type": "string", "description": "Operation: 'list', 'inspect', or 'get_graph'", "required": true },
+      { "name": "blueprint_path", "type": "string", "description": "Full Blueprint asset path (required for inspect/get_graph)", "required": false },
+      { "name": "name_filter", "type": "string", "description": "Name substring filter for list", "required": false },
+      { "name": "path_filter", "type": "string", "description": "Path prefix filter (default: /Game/)", "required": false, "default": "/Game/" },
+      { "name": "include_variables", "type": "boolean", "description": "Include variables in inspect", "required": false, "default": "false" },
+      { "name": "include_functions", "type": "boolean", "description": "Include functions in inspect", "required": false, "default": "false" },
+      { "name": "include_graphs", "type": "boolean", "description": "Include graph info in inspect", "required": false, "default": "false" },
+      { "name": "graph_name", "type": "string", "description": "Graph name for get_graph (default: EventGraph)", "required": false, "default": "EventGraph" },
+      { "name": "limit", "type": "number", "description": "Max results (default: 25)", "required": false, "default": "25" }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "asset_search",
+    "category": "Core",
+    "description": "Search for assets by class, path, or name pattern. Common classes: Blueprint, StaticMesh, SkeletalMesh, Texture2D, Material, MaterialInstance, AnimSequence, AnimBlueprint, SoundWave.",
+    "parameters": [
+      { "name": "class_filter", "type": "string", "description": "Asset class to filter (e.g., 'Blueprint', 'StaticMesh')", "required": false },
+      { "name": "path_filter", "type": "string", "description": "Path prefix (default: /Game/)", "required": false, "default": "/Game/" },
+      { "name": "name_pattern", "type": "string", "description": "Substring to match in asset names (case-insensitive)", "required": false },
+      { "name": "limit", "type": "number", "description": "Max results (default: 25)", "required": false, "default": "25" },
+      { "name": "offset", "type": "number", "description": "Skip first N results", "required": false, "default": "0" }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "cache_read",
+    "category": "Core",
+    "description": "Read cached Blueprint state. Returns cached variables, functions, components, node counts without querying the editor. Much faster than blueprint_query for repeated access. Returns staleness info so callers know if a refresh is needed.",
+    "parameters": [
+      { "name": "blueprint_path", "type": "string", "description": "Full Blueprint asset path (e.g., '/Game/Blueprints/BP_ExampleActor')", "required": true },
+      { "name": "refresh_if_stale", "type": "boolean", "description": "If true and cache is stale, triggers a fresh query via cache_refresh. Default: false.", "required": false, "default": "false" }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "cache_refresh",
+    "category": "Core",
+    "description": "Force refresh the cache for a Blueprint. Queries current Blueprint state (variables, functions, components, node counts per graph) and updates the cache. Use invalidate_only=true to just mark stale without re-querying.",
+    "parameters": [
+      { "name": "blueprint_path", "type": "string", "description": "Full Blueprint asset path (e.g., '/Game/Blueprints/BP_ExampleActor')", "required": true },
+      { "name": "invalidate_only", "type": "boolean", "description": "If true, just mark cache as stale without re-querying. Default: false.", "required": false, "default": "false" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "transaction_list",
+    "category": "Core",
+    "description": "List operation history. Shows recent transactions with tool name, Blueprint, timestamp, success status. Useful for debugging and crash recovery — incomplete transactions (status='started') indicate operations that were interrupted.",
+    "parameters": [
+      { "name": "count", "type": "number", "description": "Number of recent transactions to return (default: 50, max: 500)", "required": false, "default": "50" },
+      { "name": "incomplete_only", "type": "boolean", "description": "If true, only show incomplete/crashed transactions (status='started'). Default: false.", "required": false, "default": "false" }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "transaction_undo",
+    "category": "Core",
+    "description": "Undo the last transaction or a specific transaction. WARNING: Only works for node_create (deletes created nodes) and pin_connect (disconnects the pins). Does NOT undo pin_set_default, variable/function deletion, or other irreversible operations.",
+    "parameters": [
+      { "name": "transaction_id", "type": "string", "description": "Specific transaction ID to undo. If omitted, undoes the most recent completed transaction.", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": true, "idempotent": false, "openWorld": false }
+  }
+]

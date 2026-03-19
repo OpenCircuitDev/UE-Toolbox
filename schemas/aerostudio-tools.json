@@ -1,0 +1,577 @@
+[
+  {
+    "name": "aero_airfoil_search",
+    "category": "AeroStudio",
+    "description": "Search the airfoil database by name, family, thickness range, or performance criteria.",
+    "parameters": [
+      { "name": "query", "type": "string", "description": "Search query (name or partial match, e.g. 'NACA', 'e387', 'clark')", "required": false },
+      { "name": "family", "type": "string", "description": "Filter by airfoil family: naca, eppler, wortmann, clark, supercritical, gottingen", "required": false },
+      { "name": "thickness_min", "type": "number", "description": "Minimum thickness ratio (t/c, e.g. 0.06 for 6%)", "required": false, "default": "0" },
+      { "name": "thickness_max", "type": "number", "description": "Maximum thickness ratio (t/c, e.g. 0.18 for 18%)", "required": false, "default": "1" },
+      { "name": "max_results", "type": "number", "description": "Maximum number of results to return", "required": false, "default": "20" }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": true }
+  },
+  {
+    "name": "aero_airfoil_load",
+    "category": "AeroStudio",
+    "description": "Load a specific airfoil with full coordinate data, thickness and camber metrics.",
+    "parameters": [
+      { "name": "name", "type": "string", "description": "Airfoil name or NACA designation (e.g., 'NACA 2412', 'e387', 'clarky')", "required": true }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": true }
+  },
+  {
+    "name": "aero_airfoil_create",
+    "category": "AeroStudio",
+    "description": "Generate a NACA airfoil from its designation (4 or 5 digit, e.g., '2412', '23015'). Returns full coordinate data.",
+    "parameters": [
+      { "name": "designation", "type": "string", "description": "NACA designation (e.g., '2412', '0012', '23015')", "required": true },
+      { "name": "n_points", "type": "number", "description": "Number of coordinate points per surface", "required": false, "default": "100" }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": true }
+  },
+  {
+    "name": "aero_airfoil_compare",
+    "category": "AeroStudio",
+    "description": "Compare multiple airfoils side-by-side (geometry overlay and performance comparison at given conditions).",
+    "parameters": [
+      { "name": "airfoils", "type": "string", "description": "Comma-separated airfoil names (e.g., 'NACA 2412,NACA 4412,e387')", "required": true },
+      { "name": "reynolds", "type": "number", "description": "Reynolds number for performance comparison", "required": false, "default": "500000" },
+      { "name": "mach", "type": "number", "description": "Mach number", "required": false, "default": "0" },
+      { "name": "aoa_range", "type": "string", "description": "Angle of attack range as 'start,end,step' in degrees", "required": false, "default": "-5,15,1" }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": true }
+  },
+  {
+    "name": "aero_airfoil_analyze",
+    "category": "AeroStudio",
+    "description": "Run airfoil polar analysis (Cl/Cd/Cm vs angle of attack) at specified Reynolds and Mach numbers. Returns full polar data with derived metrics (ClMax, L/D max, lift curve slope, zero-lift AoA).",
+    "parameters": [
+      { "name": "airfoil", "type": "string", "description": "Airfoil name or NACA designation (e.g. 'NACA 2412', 'NACA 0012', 'Clark Y')", "required": true },
+      { "name": "reynolds", "type": "number", "description": "Reynolds number for the analysis", "required": false, "default": "500000" },
+      { "name": "mach", "type": "number", "description": "Mach number for compressibility correction", "required": false, "default": "0" },
+      { "name": "aoa_start", "type": "number", "description": "Start angle of attack in degrees", "required": false, "default": "-5" },
+      { "name": "aoa_end", "type": "number", "description": "End angle of attack in degrees", "required": false, "default": "20" },
+      { "name": "aoa_step", "type": "number", "description": "Angle of attack step size in degrees", "required": false, "default": "0.5" },
+      { "name": "tool", "type": "string", "description": "Analysis tool to use: 'aerosandbox' or 'xfoil'", "required": false, "default": "aerosandbox" }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": true }
+  },
+  {
+    "name": "aero_airfoil_sweep",
+    "category": "AeroStudio",
+    "description": "Reynolds number sweep - analyze airfoil performance across multiple Reynolds numbers at a fixed angle of attack. Useful for understanding scale effects and determining critical Reynolds numbers.",
+    "parameters": [
+      { "name": "airfoil", "type": "string", "description": "Airfoil name or NACA designation (e.g. 'NACA 2412')", "required": true },
+      { "name": "reynolds_values", "type": "string", "description": "Comma-separated Reynolds numbers to sweep", "required": false, "default": "100000,200000,500000,1000000" },
+      { "name": "aoa", "type": "number", "description": "Fixed angle of attack in degrees", "required": false, "default": "5" },
+      { "name": "mach", "type": "number", "description": "Mach number for compressibility correction", "required": false, "default": "0" }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": true }
+  },
+  {
+    "name": "aero_airfoil_cp",
+    "category": "AeroStudio",
+    "description": "Calculate pressure coefficient (Cp) distribution on upper and lower surfaces at a specific angle of attack. Returns Cp data for surface pressure analysis and visualization.",
+    "parameters": [
+      { "name": "airfoil", "type": "string", "description": "Airfoil name or NACA designation (e.g. 'NACA 2412')", "required": true },
+      { "name": "reynolds", "type": "number", "description": "Reynolds number for the analysis", "required": false, "default": "500000" },
+      { "name": "aoa", "type": "number", "description": "Angle of attack in degrees", "required": false, "default": "5" },
+      { "name": "mach", "type": "number", "description": "Mach number for compressibility correction", "required": false, "default": "0" }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": true }
+  },
+  {
+    "name": "aero_airfoil_bl",
+    "category": "AeroStudio",
+    "description": "Boundary layer analysis - transition locations, boundary layer type (laminar/turbulent), displacement and momentum thickness along the airfoil surface.",
+    "parameters": [
+      { "name": "airfoil", "type": "string", "description": "Airfoil name or NACA designation (e.g. 'NACA 2412')", "required": true },
+      { "name": "reynolds", "type": "number", "description": "Reynolds number for the analysis", "required": false, "default": "500000" },
+      { "name": "aoa", "type": "number", "description": "Angle of attack in degrees", "required": false, "default": "5" },
+      { "name": "n_crit", "type": "number", "description": "Critical amplification factor for e^N transition prediction (typical range 5-12, default 9 for clean wind tunnel)", "required": false, "default": "9" }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": true }
+  },
+  {
+    "name": "aero_airfoil_morph",
+    "category": "AeroStudio",
+    "description": "Modify airfoil geometry by scaling thickness and/or camber. Creates a new modified airfoil that can be used in subsequent analyses.",
+    "parameters": [
+      { "name": "airfoil", "type": "string", "description": "Base airfoil name or NACA designation to modify (e.g. 'NACA 2412')", "required": true },
+      { "name": "thickness_scale", "type": "number", "description": "Thickness scaling factor (1.0 = unchanged, 1.5 = 50% thicker, 0.5 = 50% thinner)", "required": false, "default": "1.0" },
+      { "name": "camber_scale", "type": "number", "description": "Camber scaling factor (1.0 = unchanged, 0.0 = symmetric, 2.0 = double camber)", "required": false, "default": "1.0" },
+      { "name": "save_as", "type": "string", "description": "Name for the modified airfoil. If empty, a name is auto-generated from the base airfoil and scale factors", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": true }
+  },
+  {
+    "name": "aero_wing_create",
+    "category": "AeroStudio",
+    "description": "Define a wing planform with span, sweep, taper, twist, dihedral, and airfoil sections.",
+    "parameters": [
+      { "name": "span", "type": "number", "description": "Wing span in meters", "required": true },
+      { "name": "root_chord", "type": "number", "description": "Root chord in meters", "required": true },
+      { "name": "tip_chord", "type": "number", "description": "Tip chord in meters (0 = use taper_ratio)", "required": false, "default": "0" },
+      { "name": "sweep", "type": "number", "description": "Quarter-chord sweep angle (degrees)", "required": false, "default": "0" },
+      { "name": "twist", "type": "number", "description": "Geometric twist at tip (degrees, negative = washout)", "required": false, "default": "0" },
+      { "name": "dihedral", "type": "number", "description": "Dihedral angle (degrees)", "required": false, "default": "0" },
+      { "name": "taper_ratio", "type": "number", "description": "Taper ratio (tip/root chord)", "required": false, "default": "1.0" },
+      { "name": "airfoil", "type": "string", "description": "Airfoil for all sections", "required": false, "default": "NACA 2412" },
+      { "name": "name", "type": "string", "description": "Wing name", "required": false, "default": "wing" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": true }
+  },
+  {
+    "name": "aero_wing_analyze",
+    "category": "AeroStudio",
+    "description": "Run 3D aerodynamic analysis on a wing using Vortex Lattice Method. Returns lift, drag, moment coefficients and spanwise distributions.",
+    "parameters": [
+      { "name": "velocity", "type": "number", "description": "Freestream velocity (m/s)", "required": false, "default": "50" },
+      { "name": "aoa", "type": "number", "description": "Angle of attack (degrees)", "required": false, "default": "5" },
+      { "name": "altitude", "type": "number", "description": "Altitude (meters)", "required": false, "default": "0" },
+      { "name": "mach", "type": "number", "description": "Mach number", "required": false, "default": "0" }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": true }
+  },
+  {
+    "name": "aero_wing_lift_dist",
+    "category": "AeroStudio",
+    "description": "Spanwise lift distribution - actual vs ideal elliptic distribution.",
+    "parameters": [
+      { "name": "velocity", "type": "number", "description": "Freestream velocity (m/s)", "required": false, "default": "50" },
+      { "name": "aoa", "type": "number", "description": "Angle of attack (degrees)", "required": false, "default": "5" },
+      { "name": "altitude", "type": "number", "description": "Altitude (meters)", "required": false, "default": "0" }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": true }
+  },
+  {
+    "name": "aero_wing_drag_build",
+    "category": "AeroStudio",
+    "description": "Component drag buildup - parasitic, induced, and wave drag contributions.",
+    "parameters": [
+      { "name": "velocity", "type": "number", "description": "Freestream velocity (m/s)", "required": false, "default": "50" },
+      { "name": "altitude", "type": "number", "description": "Altitude (meters)", "required": false, "default": "0" },
+      { "name": "aoa", "type": "number", "description": "Angle of attack (degrees)", "required": false, "default": "5" }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": true }
+  },
+  {
+    "name": "aero_wing_optimize",
+    "category": "AeroStudio",
+    "description": "Optimize wing planform for maximum L/D, minimum drag, or maximum lift. Uses gradient-based or genetic algorithm optimization.",
+    "parameters": [
+      { "name": "objective", "type": "string", "description": "Optimization objective (max_ld, min_drag, max_cl)", "required": false, "default": "max_ld" },
+      { "name": "method", "type": "string", "description": "Optimization method (gradient, genetic)", "required": false, "default": "gradient" },
+      { "name": "velocity", "type": "number", "description": "Design velocity (m/s)", "required": false, "default": "50" },
+      { "name": "span_max", "type": "number", "description": "Maximum span constraint in meters (0 = no limit)", "required": false, "default": "0" },
+      { "name": "area_min", "type": "number", "description": "Minimum wing area constraint in m^2", "required": false, "default": "0" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": true }
+  },
+  {
+    "name": "aero_aircraft_create",
+    "category": "AeroStudio",
+    "description": "Define a full aircraft configuration with wing, horizontal tail, vertical tail, fuselage geometry, and mass properties.",
+    "parameters": [
+      { "name": "name", "type": "string", "description": "Aircraft name", "required": false, "default": "aircraft" },
+      { "name": "wing_span", "type": "number", "description": "Main wing span (m)", "required": true },
+      { "name": "wing_root_chord", "type": "number", "description": "Main wing root chord (m)", "required": true },
+      { "name": "wing_airfoil", "type": "string", "description": "Wing airfoil", "required": false, "default": "NACA 2412" },
+      { "name": "htail_span", "type": "number", "description": "Horizontal tail span in meters (0 = auto-size)", "required": false, "default": "0" },
+      { "name": "htail_arm", "type": "number", "description": "H-tail arm from wing AC (m)", "required": false, "default": "0" },
+      { "name": "vtail_span", "type": "number", "description": "Vertical tail span in meters", "required": false, "default": "0" },
+      { "name": "vtail_arm", "type": "number", "description": "V-tail arm from wing AC (m)", "required": false, "default": "0" },
+      { "name": "fuselage_length", "type": "number", "description": "Fuselage length (m)", "required": false, "default": "0" },
+      { "name": "fuselage_diameter", "type": "number", "description": "Max fuselage diameter (m)", "required": false, "default": "0" },
+      { "name": "weight", "type": "number", "description": "Aircraft weight (kg)", "required": false, "default": "1000" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": true }
+  },
+  {
+    "name": "aero_aircraft_stability",
+    "category": "AeroStudio",
+    "description": "Longitudinal and lateral-directional stability analysis. Returns stability derivatives, static margin, and neutral point.",
+    "parameters": [
+      { "name": "velocity", "type": "number", "description": "Flight velocity (m/s)", "required": false, "default": "50" },
+      { "name": "altitude", "type": "number", "description": "Altitude (m)", "required": false, "default": "0" }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": true }
+  },
+  {
+    "name": "aero_aircraft_perf",
+    "category": "AeroStudio",
+    "description": "Performance envelope analysis - V-n diagram, climb rate, range, endurance, service ceiling, stall speed.",
+    "parameters": [
+      { "name": "weight", "type": "number", "description": "Aircraft weight in kg (0 = use config weight)", "required": false, "default": "0" },
+      { "name": "thrust_max", "type": "number", "description": "Maximum thrust (N)", "required": false, "default": "5000" },
+      { "name": "altitude", "type": "number", "description": "Analysis altitude (m)", "required": false, "default": "0" }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": true }
+  },
+  {
+    "name": "aero_aircraft_wb",
+    "category": "AeroStudio",
+    "description": "Weight and balance / CG analysis. Estimates moments of inertia and static margin at different loading conditions.",
+    "parameters": [
+      { "name": "fuel_fraction", "type": "number", "description": "Fuel fraction (0-1)", "required": false, "default": "1.0" },
+      { "name": "payload_kg", "type": "number", "description": "Additional payload (kg)", "required": false, "default": "0" },
+      { "name": "payload_x", "type": "number", "description": "Payload CG x-position (m from nose)", "required": false, "default": "0" }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": true }
+  },
+  {
+    "name": "aero_aircraft_trim",
+    "category": "AeroStudio",
+    "description": "Trim analysis - find equilibrium angle of attack and control deflections for level flight.",
+    "parameters": [
+      { "name": "velocity", "type": "number", "description": "Flight velocity (m/s)", "required": false, "default": "50" },
+      { "name": "altitude", "type": "number", "description": "Altitude (m)", "required": false, "default": "0" },
+      { "name": "weight", "type": "number", "description": "Weight in kg (0 = use config)", "required": false, "default": "0" }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": true }
+  },
+  {
+    "name": "aero_cfd_panel",
+    "category": "AeroStudio",
+    "description": "Quick 2D panel method analysis (no external solver needed). Returns Cp distribution and lift/moment coefficients.",
+    "parameters": [
+      { "name": "airfoil", "type": "string", "description": "Airfoil name or NACA designation (e.g. 'NACA 2412')", "required": true },
+      { "name": "aoa", "type": "number", "description": "Angle of attack in degrees", "required": false, "default": "5" },
+      { "name": "velocity", "type": "number", "description": "Freestream velocity in m/s", "required": false, "default": "50" },
+      { "name": "n_panels", "type": "number", "description": "Number of panels for discretization", "required": false, "default": "100" }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": true }
+  },
+  {
+    "name": "aero_cfd_setup",
+    "category": "AeroStudio",
+    "description": "Configure an external CFD solver (SU2 or OpenFOAM) for airfoil or wing analysis.",
+    "parameters": [
+      { "name": "solver", "type": "string", "description": "CFD solver to use: 'su2' or 'openfoam'", "required": false, "default": "su2" },
+      { "name": "mesh_density", "type": "string", "description": "Mesh density: 'coarse', 'medium', or 'fine'", "required": false, "default": "medium" },
+      { "name": "turbulence_model", "type": "string", "description": "Turbulence model: 'sa' (Spalart-Allmaras), 'sst' (k-omega SST), or 'ke' (k-epsilon)", "required": false, "default": "sa" },
+      { "name": "airfoil", "type": "string", "description": "Airfoil name for 2D analysis (e.g. 'NACA 0012')", "required": false },
+      { "name": "reynolds", "type": "number", "description": "Reynolds number", "required": false, "default": "500000" },
+      { "name": "mach", "type": "number", "description": "Mach number", "required": false, "default": "0" },
+      { "name": "aoa", "type": "number", "description": "Angle of attack in degrees", "required": false, "default": "5" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": true }
+  },
+  {
+    "name": "aero_cfd_run",
+    "category": "AeroStudio",
+    "description": "Launch a CFD simulation (runs asynchronously in background). Returns a task ID for status polling.",
+    "parameters": [
+      { "name": "config_id", "type": "string", "description": "Configuration ID from cfd_setup (empty = use last setup)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": true }
+  },
+  {
+    "name": "aero_cfd_results",
+    "category": "AeroStudio",
+    "description": "Retrieve results from a completed CFD simulation.",
+    "parameters": [
+      { "name": "task_id", "type": "string", "description": "Task ID returned by aero_cfd_run", "required": true }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": true }
+  },
+  {
+    "name": "aero_fdm_generate",
+    "category": "AeroStudio",
+    "description": "Generate a JSBSim-compatible flight dynamics model XML from analysis results.",
+    "parameters": [
+      { "name": "name", "type": "string", "description": "Model name (e.g. 'MyAircraft')", "required": false },
+      { "name": "include_engine", "type": "boolean", "description": "Include engine model in the FDM", "required": false, "default": "true" },
+      { "name": "thrust_max", "type": "number", "description": "Maximum thrust in Newtons for engine model", "required": false, "default": "5000" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": true }
+  },
+  {
+    "name": "aero_fdm_export",
+    "category": "AeroStudio",
+    "description": "Export aerodynamic lookup tables in various formats (CSV, JSON, C++ header, C# class) for game engine integration.",
+    "parameters": [
+      { "name": "format", "type": "string", "description": "Export format: 'csv', 'json', 'cpp_header', or 'csharp_class'", "required": false, "default": "json" },
+      { "name": "output_path", "type": "string", "description": "Output file path (empty = session directory)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": true }
+  },
+  {
+    "name": "aero_fdm_validate",
+    "category": "AeroStudio",
+    "description": "Validate a flight dynamics model against physical sanity checks (stability, trim, reasonable coefficients).",
+    "parameters": [],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": true }
+  },
+  {
+    "name": "aero_fdm_simulate",
+    "category": "AeroStudio",
+    "description": "Run a quick 6-DOF flight simulation with control input sequence. Returns trajectory and state history.",
+    "parameters": [
+      { "name": "velocity", "type": "number", "description": "Initial velocity in m/s", "required": false, "default": "50" },
+      { "name": "altitude", "type": "number", "description": "Initial altitude in meters", "required": false, "default": "1000" },
+      { "name": "duration", "type": "number", "description": "Simulation duration in seconds", "required": false, "default": "30" },
+      { "name": "dt", "type": "number", "description": "Timestep in seconds", "required": false, "default": "0.01" },
+      { "name": "elevator_deg", "type": "number", "description": "Elevator deflection in degrees", "required": false, "default": "0" },
+      { "name": "aileron_deg", "type": "number", "description": "Aileron deflection in degrees", "required": false, "default": "0" },
+      { "name": "throttle", "type": "number", "description": "Throttle setting (0-1)", "required": false, "default": "0.5" }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": true }
+  },
+  {
+    "name": "aero_opt_airfoil",
+    "category": "AeroStudio",
+    "description": "Optimize airfoil shape for maximum L/D, minimum drag at target Cl, or maximum Cl. Uses CST parameterization with gradient or genetic algorithm.",
+    "parameters": [
+      { "name": "airfoil", "type": "string", "description": "Base airfoil to optimize from (e.g. 'NACA 0012')", "required": false, "default": "NACA 0012" },
+      { "name": "objective", "type": "string", "description": "Optimization objective: 'max_ld', 'min_cd_at_cl', or 'max_cl'", "required": false, "default": "max_ld" },
+      { "name": "target_cl", "type": "number", "description": "Target Cl for 'min_cd_at_cl' objective", "required": false, "default": "0.5" },
+      { "name": "reynolds", "type": "number", "description": "Reynolds number", "required": false, "default": "500000" },
+      { "name": "mach", "type": "number", "description": "Mach number", "required": false, "default": "0" },
+      { "name": "method", "type": "string", "description": "Optimization method: 'gradient' or 'genetic'", "required": false, "default": "gradient" },
+      { "name": "thickness_min", "type": "number", "description": "Minimum thickness constraint (t/c ratio)", "required": false, "default": "0.06" },
+      { "name": "thickness_max", "type": "number", "description": "Maximum thickness constraint (t/c ratio)", "required": false, "default": "0.20" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": true }
+  },
+  {
+    "name": "aero_opt_wing",
+    "category": "AeroStudio",
+    "description": "Multi-objective wing planform optimization for best L/D, minimum drag, or maximum range.",
+    "parameters": [
+      { "name": "objective", "type": "string", "description": "Optimization objective: 'max_ld', 'min_drag', or 'max_range'", "required": false, "default": "max_ld" },
+      { "name": "method", "type": "string", "description": "Optimization method: 'gradient' or 'genetic'", "required": false, "default": "gradient" },
+      { "name": "velocity", "type": "number", "description": "Design velocity in m/s", "required": false, "default": "50" },
+      { "name": "span_max", "type": "number", "description": "Maximum span constraint in meters (0 = no limit)", "required": false, "default": "0" },
+      { "name": "area_min", "type": "number", "description": "Minimum wing area constraint in m^2 (0 = no constraint)", "required": false, "default": "0" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": true }
+  },
+  {
+    "name": "aero_opt_status",
+    "category": "AeroStudio",
+    "description": "Check the progress of a running optimization task.",
+    "parameters": [
+      { "name": "task_id", "type": "string", "description": "Task ID returned by aero_opt_airfoil or aero_opt_wing", "required": true }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": true }
+  },
+  {
+    "name": "aero_print_airfoil",
+    "category": "AeroStudio",
+    "description": "Generate a 3D-printable airfoil test section with optional hollow interior and mounting features. Targets Creality K1 carbon fiber printer.",
+    "parameters": [
+      { "name": "airfoil", "type": "string", "description": "Airfoil name or NACA designation (e.g. 'NACA 2412', 'Clark Y')", "required": true },
+      { "name": "chord_mm", "type": "number", "description": "Chord length in mm", "required": false, "default": "100" },
+      { "name": "span_mm", "type": "number", "description": "Span in mm", "required": false, "default": "150" },
+      { "name": "wall_thickness_mm", "type": "number", "description": "Wall thickness in mm for hollow sections", "required": false, "default": "1.5" },
+      { "name": "hollow", "type": "boolean", "description": "Whether the interior should be hollow", "required": false, "default": "true" },
+      { "name": "mounting", "type": "string", "description": "Mounting type: pin, dovetail, slot, none", "required": false, "default": "pin" },
+      { "name": "material", "type": "string", "description": "Material preset: cf_pla, cf_petg, cf_nylon", "required": false, "default": "cf_pla" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": true }
+  },
+  {
+    "name": "aero_print_vg",
+    "category": "AeroStudio",
+    "description": "Generate a 3D-printable vortex generator array (counter-rotating or co-rotating) on a mounting strip.",
+    "parameters": [
+      { "name": "vg_height_mm", "type": "number", "description": "VG height in mm", "required": false, "default": "5" },
+      { "name": "vg_length_mm", "type": "number", "description": "VG length in mm", "required": false, "default": "15" },
+      { "name": "vg_spacing_mm", "type": "number", "description": "Spacing between VGs in mm", "required": false, "default": "20" },
+      { "name": "vg_angle_deg", "type": "number", "description": "VG angle in degrees", "required": false, "default": "17" },
+      { "name": "count", "type": "number", "description": "Number of VGs in the array", "required": false, "default": "6" },
+      { "name": "arrangement", "type": "string", "description": "VG arrangement: counter_rotating, co_rotating", "required": false, "default": "counter_rotating" },
+      { "name": "material", "type": "string", "description": "Material preset: cf_pla, cf_petg, cf_nylon", "required": false, "default": "cf_pla" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": true }
+  },
+  {
+    "name": "aero_print_winglet",
+    "category": "AeroStudio",
+    "description": "Generate a 3D-printable winglet with lofted airfoil sections.",
+    "parameters": [
+      { "name": "root_airfoil", "type": "string", "description": "Root airfoil name or NACA designation", "required": false, "default": "NACA 0012" },
+      { "name": "tip_airfoil", "type": "string", "description": "Tip airfoil name or NACA designation", "required": false, "default": "NACA 0008" },
+      { "name": "root_chord_mm", "type": "number", "description": "Root chord length in mm", "required": false, "default": "80" },
+      { "name": "tip_chord_mm", "type": "number", "description": "Tip chord length in mm", "required": false, "default": "40" },
+      { "name": "height_mm", "type": "number", "description": "Winglet height in mm", "required": false, "default": "120" },
+      { "name": "cant_angle_deg", "type": "number", "description": "Cant angle in degrees (angle from vertical)", "required": false, "default": "75" },
+      { "name": "sweep_deg", "type": "number", "description": "Sweep angle in degrees", "required": false, "default": "30" },
+      { "name": "material", "type": "string", "description": "Material preset: cf_pla, cf_petg, cf_nylon", "required": false, "default": "cf_pla" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": true }
+  },
+  {
+    "name": "aero_print_control_surface",
+    "category": "AeroStudio",
+    "description": "Generate a 3D-printable control surface (aileron, elevator, or rudder) with hinge geometry.",
+    "parameters": [
+      { "name": "airfoil", "type": "string", "description": "Airfoil name or NACA designation for the control surface profile", "required": true },
+      { "name": "chord_mm", "type": "number", "description": "Full chord length in mm", "required": false, "default": "100" },
+      { "name": "span_mm", "type": "number", "description": "Span in mm", "required": false, "default": "200" },
+      { "name": "hinge_position", "type": "number", "description": "Hinge position as fraction of chord (0.0 to 1.0)", "required": false, "default": "0.75" },
+      { "name": "hinge_type", "type": "string", "description": "Hinge type: pin, living_hinge", "required": false, "default": "pin" },
+      { "name": "material", "type": "string", "description": "Material preset: cf_pla, cf_petg, cf_nylon", "required": false, "default": "cf_pla" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": true }
+  },
+  {
+    "name": "aero_print_wind_tunnel",
+    "category": "AeroStudio",
+    "description": "Generate a scaled wind tunnel test model with pressure tap holes and sting mount adapter.",
+    "parameters": [
+      { "name": "airfoil", "type": "string", "description": "Airfoil name or NACA designation for the test model", "required": true },
+      { "name": "scale", "type": "number", "description": "Scale factor for the model (e.g. 0.5 = half scale)", "required": false, "default": "0.5" },
+      { "name": "span_mm", "type": "number", "description": "Model span in mm", "required": false, "default": "200" },
+      { "name": "pressure_taps", "type": "string", "description": "Comma-separated pressure tap x/c locations (e.g. '0.05,0.1,0.2,0.3,0.5,0.7,0.9')", "required": false, "default": "0.05,0.1,0.2,0.3,0.5,0.7,0.9" },
+      { "name": "sting_mount", "type": "boolean", "description": "Include sting mount adapter", "required": false, "default": "true" },
+      { "name": "sting_diameter_mm", "type": "number", "description": "Sting diameter in mm", "required": false, "default": "8" },
+      { "name": "material", "type": "string", "description": "Material preset: cf_pla, cf_petg, cf_nylon", "required": false, "default": "cf_pla" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": true }
+  },
+  {
+    "name": "aero_import_mesh",
+    "category": "AeroStudio",
+    "description": "Import a mesh from an EngineSwap session or project asset for aerodynamic analysis.",
+    "parameters": [
+      { "name": "source", "type": "string", "description": "Mesh source: 'engineswap' for EngineSwap session, 'asset' for project asset path", "required": true },
+      { "name": "asset_path", "type": "string", "description": "UE5 asset path (required if source='asset', e.g. '/Game/Meshes/Wing')", "required": false },
+      { "name": "session_id", "type": "string", "description": "EngineSwap session ID (required if source='engineswap')", "required": false }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "aero_detect_surfaces",
+    "category": "AeroStudio",
+    "description": "Auto-detect aerodynamic surfaces (wing, fuselage, tail) from an imported mesh using geometry heuristics.",
+    "parameters": [
+      { "name": "method", "type": "string", "description": "Detection method: heuristic (geometry-based), ai (ML classifier)", "required": false, "default": "heuristic" }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": false, "openWorld": true }
+  },
+  {
+    "name": "aero_export_simforge",
+    "category": "AeroStudio",
+    "description": "Export flight dynamics data to a SimForge session for flight simulator conversion.",
+    "parameters": [
+      { "name": "simforge_session_id", "type": "string", "description": "Existing SimForge session ID (empty = create new session)", "required": false },
+      { "name": "targets", "type": "string", "description": "Comma-separated export targets: msfs, dcs", "required": false, "default": "msfs,dcs" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "aero_report",
+    "category": "AeroStudio",
+    "description": "Generate a comprehensive analysis report in Markdown or HTML format with charts and data tables.",
+    "parameters": [
+      { "name": "format", "type": "string", "description": "Report format: markdown, html", "required": false, "default": "markdown" },
+      { "name": "include_charts", "type": "boolean", "description": "Include chart data (polar plots, Cp distributions, etc.)", "required": false, "default": "true" },
+      { "name": "output_path", "type": "string", "description": "Output file path (empty = session directory)", "required": false }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": true }
+  },
+  {
+    "name": "aero_session_create",
+    "category": "AeroStudio",
+    "description": "Create or initialize a new AeroStudio analysis session. Sessions track all airfoils, polars, wing/aircraft configs, analysis results, print jobs, and optimization history.",
+    "parameters": [
+      { "name": "name", "type": "string", "description": "Session name (empty = auto-generated)", "required": false },
+      { "name": "output_folder", "type": "string", "description": "Output folder path (empty = default Saved/AeroStudio/Sessions/)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": true }
+  },
+  {
+    "name": "aero_session_status",
+    "category": "AeroStudio",
+    "description": "Get the current AeroStudio session state, progress, loaded airfoils, wing/aircraft config, analysis results count, print jobs, and optimization history.",
+    "parameters": [],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": true }
+  },
+  {
+    "name": "aero_session_export",
+    "category": "AeroStudio",
+    "description": "Export the complete AeroStudio session (all airfoils, polars, wing/aircraft configs, analysis results, print jobs, optimizations) to a JSON file.",
+    "parameters": [
+      { "name": "output_path", "type": "string", "description": "Output file path (empty = session directory/session.json)", "required": false }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": true }
+  },
+  {
+    "name": "aero_propulsion_create",
+    "category": "AeroStudio",
+    "description": "Define a propulsion system with motor/engine, propeller, and energy source (battery or fuel). Stores in session for analysis.",
+    "parameters": [
+      { "name": "name", "type": "string", "description": "Propulsion system name", "required": false, "default": "propulsion" },
+      { "name": "type", "type": "string", "description": "Propulsion type: electric, ic_piston, ic_turboprop, jet", "required": false, "default": "electric" },
+      { "name": "motor_name", "type": "string", "description": "Motor or engine model name", "required": false },
+      { "name": "max_power_w", "type": "number", "description": "Maximum power output (Watts)", "required": true },
+      { "name": "max_rpm", "type": "number", "description": "Maximum RPM", "required": false, "default": "10000" },
+      { "name": "kv", "type": "number", "description": "Motor KV rating (RPM/Volt, electric only)", "required": false, "default": "0" },
+      { "name": "motor_weight_kg", "type": "number", "description": "Motor/engine weight (kg)", "required": false, "default": "0" },
+      { "name": "prop_diameter_in", "type": "number", "description": "Propeller diameter (inches)", "required": true },
+      { "name": "prop_pitch_in", "type": "number", "description": "Propeller pitch (inches)", "required": true },
+      { "name": "prop_blades", "type": "number", "description": "Number of propeller blades", "required": false, "default": "2" },
+      { "name": "battery_voltage", "type": "number", "description": "Battery nominal voltage (V, electric only)", "required": false, "default": "0" },
+      { "name": "battery_capacity_ah", "type": "number", "description": "Battery capacity (Ah, electric only)", "required": false, "default": "0" },
+      { "name": "cell_count", "type": "number", "description": "Battery cell count, e.g. 6 for 6S (electric only)", "required": false, "default": "0" },
+      { "name": "fuel_capacity_l", "type": "number", "description": "Fuel capacity (liters, IC only)", "required": false, "default": "0" },
+      { "name": "gear_ratio", "type": "number", "description": "Reduction gear ratio (1.0 = direct drive)", "required": false, "default": "1.0" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "aero_propulsion_analyze",
+    "category": "AeroStudio",
+    "description": "Analyze propulsion system: thrust vs velocity curves, efficiency maps, and endurance/range estimates.",
+    "parameters": [
+      { "name": "max_velocity", "type": "number", "description": "Maximum velocity for sweep (m/s)", "required": false, "default": "50" },
+      { "name": "velocity_steps", "type": "number", "description": "Number of velocity steps in sweep", "required": false, "default": "25" },
+      { "name": "altitude", "type": "number", "description": "Analysis altitude (m)", "required": false, "default": "0" },
+      { "name": "throttle", "type": "number", "description": "Throttle setting (0-1)", "required": false, "default": "1.0" }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "aero_propulsion_match",
+    "category": "AeroStudio",
+    "description": "Motor-propeller matching optimization. Evaluates combinations from database and ranks by composite score for target thrust/endurance.",
+    "parameters": [
+      { "name": "target_thrust_n", "type": "number", "description": "Target static thrust (N). 0 = auto from aircraft weight.", "required": false, "default": "0" },
+      { "name": "target_endurance_min", "type": "number", "description": "Target endurance (minutes)", "required": false, "default": "30" },
+      { "name": "type", "type": "string", "description": "Propulsion type filter: electric, ic_piston", "required": false, "default": "electric" },
+      { "name": "max_weight_kg", "type": "number", "description": "Maximum propulsion system weight (kg). 0 = no limit.", "required": false, "default": "0" },
+      { "name": "voltage_class", "type": "string", "description": "Battery voltage class: 3s, 4s, 6s, 8s, 10s, 12s, any (electric only)", "required": false, "default": "any" },
+      { "name": "max_results", "type": "number", "description": "Maximum number of ranked results to return", "required": false, "default": "5" }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": true }
+  },
+  {
+    "name": "aero_report_pdf",
+    "category": "AeroStudio",
+    "description": "Generate a PDF report from an AeroStudio analysis session. Collects airfoil, wing, aircraft, and performance data into a structured report with optional charts.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Active AeroStudio session ID", "required": true },
+      { "name": "report_type", "type": "string", "description": "Report type: full, airfoil, wing, aircraft, or performance (default: full)", "required": false, "default": "full" },
+      { "name": "output_path", "type": "string", "description": "Output file path for PDF. Defaults to session output directory.", "required": false },
+      { "name": "include_charts", "type": "boolean", "description": "Include analysis charts and plots in the report (default: true)", "required": false, "default": true }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "aero_compliance_check",
+    "category": "AeroStudio",
+    "description": "Check aircraft design against regulatory standards (FAA Part 107, CS-23, CS-VLA). Returns pass/fail/warning per check category.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Active AeroStudio session ID", "required": true },
+      { "name": "standard", "type": "string", "description": "Regulatory standard to check: faa_part107, cs23, or cs_vla", "required": true },
+      { "name": "check_weight", "type": "boolean", "description": "Check weight and balance compliance (default: true)", "required": false, "default": true },
+      { "name": "check_performance", "type": "boolean", "description": "Check performance limits compliance (default: true)", "required": false, "default": true },
+      { "name": "check_structural", "type": "boolean", "description": "Check structural load factor compliance (default: true)", "required": false, "default": true }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": false }
+  }
+]

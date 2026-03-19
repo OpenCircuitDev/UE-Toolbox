@@ -1,0 +1,219 @@
+[
+  {
+    "name": "ai_status",
+    "category": "AIRouter",
+    "description": "Check AI provider connectivity and configuration status. Tests API keys, pings endpoints, reports model availability and token limits for all configured providers.",
+    "parameters": [
+      { "name": "provider", "type": "string", "description": "Optional: test only this specific provider", "required": false },
+      { "name": "ping", "type": "boolean", "description": "Actually ping providers to verify connectivity (default: true)", "required": false, "default": "true" }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": true }
+  },
+  {
+    "name": "ai_route",
+    "category": "AIRouter",
+    "description": "Smart-route a prompt to the best AI provider based on task type. Automatically selects optimal provider and model for the task category, with cost and quality balancing.",
+    "parameters": [
+      { "name": "prompt", "type": "string", "description": "The text prompt or instruction to send", "required": true },
+      { "name": "task_type", "type": "string", "description": "Task category for routing: 'SimpleQuery', 'BlueprintGen', 'ComplexArchitecture', 'LargeAnalysis', 'CodingGeneral', 'Documentation', '3DPrototype', '3DProduction', 'ConceptArt', 'VoiceGen', 'MusicGen'. Default: 'SimpleQuery'", "required": false, "default": "SimpleQuery" },
+      { "name": "model", "type": "string", "description": "Optional model override (e.g., 'claude-sonnet-4-5' or 'openrouter/gpt-5.3-codex')", "required": false },
+      { "name": "max_tokens", "type": "number", "description": "Maximum tokens in response (default: 4096)", "required": false, "default": "4096" },
+      { "name": "system_prompt", "type": "string", "description": "Optional system prompt for LLM tasks", "required": false },
+      { "name": "max_cost", "type": "number", "description": "Maximum cost in USD (0 = no limit)", "required": false, "default": "0" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": true }
+  },
+  {
+    "name": "ai_config",
+    "category": "AIRouter",
+    "description": "Manage AI provider configuration: API keys, default models, and routing preferences.",
+    "parameters": [
+      { "name": "operation", "type": "string", "description": "Operation: 'get_keys', 'set_key', 'get_defaults', 'set_default', 'reset_defaults', 'get_all'", "required": true },
+      { "name": "provider", "type": "string", "description": "Provider name (for set_key/set_default): 'openrouter', 'claude', 'gemini', 'meshy', 'hyper3d', 'elevenlabs', 'apiframe', 'piapi', 'aimlapi'", "required": false },
+      { "name": "key", "type": "string", "description": "API key value (for set_key)", "required": false },
+      { "name": "task_type", "type": "string", "description": "Task type (for set_default)", "required": false },
+      { "name": "model", "type": "string", "description": "Model ID (for set_default)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "llm_generate",
+    "category": "AIRouter",
+    "description": "Send a single prompt to an LLM provider and get a completion response. Simpler than llm_chat — no conversation history.",
+    "parameters": [
+      { "name": "prompt", "type": "string", "description": "The text prompt to send", "required": true },
+      { "name": "provider", "type": "string", "description": "Provider: 'openrouter', 'claude', 'gemini'. If omitted, uses first configured provider.", "required": false },
+      { "name": "model", "type": "string", "description": "Specific model ID to use (overrides provider default)", "required": false },
+      { "name": "max_tokens", "type": "number", "description": "Maximum tokens in response (default: 4096)", "required": false, "default": "4096" },
+      { "name": "temperature", "type": "number", "description": "Sampling temperature 0.0-2.0 (default: 0.7)", "required": false, "default": "0.7" },
+      { "name": "system_prompt", "type": "string", "description": "Optional system prompt", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": true }
+  },
+  {
+    "name": "llm_chat",
+    "category": "AIRouter",
+    "description": "Send a multi-turn conversation to an LLM provider. Supports full message history with role-based messages.",
+    "parameters": [
+      { "name": "messages", "type": "array", "description": "Array of message objects: [{\"role\": \"user\", \"content\": \"Hello\"}, ...]", "required": true },
+      { "name": "provider", "type": "string", "description": "Provider: 'openrouter', 'claude', 'gemini'", "required": false },
+      { "name": "model", "type": "string", "description": "Specific model ID", "required": false },
+      { "name": "max_tokens", "type": "number", "description": "Maximum tokens in response (default: 4096)", "required": false, "default": "4096" },
+      { "name": "temperature", "type": "number", "description": "Sampling temperature 0.0-2.0 (default: 0.7)", "required": false, "default": "0.7" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": true }
+  },
+  {
+    "name": "model_list",
+    "category": "AIRouter",
+    "description": "List available AI models across all configured providers. Filterable by provider or category.",
+    "parameters": [
+      { "name": "provider", "type": "string", "description": "Provider name: 'openrouter', 'claude', 'gemini', 'meshy', 'hyper3d', etc. (omit for all)", "required": false },
+      { "name": "category", "type": "string", "description": "Filter by category: 'LLM', '3DGen', 'ImageGen', 'Audio', '3DModeling'", "required": false }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "cost_estimate",
+    "category": "AIRouter",
+    "description": "Estimate cost for an AI operation before executing it. Returns estimated cost breakdown for the specified provider and model.",
+    "parameters": [
+      { "name": "operation", "type": "string", "description": "Operation type: 'llm', 'mesh_generate', 'texture_generate', 'image_generate', 'audio_generate'", "required": true },
+      { "name": "provider", "type": "string", "description": "Provider name (if omitted, shows cost for default provider)", "required": false },
+      { "name": "model", "type": "string", "description": "Specific model ID", "required": false },
+      { "name": "input_tokens", "type": "number", "description": "Estimated input token count (for LLM operations, default: 1000)", "required": false, "default": "1000" },
+      { "name": "output_tokens", "type": "number", "description": "Estimated output token count (for LLM operations, default: 1000)", "required": false, "default": "1000" },
+      { "name": "task_type", "type": "string", "description": "Task type for routing: 'SimpleQuery', 'BlueprintGen', etc.", "required": false }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "usage_history",
+    "category": "AIRouter",
+    "description": "View AI usage history and cost tracking. Shows token counts, API calls, and cost breakdowns per session, day, or month.",
+    "parameters": [
+      { "name": "operation", "type": "string", "description": "Operation: 'get_session', 'get_daily', 'get_monthly', 'get_all' (default: 'get_session')", "required": false, "default": "get_session" }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "mesh_generate",
+    "category": "AIRouter",
+    "description": "Generate a 3D mesh from a text description or reference image using Meshy or Hyper3D. Returns a task ID for polling status.",
+    "parameters": [
+      { "name": "prompt", "type": "string", "description": "Text description of the 3D model to generate", "required": true },
+      { "name": "provider", "type": "string", "description": "Provider: 'meshy' or 'hyper3d' (default: 'meshy')", "required": false, "default": "meshy" },
+      { "name": "mode", "type": "string", "description": "Generation mode: 'text-to-3d' or 'image-to-3d' (default: 'text-to-3d')", "required": false, "default": "text-to-3d" },
+      { "name": "image_url", "type": "string", "description": "Reference image URL (required for image-to-3d mode)", "required": false },
+      { "name": "quality", "type": "string", "description": "Quality preset: 'draft', 'standard', 'high' (default: 'standard')", "required": false, "default": "standard" },
+      { "name": "art_style", "type": "string", "description": "Art style hint: 'realistic', 'stylized', 'lowpoly', 'pbr' (default: 'realistic')", "required": false, "default": "realistic" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": true }
+  },
+  {
+    "name": "mesh_status",
+    "category": "AIRouter",
+    "description": "Check the status of a 3D mesh generation task. Returns progress percentage, state, and download URLs when complete.",
+    "parameters": [
+      { "name": "task_id", "type": "string", "description": "Task ID returned from mesh_generate", "required": true },
+      { "name": "provider", "type": "string", "description": "Provider that created the task: 'meshy' or 'hyper3d'", "required": true }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": true }
+  },
+  {
+    "name": "mesh_import",
+    "category": "AIRouter",
+    "description": "Import a 3D mesh into UE5 from a URL or local file path. Supports FBX, glTF, OBJ formats.",
+    "parameters": [
+      { "name": "download_url", "type": "string", "description": "URL to download the mesh file from", "required": false },
+      { "name": "file_path", "type": "string", "description": "Local file path (alternative to download_url)", "required": false },
+      { "name": "import_path", "type": "string", "description": "UE content path for import (default: '/Game/GeneratedMeshes/')", "required": false, "default": "/Game/GeneratedMeshes/" },
+      { "name": "asset_name", "type": "string", "description": "Name for the imported asset (auto-generated if omitted)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": true }
+  },
+  {
+    "name": "texture_generate",
+    "category": "AIRouter",
+    "description": "Generate textures for a 3D mesh using AI. Applies PBR textures based on a text prompt and style.",
+    "parameters": [
+      { "name": "mesh_path", "type": "string", "description": "UE asset path to the mesh or URL to mesh file", "required": true },
+      { "name": "prompt", "type": "string", "description": "Text description of desired texturing style", "required": true },
+      { "name": "style", "type": "string", "description": "Texture style: 'realistic', 'stylized', 'handpainted', 'toon' (default: 'realistic')", "required": false, "default": "realistic" },
+      { "name": "resolution", "type": "string", "description": "Texture resolution: '1024', '2048', '4096' (default: '2048')", "required": false, "default": "2048" },
+      { "name": "provider", "type": "string", "description": "Provider: 'meshy' (default: 'meshy')", "required": false, "default": "meshy" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": true }
+  },
+  {
+    "name": "image_generate",
+    "category": "AIRouter",
+    "description": "Generate images from text descriptions using Stable Diffusion or DALL-E.",
+    "parameters": [
+      { "name": "prompt", "type": "string", "description": "Text description of the image to generate", "required": true },
+      { "name": "provider", "type": "string", "description": "Provider: 'sd' (Stable Diffusion). Default: 'sd'", "required": false, "default": "sd" },
+      { "name": "size", "type": "string", "description": "Image size / aspect ratio (default: '1024x1024')", "required": false, "default": "1024x1024" },
+      { "name": "count", "type": "number", "description": "Number of images to generate (default: 1, max: 4)", "required": false, "default": "1" },
+      { "name": "negative_prompt", "type": "string", "description": "What to avoid in the image", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": true }
+  },
+  {
+    "name": "audio_generate",
+    "category": "AIRouter",
+    "description": "Generate audio content: voice synthesis (ElevenLabs), music generation (APIframe), or sound effects.",
+    "parameters": [
+      { "name": "type", "type": "string", "description": "Generation type: 'voice', 'music', or 'sfx'", "required": true },
+      { "name": "prompt", "type": "string", "description": "Text to speak (voice) or music description (music/sfx)", "required": true },
+      { "name": "voice_id", "type": "string", "description": "ElevenLabs voice ID (required for 'voice' type)", "required": false },
+      { "name": "duration", "type": "number", "description": "Target duration in seconds (music/sfx, default: 30)", "required": false, "default": "30" },
+      { "name": "provider", "type": "string", "description": "Override provider selection", "required": false },
+      { "name": "model", "type": "string", "description": "Override model selection", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": true }
+  },
+  {
+    "name": "blender_connect",
+    "category": "AIRouter",
+    "description": "Connect to a running Blender instance via the Blender MCP bridge. Tests connectivity and saves connection settings.",
+    "parameters": [
+      { "name": "host", "type": "string", "description": "Blender MCP host (default: 'localhost')", "required": false, "default": "localhost" },
+      { "name": "port", "type": "number", "description": "Blender MCP port (default: 8799)", "required": false, "default": "8799" },
+      { "name": "save_config", "type": "boolean", "description": "Save this host:port as the default (default: true)", "required": false, "default": "true" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": true, "openWorld": true }
+  },
+  {
+    "name": "blender_command",
+    "category": "AIRouter",
+    "description": "Execute a Python script or natural language command in Blender via the MCP bridge.",
+    "parameters": [
+      { "name": "command", "type": "string", "description": "Python code or natural language command", "required": true },
+      { "name": "type", "type": "string", "description": "Command type: 'python' or 'natural' (default: 'python')", "required": false, "default": "python" },
+      { "name": "timeout", "type": "number", "description": "Timeout in seconds (default: 30)", "required": false, "default": "30" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": true }
+  },
+  {
+    "name": "blender_export",
+    "category": "AIRouter",
+    "description": "Export a UE5 asset to Blender via the MCP bridge. Converts the asset to FBX/OBJ and sends it to the connected Blender instance.",
+    "parameters": [
+      { "name": "asset_path", "type": "string", "description": "UE asset path (e.g., '/Game/Meshes/SM_Chair')", "required": true },
+      { "name": "export_format", "type": "string", "description": "Export format: 'fbx' or 'obj' (default: 'fbx')", "required": false, "default": "fbx" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": true }
+  },
+  {
+    "name": "blender_import",
+    "category": "AIRouter",
+    "description": "Import a Blender object into UE5 via the MCP bridge. Exports the object from Blender and imports it as a UE5 asset.",
+    "parameters": [
+      { "name": "blender_object", "type": "string", "description": "Name of the Blender object to export (e.g., 'Cube', 'MyMesh')", "required": true },
+      { "name": "export_format", "type": "string", "description": "Export format: 'fbx' or 'gltf' (default: 'fbx')", "required": false, "default": "fbx" },
+      { "name": "import_path", "type": "string", "description": "UE content path (default: '/Game/BlenderImports/')", "required": false, "default": "/Game/BlenderImports/" },
+      { "name": "asset_name", "type": "string", "description": "Override asset name (default: same as Blender object name)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": true }
+  }
+]

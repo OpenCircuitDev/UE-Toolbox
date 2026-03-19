@@ -1,0 +1,363 @@
+[
+  {
+    "name": "sf_scan_aircraft",
+    "category": "SimForge",
+    "description": "Scan a UE5 actor to identify aircraft components (fuselage, wings, control surfaces, engines, landing gear, cockpit). Populates the Aircraft IR with detected parts and geometry measurements. Creates a new SimForge conversion session.",
+    "parameters": [
+      { "name": "actor_name", "type": "string", "description": "Name of the aircraft actor in the current level to scan", "required": true },
+      { "name": "aircraft_name", "type": "string", "description": "Human-readable name for the aircraft (e.g., Cessna 172)", "required": false },
+      { "name": "aircraft_type", "type": "string", "description": "Type of aircraft: fixed_wing, helicopter, or glider", "required": false, "default": "fixed_wing" },
+      { "name": "fidelity", "type": "string", "description": "Export fidelity level: visual, basic, or full", "required": false, "default": "basic" },
+      { "name": "targets", "type": "string", "description": "Comma-separated export targets: msfs, dcs, or msfs,dcs", "required": false, "default": "msfs,dcs" }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "sf_analyze_mesh",
+    "category": "SimForge",
+    "description": "AI-assisted mesh analysis using LLM. Sends mesh names and hierarchy info to the AI router for part identification. Uses pattern matching first, then generates decisions for ambiguous meshes.",
+    "parameters": [
+      { "name": "mesh_names", "type": "string", "description": "Comma-separated mesh names to analyze, or 'all' to analyze all unidentified meshes from the last scan", "required": true }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "sf_estimate_flight_model",
+    "category": "SimForge",
+    "description": "Estimate flight model parameters from aircraft geometry and type classification. Uses lifting-line theory for aerodynamics. Generates pending decisions for user confirmation.",
+    "parameters": [
+      { "name": "aircraft_category", "type": "string", "description": "Override aircraft category: light_ga, light_twin, turboprop, business_jet, fighter_jet, airliner, helicopter, generic", "required": false },
+      { "name": "override_wingspan_m", "type": "number", "description": "Override wingspan in meters", "required": false },
+      { "name": "override_wing_area_m2", "type": "number", "description": "Override wing area in square meters", "required": false },
+      { "name": "override_empty_kg", "type": "number", "description": "Override empty weight in kilograms", "required": false },
+      { "name": "override_max_takeoff_kg", "type": "number", "description": "Override maximum takeoff weight in kilograms", "required": false }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "sf_export_meshes",
+    "category": "SimForge",
+    "description": "Export aircraft meshes from UE5 to glTF or FBX files for Blender import. Can export control surfaces, engines, and landing gear as separate meshes for individual animation.",
+    "parameters": [
+      { "name": "format", "type": "string", "description": "Export format: gltf or fbx", "required": false, "default": "gltf" },
+      { "name": "output_dir", "type": "string", "description": "Custom output directory. Defaults to the session export directory.", "required": false },
+      { "name": "separate_parts", "type": "boolean", "description": "Export control surfaces, engines, and landing gear as separate mesh files (default: true)", "required": false, "default": "true" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "sf_export_textures",
+    "category": "SimForge",
+    "description": "Export all aircraft textures (albedo, normal, metallic, roughness, emissive) to PNG or TGA files. Maps PBR channels to both MSFS and DCS naming conventions.",
+    "parameters": [
+      { "name": "output_dir", "type": "string", "description": "Custom output directory. Defaults to the session textures directory.", "required": false },
+      { "name": "max_resolution", "type": "number", "description": "Maximum texture resolution (default: 4096). Textures larger than this will be downsampled.", "required": false, "default": "4096" },
+      { "name": "format", "type": "string", "description": "Export format: png or tga", "required": false, "default": "png" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "sf_export_animations",
+    "category": "SimForge",
+    "description": "Export control surface, landing gear, and other animations from UE5. Creates animation entries for identified parts and discovers skeletal mesh animation sequences.",
+    "parameters": [
+      { "name": "output_dir", "type": "string", "description": "Custom output directory. Defaults to the session animations directory.", "required": false },
+      { "name": "include_custom", "type": "boolean", "description": "Include non-standard/custom animations found on the actor (default: true)", "required": false, "default": "true" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "sf_check_prerequisites",
+    "category": "SimForge",
+    "description": "Verify that Blender is running with the MCP addon active, and check for required addons (glTF-Blender-IO-MSFS for MSFS export, Blender_ioEDM for DCS EDM export). Returns Blender version and addon installation status.",
+    "parameters": [],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "sf_blender_import",
+    "category": "SimForge",
+    "description": "Import an exported glTF/FBX aircraft model into Blender via the Blender MCP. Organizes the hierarchy and prepares the scene for sim-specific processing.",
+    "parameters": [
+      { "name": "file_path", "type": "string", "description": "Path to the glTF/FBX file to import. Defaults to the session exported mesh directory.", "required": false },
+      { "name": "clear_scene", "type": "boolean", "description": "Clear the Blender scene before importing (default: true)", "required": false, "default": "true" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "sf_blender_prep_msfs",
+    "category": "SimForge",
+    "description": "Prepare the Blender model for MSFS export. Converts materials to MSFS-compatible Asobo shaders, applies MSFS naming conventions, and optionally generates LOD levels using the decimate modifier.",
+    "parameters": [
+      { "name": "generate_lods", "type": "boolean", "description": "Auto-generate LOD levels using decimate modifier (default: true)", "required": false, "default": "true" },
+      { "name": "lod_count", "type": "number", "description": "Number of LOD levels to generate (default: 4, i.e., LOD0-LOD3)", "required": false, "default": "4" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "sf_blender_prep_dcs",
+    "category": "SimForge",
+    "description": "Prepare the Blender model for DCS World export. Sets up DCS-compatible materials (diffuse, specular, normal texture setup), creates connector nodes for control surfaces and animations, and renames meshes per DCS EDM naming conventions.",
+    "parameters": [],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "sf_blender_lods",
+    "category": "SimForge",
+    "description": "Auto-generate LOD (Level of Detail) meshes in Blender using the decimate modifier. Creates progressively simplified copies of each mesh for efficient rendering at different distances. Updates the Aircraft IR with LOD triangle counts.",
+    "parameters": [
+      { "name": "lod_count", "type": "number", "description": "Number of LOD levels to generate (default: 4, i.e., LOD0-LOD3)", "required": false, "default": "4" },
+      { "name": "ratios", "type": "string", "description": "Comma-separated decimation ratios for each LOD level (default: 1.0,0.5,0.25,0.1). Must match lod_count.", "required": false, "default": "1.0,0.5,0.25,0.1" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "sf_blender_export_msfs",
+    "category": "SimForge",
+    "description": "Export the Blender model as an MSFS-compatible glTF file with Asobo material extensions. Uses the MSFS Blender glTF addon if available. Output goes to the session MSFS package directory by default.",
+    "parameters": [
+      { "name": "output_dir", "type": "string", "description": "Output directory for the exported glTF. Defaults to the session MSFS package directory.", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "sf_blender_export_dcs",
+    "category": "SimForge",
+    "description": "Export the Blender model as a DCS World-compatible EDM model format using the Blender_ioEDM addon. Requires the io_export_edm addon to be installed in Blender.",
+    "parameters": [
+      { "name": "output_dir", "type": "string", "description": "Output directory for the exported EDM file. Defaults to the session DCS module directory.", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "sf_generate_msfs_package",
+    "category": "SimForge",
+    "description": "Generate a complete MSFS SimObject aircraft package from the Aircraft IR. Creates the full directory structure (aircraft.cfg, flight_model.cfg, engines.cfg, systems.cfg, panel.cfg, model/, sound/, etc.), copies exported assets, and generates manifest.json and layout.json.",
+    "parameters": [
+      { "name": "output_dir", "type": "string", "description": "Override output directory for the MSFS package (default: session output folder)", "required": false },
+      { "name": "aircraft_folder_name", "type": "string", "description": "Override folder name for the aircraft (default: derived from aircraft name)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "sf_generate_aircraft_cfg",
+    "category": "SimForge",
+    "description": "Generate aircraft.cfg from IR metadata (name, manufacturer, type, ATC info, ICAO codes). Loads a template from the shared directory and replaces all placeholders with values derived from the Aircraft IR.",
+    "parameters": [
+      { "name": "output_path", "type": "string", "description": "Override output file path for aircraft.cfg (default: session MSFS package dir)", "required": false },
+      { "name": "tail_number", "type": "string", "description": "Default tail number for the aircraft (default: N12345)", "required": false, "default": "N12345" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "sf_generate_flight_model_cfg",
+    "category": "SimForge",
+    "description": "Generate flight_model.cfg from IR aerodynamics, geometry, and mass data. Computes wing area, span, chord, weight, Cl/Cd coefficients, stall speed estimate, control surface deflections, and CG position.",
+    "parameters": [
+      { "name": "output_path", "type": "string", "description": "Override output file path for flight_model.cfg (default: session MSFS package dir)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "sf_generate_engines_cfg",
+    "category": "SimForge",
+    "description": "Generate engines.cfg from IR engine data. Creates engine parameter sections for each engine including type (piston/jet/turboprop), thrust or power values, position offsets, and RPM limits. Supports multi-engine configurations.",
+    "parameters": [
+      { "name": "output_path", "type": "string", "description": "Override output file path for engines.cfg (default: session MSFS package dir)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "sf_generate_systems_cfg",
+    "category": "SimForge",
+    "description": "Generate systems.cfg for hydraulics, electrical, and fuel systems. Supports three fidelity levels: visual (minimal placeholder), basic (standard electrical + fuel), and full (detailed hydraulics, pneumatics, electrical buses, multiple fuel tanks).",
+    "parameters": [
+      { "name": "output_path", "type": "string", "description": "Override output file path for systems.cfg (default: session MSFS package dir)", "required": false },
+      { "name": "fidelity", "type": "string", "description": "Override fidelity level: visual, basic, or full (default: from session)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "sf_generate_panel_cfg",
+    "category": "SimForge",
+    "description": "Generate panel.cfg and panel.xml for cockpit instruments, mapping IR cockpit instruments to MSFS VCockpit gauges. Handles round dials, attitude indicator, digital panels, and screen instruments.",
+    "parameters": [
+      { "name": "output_path", "type": "string", "description": "Override output directory for panel.cfg and panel.xml (default: session MSFS package panel/ dir)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "sf_generate_msfs_gauges",
+    "category": "SimForge",
+    "description": "Generate HTML/JS/CSS gauge files for MSFS cockpit instruments. Creates SVG-based round dial gauges, Canvas-based attitude indicator, and DOM-based digital readouts. Each gauge reads SimVars via the MSFS Coherent API.",
+    "parameters": [
+      { "name": "output_dir", "type": "string", "description": "Override output directory for gauge files (default: session MSFS package panel/html_ui/Instruments/)", "required": false },
+      { "name": "instrument_types", "type": "string", "description": "Comma-separated list of instrument types to generate, or 'all' for all instruments in IR", "required": false, "default": "all" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "sf_validate_msfs_package",
+    "category": "SimForge",
+    "description": "Validate the generated MSFS package structure. Checks for required files, verifies cfg sections, confirms model/texture files exist, validates panel gauge references, and checks manifest.json and layout.json.",
+    "parameters": [
+      { "name": "package_dir", "type": "string", "description": "Override package directory to validate (default: session MSFS package dir)", "required": false }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "sf_generate_dcs_module",
+    "category": "SimForge",
+    "description": "Generate a complete DCS World module from the Aircraft IR. Creates the full directory structure and all Lua configuration files including entry.lua, cockpit scripts, system devices, flight model, views, and input bindings.",
+    "parameters": [
+      { "name": "output_dir", "type": "string", "description": "Override output directory for the DCS module", "required": false },
+      { "name": "module_name", "type": "string", "description": "Override internal module name (default: sanitized aircraft name)", "required": false },
+      { "name": "country", "type": "string", "description": "Country code for the aircraft (e.g., USA, RUS, GBR)", "required": false, "default": "USA" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "sf_generate_dcs_entry",
+    "category": "SimForge",
+    "description": "Generate entry.lua for DCS World module registration. Loads the template and replaces placeholders with aircraft data including performance estimates, shape name, country, and role.",
+    "parameters": [
+      { "name": "output_path", "type": "string", "description": "Override output file path for entry.lua", "required": false },
+      { "name": "module_name", "type": "string", "description": "Override internal module name (default: sanitized aircraft name)", "required": false },
+      { "name": "country", "type": "string", "description": "Country code for the aircraft", "required": false, "default": "USA" },
+      { "name": "role", "type": "string", "description": "Aircraft role for DCS: fighter, attack, bomber, transport, trainer, recon, utility", "required": false, "default": "fighter" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "sf_generate_dcs_cockpit",
+    "category": "SimForge",
+    "description": "Generate cockpit Lua scripts for DCS World: devices.lua, command_defs.lua, device_init.lua, mainpanel_init.lua, and clickabledata.lua. Maps IR instruments and controls to DCS gauge definitions and clickable elements.",
+    "parameters": [
+      { "name": "output_dir", "type": "string", "description": "Override output directory (Cockpit/Scripts/)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "sf_generate_dcs_systems",
+    "category": "SimForge",
+    "description": "Generate Lua device scripts for individual cockpit instruments and systems. Each instrument type gets its own script following the DCS device pattern with update loops and data source bindings.",
+    "parameters": [
+      { "name": "output_dir", "type": "string", "description": "Override output directory (Cockpit/Systems/)", "required": false },
+      { "name": "systems", "type": "string", "description": "Comma-separated system types to generate or 'all' for everything", "required": false, "default": "all" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "sf_generate_dcs_fm",
+    "category": "SimForge",
+    "description": "Generate a simplified flight model (SFM) Lua or EFM interface stub for DCS World. Uses IR aerodynamics, geometry, engine data, and control surfaces to build a flyable flight model.",
+    "parameters": [
+      { "name": "output_path", "type": "string", "description": "Override output file path for the flight model", "required": false },
+      { "name": "fm_type", "type": "string", "description": "Flight model type: sfm for Simple Flight Model Lua, efm_stub for EFM C++ interface stub", "required": false, "default": "sfm" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "sf_validate_dcs_module",
+    "category": "SimForge",
+    "description": "Validate the generated DCS module structure. Checks for missing required files, verifies basic Lua syntax (matching brackets/functions), and ensures device-system cross-references are consistent.",
+    "parameters": [
+      { "name": "module_dir", "type": "string", "description": "Override path to the DCS module directory to validate", "required": false }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "sf_session_create",
+    "category": "SimForge",
+    "description": "Create a new SimForge conversion session. Initializes the session with source actor, fidelity level, and export targets. This is the entry point for starting a new aircraft conversion.",
+    "parameters": [
+      { "name": "source_actor", "type": "string", "description": "Name of the aircraft actor/prefab to convert", "required": true },
+      { "name": "aircraft_name", "type": "string", "description": "Human-readable aircraft name (defaults to actor name)", "required": false },
+      { "name": "aircraft_type", "type": "string", "description": "Type of aircraft: fixed_wing, helicopter, or glider", "required": false, "default": "fixed_wing" },
+      { "name": "manufacturer", "type": "string", "description": "Aircraft manufacturer", "required": false },
+      { "name": "designation", "type": "string", "description": "Aircraft designation (e.g., C-172, F-16C)", "required": false },
+      { "name": "fidelity", "type": "string", "description": "Export fidelity level: visual, basic, or full", "required": false, "default": "basic" },
+      { "name": "targets", "type": "string", "description": "Comma-separated export targets: msfs, dcs, or msfs,dcs", "required": false, "default": "msfs,dcs" },
+      { "name": "output_dir", "type": "string", "description": "Custom output directory. Defaults to the SimForge default output folder.", "required": false },
+      { "name": "session_name", "type": "string", "description": "Custom session name for identification", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "sf_session_status",
+    "category": "SimForge",
+    "description": "Get the current SimForge conversion session status including state, progress, identified aircraft parts, pending decisions that need user input, and any errors or warnings.",
+    "parameters": [],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "sf_session_decide",
+    "category": "SimForge",
+    "description": "Resolve a pending decision in the SimForge conversion session. Use sf_session_status to see pending decisions and their IDs, then call this tool with the decision ID and the chosen resolution.",
+    "parameters": [
+      { "name": "decision_id", "type": "string", "description": "The ID of the pending decision to resolve (e.g., decision_1)", "required": true },
+      { "name": "resolution", "type": "string", "description": "The chosen answer/resolution for the decision", "required": true }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "sf_session_export",
+    "category": "SimForge",
+    "description": "Finalize and export completed SimForge packages to the specified output directory. Copies all generated MSFS and DCS packages to the final output location with proper structure.",
+    "parameters": [
+      { "name": "output_dir", "type": "string", "description": "Final output directory. Defaults to the session output directory.", "required": false },
+      { "name": "targets", "type": "string", "description": "Override which targets to export (comma-separated: msfs, dcs). Defaults to session targets.", "required": false },
+      { "name": "include_source_ir", "type": "boolean", "description": "Include the Aircraft IR JSON in the export (default: true)", "required": false, "default": "true" },
+      { "name": "create_zip", "type": "boolean", "description": "Package as ZIP files (default: false)", "required": false, "default": "false" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "sf_generate_xplane_acf",
+    "category": "SimForge",
+    "description": "Generate X-Plane 12 aircraft definition from Aircraft IR. Produces a Plane Maker Lua automation script that sets geometry, mass, aerodynamics, engine, control surface, and landing gear parameters. Also generates a JSON reference sheet for manual review in Plane Maker.",
+    "parameters": [
+      { "name": "aircraft_name", "type": "string", "description": "Override aircraft name (default: from Aircraft IR)", "required": false },
+      { "name": "output_dir", "type": "string", "description": "Override output directory (default: session xplane dir)", "required": false },
+      { "name": "include_instruments", "type": "boolean", "description": "Include cockpit instrument dataref bindings in the reference sheet (default: true)", "required": false, "default": "true" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "sf_generate_xplane_obj8",
+    "category": "SimForge",
+    "description": "Generate X-Plane 12 OBJ8 3D model from exported meshes via the Blender pipeline. OBJ8 is X-Plane's text-based format supporting LOD ranges, animation datarefs, and cockpit regions. Requires Blender 3.0+ and a .blend file (from sf_blender_import).",
+    "parameters": [
+      { "name": "input_blend", "type": "string", "description": "Path to .blend file to export. Default: session Blender workspace file.", "required": false },
+      { "name": "output_path", "type": "string", "description": "Output .obj file path. Default: session xplane dir / aircraft_name.obj", "required": false },
+      { "name": "lod_ranges", "type": "string", "description": "Comma-separated LOD distance ranges in meters (e.g., '0,100,1000,5000'). Default: '0,1000,5000'", "required": false, "default": "0,1000,5000" },
+      { "name": "texture_name", "type": "string", "description": "Texture filename referenced in OBJ8 (e.g., 'fuselage.png'). X-Plane also looks for _LIT and _NML variants.", "required": false },
+      { "name": "cockpit", "type": "boolean", "description": "Include cockpit panel region definition in OBJ8 (default: false)", "required": false, "default": "false" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "sf_validate_xplane_aircraft",
+    "category": "SimForge",
+    "description": "Validate a generated X-Plane 12 aircraft package. Checks for required files (Lua script, OBJ8 model, reference sheet), verifies OBJ8 structure (header, vertex pool, LOD ranges), confirms texture references, and validates Lua script content. Reports issues as warnings or errors.",
+    "parameters": [
+      { "name": "package_dir", "type": "string", "description": "X-Plane 12 output directory to validate. Default: session xplane dir.", "required": false }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "sf_tune_flight_model",
+    "category": "SimForge",
+    "description": "Iteratively tune flight model parameters. Applies scalar adjustments to lift, drag, and control effectiveness values in the session flight_model.cfg. Tracks tuning iterations for A/B comparison.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Active SimForge session ID", "required": true },
+      { "name": "cruise_lift_scalar", "type": "number", "description": "Multiplier for cruise lift coefficient (0.1-5.0, default: 1.0)", "required": false, "default": 1.0 },
+      { "name": "parasite_drag_scalar", "type": "number", "description": "Multiplier for parasite (zero-lift) drag coefficient (0.1-5.0, default: 1.0)", "required": false, "default": 1.0 },
+      { "name": "induced_drag_scalar", "type": "number", "description": "Multiplier for induced drag factor (0.1-5.0, default: 1.0)", "required": false, "default": 1.0 },
+      { "name": "elevator_effectiveness", "type": "number", "description": "Multiplier for elevator control effectiveness (0.1-3.0, default: 1.0)", "required": false, "default": 1.0 },
+      { "name": "aileron_effectiveness", "type": "number", "description": "Multiplier for aileron control effectiveness (0.1-3.0, default: 1.0)", "required": false, "default": 1.0 },
+      { "name": "rudder_effectiveness", "type": "number", "description": "Multiplier for rudder control effectiveness (0.1-3.0, default: 1.0)", "required": false, "default": 1.0 },
+      { "name": "iteration_name", "type": "string", "description": "Label for this tuning pass (e.g., 'pitch_fix_v2'). Defaults to auto-generated timestamp.", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  }
+]

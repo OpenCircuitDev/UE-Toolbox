@@ -1,0 +1,9 @@
+{
+  "note": "3DStudio, ImageGen, and AudioGen are UI-only Slate tab modules. Their generation tools (mesh_generate, image_generate, audio_generate, texture_generate) are registered through BF_AIRouter and appear in ai-router-tools.json.",
+  "ui_modules": [
+    { "module": "BF_3DStudio", "widget": "SBF3DModelingTab", "purpose": "3D model generation UI with Meshy/Hyper3D provider routing" },
+    { "module": "BF_ImageGen", "widget": "SBFImageGenerationTab", "purpose": "Image generation UI with DALL-E/Stable Diffusion provider routing" },
+    { "module": "BF_AudioGen", "widget": "SBFAudioGenerationTab", "purpose": "Audio generation UI with ElevenLabs/APIframe/PiAPI/AIML API provider routing" }
+  ],
+  "tools": []
+}

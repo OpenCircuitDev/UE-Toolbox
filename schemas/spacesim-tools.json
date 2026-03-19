@@ -1,0 +1,589 @@
+[
+  {
+    "name": "ss_orbit_create",
+    "category": "SpaceSim",
+    "description": "Create a Keplerian orbit from classical orbital elements (semi-major axis, eccentricity, inclination, RAAN, argument of periapsis, true anomaly).",
+    "parameters": [
+      { "name": "body_id", "type": "string", "description": "Central body identifier to orbit around", "required": true },
+      { "name": "semi_major_axis_km", "type": "number", "description": "Semi-major axis in kilometers", "required": true },
+      { "name": "eccentricity", "type": "number", "description": "Orbital eccentricity (0 = circular, <1 = elliptical)", "required": false, "default": 0 },
+      { "name": "inclination_deg", "type": "number", "description": "Orbital inclination in degrees", "required": false, "default": 0 },
+      { "name": "raan_deg", "type": "number", "description": "Right ascension of ascending node in degrees", "required": false, "default": 0 },
+      { "name": "arg_periapsis_deg", "type": "number", "description": "Argument of periapsis in degrees", "required": false, "default": 0 }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "ss_orbit_propagate",
+    "category": "SpaceSim",
+    "description": "Propagate an orbit forward in time using a two-body or n-body integrator, returning position and velocity state vectors.",
+    "parameters": [
+      { "name": "orbit_id", "type": "string", "description": "Orbit identifier to propagate", "required": true },
+      { "name": "duration_s", "type": "number", "description": "Propagation duration in seconds", "required": true },
+      { "name": "step_s", "type": "number", "description": "Integration time step in seconds", "required": false, "default": 60 },
+      { "name": "model", "type": "string", "description": "Propagation model (two_body, n_body, or patched_conic)", "required": false, "default": "two_body" }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "ss_orbit_transfer",
+    "category": "SpaceSim",
+    "description": "Compute a transfer orbit between two orbits using Hohmann, bi-elliptic, or Lambert solver.",
+    "parameters": [
+      { "name": "origin_orbit_id", "type": "string", "description": "Starting orbit identifier", "required": true },
+      { "name": "target_orbit_id", "type": "string", "description": "Target orbit identifier", "required": true },
+      { "name": "method", "type": "string", "description": "Transfer method (hohmann, bi_elliptic, or lambert)", "required": false, "default": "hohmann" },
+      { "name": "transfer_time_s", "type": "number", "description": "Desired transfer time for Lambert solver in seconds", "required": false }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "ss_orbit_maneuver",
+    "category": "SpaceSim",
+    "description": "Plan and execute an orbital maneuver (burn) at a specified time with given delta-V vector.",
+    "parameters": [
+      { "name": "orbit_id", "type": "string", "description": "Orbit to apply the maneuver to", "required": true },
+      { "name": "delta_v_ms", "type": "string", "description": "JSON array [prograde, normal, radial] delta-V components in m/s", "required": true },
+      { "name": "burn_time_s", "type": "number", "description": "Time from epoch to execute the burn in seconds", "required": false, "default": 0 },
+      { "name": "burn_duration_s", "type": "number", "description": "Finite burn duration in seconds (0 for impulsive)", "required": false, "default": 0 }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "ss_orbit_rendezvous",
+    "category": "SpaceSim",
+    "description": "Compute a rendezvous trajectory between a chaser and target spacecraft including phasing and approach burns.",
+    "parameters": [
+      { "name": "chaser_id", "type": "string", "description": "Chaser spacecraft identifier", "required": true },
+      { "name": "target_id", "type": "string", "description": "Target spacecraft or station identifier", "required": true },
+      { "name": "approach_mode", "type": "string", "description": "Approach strategy (direct, v_bar, or r_bar)", "required": false, "default": "v_bar" },
+      { "name": "max_delta_v_ms", "type": "number", "description": "Maximum total delta-V budget in m/s", "required": false }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "ss_orbit_validate",
+    "category": "SpaceSim",
+    "description": "Validate an orbit for physical feasibility including altitude checks, stability analysis, and collision risk assessment.",
+    "parameters": [
+      { "name": "orbit_id", "type": "string", "description": "Orbit identifier to validate", "required": true },
+      { "name": "check_collision", "type": "boolean", "description": "Whether to check for collision risk with other bodies", "required": false, "default": true },
+      { "name": "check_stability", "type": "boolean", "description": "Whether to check long-term orbital stability", "required": false, "default": true }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "ss_body_create",
+    "category": "SpaceSim",
+    "description": "Create a celestial body (star, planet, moon, asteroid) with physical properties including mass, radius, and atmosphere.",
+    "parameters": [
+      { "name": "name", "type": "string", "description": "Celestial body name", "required": true },
+      { "name": "body_type", "type": "string", "description": "Body type (star, planet, moon, asteroid, or comet)", "required": true },
+      { "name": "mass_kg", "type": "number", "description": "Body mass in kilograms", "required": true },
+      { "name": "radius_km", "type": "number", "description": "Mean radius in kilometers", "required": true },
+      { "name": "parent_body_id", "type": "string", "description": "Parent body to orbit (null for stars)", "required": false },
+      { "name": "has_atmosphere", "type": "boolean", "description": "Whether the body has an atmosphere", "required": false, "default": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "ss_body_atmosphere",
+    "category": "SpaceSim",
+    "description": "Configure a celestial body's atmospheric model including composition, pressure profile, and temperature gradient.",
+    "parameters": [
+      { "name": "body_id", "type": "string", "description": "Celestial body identifier", "required": true },
+      { "name": "composition", "type": "string", "description": "JSON object of gas species and percentages", "required": false },
+      { "name": "surface_pressure_kpa", "type": "number", "description": "Surface atmospheric pressure in kilopascals", "required": false, "default": 101.325 },
+      { "name": "scale_height_km", "type": "number", "description": "Atmospheric scale height in kilometers", "required": false, "default": 8.5 }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "ss_body_surface",
+    "category": "SpaceSim",
+    "description": "Configure a celestial body's surface properties including terrain type, gravity, and landing zones.",
+    "parameters": [
+      { "name": "body_id", "type": "string", "description": "Celestial body identifier", "required": true },
+      { "name": "terrain_type", "type": "string", "description": "Surface terrain type (rocky, icy, gaseous, volcanic, or oceanic)", "required": false, "default": "rocky" },
+      { "name": "surface_gravity_ms2", "type": "number", "description": "Surface gravitational acceleration in m/s^2", "required": false },
+      { "name": "landing_zones", "type": "string", "description": "JSON array of named landing zone coordinates", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "ss_body_rings",
+    "category": "SpaceSim",
+    "description": "Add a ring system to a celestial body with configurable inner/outer radii, opacity, and composition.",
+    "parameters": [
+      { "name": "body_id", "type": "string", "description": "Celestial body identifier", "required": true },
+      { "name": "inner_radius_km", "type": "number", "description": "Inner ring radius in kilometers", "required": true },
+      { "name": "outer_radius_km", "type": "number", "description": "Outer ring radius in kilometers", "required": true },
+      { "name": "opacity", "type": "number", "description": "Ring opacity (0.0 transparent to 1.0 opaque)", "required": false, "default": 0.6 },
+      { "name": "composition", "type": "string", "description": "Ring material composition (ice, rock, or dust)", "required": false, "default": "ice" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "ss_system_generate",
+    "category": "SpaceSim",
+    "description": "Procedurally generate an entire star system with planets, moons, and asteroid belts from seed parameters.",
+    "parameters": [
+      { "name": "star_type", "type": "string", "description": "Star spectral type (O, B, A, F, G, K, or M)", "required": false, "default": "G" },
+      { "name": "planet_count", "type": "number", "description": "Number of planets to generate", "required": false, "default": 6 },
+      { "name": "seed", "type": "number", "description": "Random seed for reproducible generation", "required": false },
+      { "name": "habitable_zone", "type": "boolean", "description": "Whether to ensure at least one planet in the habitable zone", "required": false, "default": true }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "ss_system_map",
+    "category": "SpaceSim",
+    "description": "Generate a system map visualization showing all bodies, orbits, and points of interest with optional scale modes.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Active session identifier", "required": true },
+      { "name": "scale_mode", "type": "string", "description": "Visualization scale (linear, logarithmic, or schematic)", "required": false, "default": "logarithmic" },
+      { "name": "show_orbits", "type": "boolean", "description": "Whether to render orbital paths", "required": false, "default": true },
+      { "name": "show_labels", "type": "boolean", "description": "Whether to show body name labels", "required": false, "default": true }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "ss_ship_create",
+    "category": "SpaceSim",
+    "description": "Create a spacecraft with hull class, mass, and crew capacity as the foundation for further subsystem configuration.",
+    "parameters": [
+      { "name": "name", "type": "string", "description": "Spacecraft name", "required": true },
+      { "name": "hull_class", "type": "string", "description": "Hull classification (fighter, corvette, frigate, cruiser, freighter, or station)", "required": true },
+      { "name": "dry_mass_kg", "type": "number", "description": "Dry mass without fuel in kilograms", "required": true },
+      { "name": "crew_capacity", "type": "number", "description": "Maximum crew capacity", "required": false, "default": 1 }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "ss_ship_propulsion",
+    "category": "SpaceSim",
+    "description": "Configure spacecraft propulsion including engine type, thrust, specific impulse, and fuel capacity.",
+    "parameters": [
+      { "name": "ship_id", "type": "string", "description": "Spacecraft identifier", "required": true },
+      { "name": "engine_type", "type": "string", "description": "Engine type (chemical, ion, nuclear_thermal, fusion, or warp)", "required": true },
+      { "name": "thrust_kn", "type": "number", "description": "Maximum thrust in kilonewtons", "required": true },
+      { "name": "isp_s", "type": "number", "description": "Specific impulse in seconds", "required": true },
+      { "name": "fuel_capacity_kg", "type": "number", "description": "Fuel tank capacity in kilograms", "required": true }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "ss_ship_power",
+    "category": "SpaceSim",
+    "description": "Configure the spacecraft power generation and distribution system including reactor type and battery storage.",
+    "parameters": [
+      { "name": "ship_id", "type": "string", "description": "Spacecraft identifier", "required": true },
+      { "name": "reactor_type", "type": "string", "description": "Power source type (solar, rtg, fission, or fusion)", "required": false, "default": "solar" },
+      { "name": "output_kw", "type": "number", "description": "Continuous power output in kilowatts", "required": true },
+      { "name": "battery_kwh", "type": "number", "description": "Battery storage capacity in kilowatt-hours", "required": false, "default": 100 }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "ss_ship_life_support",
+    "category": "SpaceSim",
+    "description": "Configure life support systems including oxygen generation, CO2 scrubbing, water recycling, and food supply.",
+    "parameters": [
+      { "name": "ship_id", "type": "string", "description": "Spacecraft identifier", "required": true },
+      { "name": "o2_generation_type", "type": "string", "description": "Oxygen generation method (electrolysis, chemical, or stored)", "required": false, "default": "electrolysis" },
+      { "name": "water_recycling_pct", "type": "number", "description": "Water recycling efficiency percentage", "required": false, "default": 90 },
+      { "name": "food_supply_days", "type": "number", "description": "Days of stored food supply", "required": false, "default": 30 }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "ss_ship_shields",
+    "category": "SpaceSim",
+    "description": "Configure spacecraft shield systems including type, strength, recharge rate, and coverage arc.",
+    "parameters": [
+      { "name": "ship_id", "type": "string", "description": "Spacecraft identifier", "required": true },
+      { "name": "shield_type", "type": "string", "description": "Shield technology (magnetic, energy, ablative, or composite)", "required": false, "default": "energy" },
+      { "name": "strength_mj", "type": "number", "description": "Maximum shield energy absorption in megajoules", "required": true },
+      { "name": "recharge_rate_kw", "type": "number", "description": "Shield recharge rate in kilowatts", "required": false, "default": 50 },
+      { "name": "coverage_deg", "type": "number", "description": "Shield coverage arc in degrees (360 for full)", "required": false, "default": 360 }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "ss_ship_cargo",
+    "category": "SpaceSim",
+    "description": "Configure spacecraft cargo hold capacity, cargo types, and loading configuration.",
+    "parameters": [
+      { "name": "ship_id", "type": "string", "description": "Spacecraft identifier", "required": true },
+      { "name": "capacity_m3", "type": "number", "description": "Cargo hold volume in cubic meters", "required": true },
+      { "name": "max_mass_kg", "type": "number", "description": "Maximum cargo mass in kilograms", "required": true },
+      { "name": "cargo_types", "type": "string", "description": "Comma-separated allowed cargo types (general, liquid, hazmat, passengers)", "required": false, "default": "general" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "ss_ship_validate",
+    "category": "SpaceSim",
+    "description": "Validate spacecraft configuration for mass budget, power balance, delta-V capability, and life support adequacy.",
+    "parameters": [
+      { "name": "ship_id", "type": "string", "description": "Spacecraft identifier to validate", "required": true },
+      { "name": "check_power", "type": "boolean", "description": "Validate power generation vs consumption balance", "required": false, "default": true },
+      { "name": "check_delta_v", "type": "boolean", "description": "Calculate and validate total delta-V budget", "required": false, "default": true },
+      { "name": "check_life_support", "type": "boolean", "description": "Validate life support duration for crew", "required": false, "default": true }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "ss_weapon_ballistic",
+    "category": "SpaceSim",
+    "description": "Configure a ballistic weapon mount including projectile type, rate of fire, muzzle velocity, and ammunition.",
+    "parameters": [
+      { "name": "ship_id", "type": "string", "description": "Spacecraft identifier to mount the weapon on", "required": true },
+      { "name": "mount_name", "type": "string", "description": "Weapon mount name", "required": true },
+      { "name": "projectile_type", "type": "string", "description": "Projectile type (kinetic, explosive, or flak)", "required": false, "default": "kinetic" },
+      { "name": "rate_of_fire_rpm", "type": "number", "description": "Rate of fire in rounds per minute", "required": false, "default": 600 },
+      { "name": "muzzle_velocity_ms", "type": "number", "description": "Muzzle velocity in m/s", "required": false, "default": 2000 },
+      { "name": "ammo_count", "type": "number", "description": "Ammunition capacity", "required": false, "default": 1000 }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "ss_weapon_energy",
+    "category": "SpaceSim",
+    "description": "Configure an energy weapon mount including beam type, power draw, damage output, and heat generation.",
+    "parameters": [
+      { "name": "ship_id", "type": "string", "description": "Spacecraft identifier to mount the weapon on", "required": true },
+      { "name": "mount_name", "type": "string", "description": "Weapon mount name", "required": true },
+      { "name": "beam_type", "type": "string", "description": "Energy weapon type (laser, plasma, particle, or phaser)", "required": false, "default": "laser" },
+      { "name": "power_draw_kw", "type": "number", "description": "Power consumption per shot in kilowatts", "required": true },
+      { "name": "damage_mj", "type": "number", "description": "Damage output per shot in megajoules", "required": true },
+      { "name": "heat_per_shot", "type": "number", "description": "Heat generated per shot (arbitrary units)", "required": false, "default": 10 }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "ss_weapon_missile",
+    "category": "SpaceSim",
+    "description": "Configure a missile launcher including warhead type, guidance system, range, and magazine capacity.",
+    "parameters": [
+      { "name": "ship_id", "type": "string", "description": "Spacecraft identifier to mount the launcher on", "required": true },
+      { "name": "mount_name", "type": "string", "description": "Launcher mount name", "required": true },
+      { "name": "warhead_type", "type": "string", "description": "Warhead type (explosive, nuclear, emp, or torpedo)", "required": false, "default": "explosive" },
+      { "name": "guidance", "type": "string", "description": "Guidance system (heat_seeking, radar, or manual)", "required": false, "default": "heat_seeking" },
+      { "name": "range_km", "type": "number", "description": "Maximum effective range in kilometers", "required": false, "default": 100 },
+      { "name": "magazine_size", "type": "number", "description": "Number of missiles in the magazine", "required": false, "default": 8 }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "ss_combat_encounter",
+    "category": "SpaceSim",
+    "description": "Set up a space combat encounter with participants, formation, and engagement rules.",
+    "parameters": [
+      { "name": "encounter_name", "type": "string", "description": "Name for this combat encounter", "required": true },
+      { "name": "friendly_ships", "type": "string", "description": "JSON array of friendly ship identifiers", "required": true },
+      { "name": "hostile_ships", "type": "string", "description": "JSON array of hostile ship identifiers", "required": true },
+      { "name": "engagement_range_km", "type": "number", "description": "Initial engagement range in kilometers", "required": false, "default": 50 },
+      { "name": "formation", "type": "string", "description": "Initial formation (line, wedge, sphere, or random)", "required": false, "default": "line" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "ss_combat_ai",
+    "category": "SpaceSim",
+    "description": "Configure AI combat behavior including aggression, target priority, evasion patterns, and retreat threshold.",
+    "parameters": [
+      { "name": "ship_id", "type": "string", "description": "Spacecraft identifier to configure AI for", "required": true },
+      { "name": "aggression", "type": "number", "description": "Combat aggression level (0.0 to 1.0)", "required": false, "default": 0.5 },
+      { "name": "target_priority", "type": "string", "description": "Target selection priority (nearest, weakest, strongest, or highest_threat)", "required": false, "default": "highest_threat" },
+      { "name": "evasion_pattern", "type": "string", "description": "Evasion maneuver pattern (random, barrel_roll, jink, or none)", "required": false, "default": "random" },
+      { "name": "retreat_threshold_pct", "type": "number", "description": "Hull percentage at which to attempt retreat", "required": false, "default": 20 }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "ss_nav_waypoint",
+    "category": "SpaceSim",
+    "description": "Create a navigation waypoint at a specified position in the star system for route planning.",
+    "parameters": [
+      { "name": "name", "type": "string", "description": "Waypoint name", "required": true },
+      { "name": "position", "type": "string", "description": "JSON array [x, y, z] position in system coordinates (km)", "required": true },
+      { "name": "waypoint_type", "type": "string", "description": "Waypoint type (navigation, jump_point, station, or hazard)", "required": false, "default": "navigation" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "ss_nav_route",
+    "category": "SpaceSim",
+    "description": "Compute an optimal route between waypoints considering fuel, time, and hazard avoidance.",
+    "parameters": [
+      { "name": "start_id", "type": "string", "description": "Starting waypoint or body identifier", "required": true },
+      { "name": "end_id", "type": "string", "description": "Destination waypoint or body identifier", "required": true },
+      { "name": "ship_id", "type": "string", "description": "Spacecraft to plan the route for (for fuel calculations)", "required": false },
+      { "name": "optimize_for", "type": "string", "description": "Optimization target (fuel, time, or safety)", "required": false, "default": "fuel" },
+      { "name": "avoid_hazards", "type": "boolean", "description": "Whether to route around known hazards", "required": false, "default": true }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "ss_nav_jump",
+    "category": "SpaceSim",
+    "description": "Configure faster-than-light jump mechanics including drive type, charge time, range, and cooldown.",
+    "parameters": [
+      { "name": "ship_id", "type": "string", "description": "Spacecraft identifier", "required": true },
+      { "name": "drive_type", "type": "string", "description": "FTL drive type (hyperspace, warp, jump_gate, or alcubierre)", "required": false, "default": "hyperspace" },
+      { "name": "range_ly", "type": "number", "description": "Maximum jump range in light-years", "required": false, "default": 20 },
+      { "name": "charge_time_s", "type": "number", "description": "Drive charge time in seconds before jump", "required": false, "default": 30 },
+      { "name": "cooldown_s", "type": "number", "description": "Cooldown time in seconds after jump", "required": false, "default": 60 }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "ss_nav_autopilot",
+    "category": "SpaceSim",
+    "description": "Configure autopilot behavior for automated flight including approach, docking, and orbit insertion modes.",
+    "parameters": [
+      { "name": "ship_id", "type": "string", "description": "Spacecraft identifier", "required": true },
+      { "name": "mode", "type": "string", "description": "Autopilot mode (orbit_insert, approach, dock, hold_position, or follow)", "required": true },
+      { "name": "target_id", "type": "string", "description": "Target body, station, or ship identifier", "required": false },
+      { "name": "approach_speed_ms", "type": "number", "description": "Maximum approach speed in m/s", "required": false, "default": 100 }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "ss_station_create",
+    "category": "SpaceSim",
+    "description": "Create a space station with configurable type, modules, orbit, and docking capacity.",
+    "parameters": [
+      { "name": "name", "type": "string", "description": "Station name", "required": true },
+      { "name": "station_type", "type": "string", "description": "Station type (outpost, trading_hub, military, refinery, or shipyard)", "required": true },
+      { "name": "orbit_id", "type": "string", "description": "Orbit identifier for station placement", "required": true },
+      { "name": "docking_ports", "type": "number", "description": "Number of docking ports", "required": false, "default": 4 }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "ss_station_module",
+    "category": "SpaceSim",
+    "description": "Add a module to a space station including habitation, storage, production, or defense modules.",
+    "parameters": [
+      { "name": "station_id", "type": "string", "description": "Station identifier", "required": true },
+      { "name": "module_type", "type": "string", "description": "Module type (habitat, cargo, refinery, lab, defense, or solar_array)", "required": true },
+      { "name": "capacity", "type": "number", "description": "Module capacity (crew for habitat, m3 for cargo, etc.)", "required": false, "default": 10 },
+      { "name": "power_draw_kw", "type": "number", "description": "Module power consumption in kilowatts", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "ss_station_services",
+    "category": "SpaceSim",
+    "description": "Configure station services including refueling, repair, trading, and mission board availability.",
+    "parameters": [
+      { "name": "station_id", "type": "string", "description": "Station identifier", "required": true },
+      { "name": "has_refuel", "type": "boolean", "description": "Whether the station offers refueling", "required": false, "default": true },
+      { "name": "has_repair", "type": "boolean", "description": "Whether the station offers ship repairs", "required": false, "default": true },
+      { "name": "has_trading", "type": "boolean", "description": "Whether the station has a commodity market", "required": false, "default": true },
+      { "name": "has_missions", "type": "boolean", "description": "Whether the station has a mission board", "required": false, "default": true }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "ss_econ_commodity",
+    "category": "SpaceSim",
+    "description": "Define a tradeable commodity with base price, supply/demand factors, and legality status.",
+    "parameters": [
+      { "name": "name", "type": "string", "description": "Commodity name", "required": true },
+      { "name": "category", "type": "string", "description": "Commodity category (raw, refined, tech, food, luxury, or contraband)", "required": true },
+      { "name": "base_price", "type": "number", "description": "Base price per unit in credits", "required": true },
+      { "name": "mass_per_unit_kg", "type": "number", "description": "Mass per unit in kilograms", "required": false, "default": 1 },
+      { "name": "is_legal", "type": "boolean", "description": "Whether the commodity is legal to trade", "required": false, "default": true }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "ss_econ_market",
+    "category": "SpaceSim",
+    "description": "Configure a station's commodity market with available goods, prices, supply levels, and demand modifiers.",
+    "parameters": [
+      { "name": "station_id", "type": "string", "description": "Station identifier", "required": true },
+      { "name": "commodities", "type": "string", "description": "JSON array of commodity entries with id, quantity, and price_modifier", "required": true },
+      { "name": "refresh_interval_s", "type": "number", "description": "Market refresh interval in seconds", "required": false, "default": 3600 }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "ss_econ_trade_route",
+    "category": "SpaceSim",
+    "description": "Analyze and compute the most profitable trade route between stations for a given cargo capacity.",
+    "parameters": [
+      { "name": "start_station_id", "type": "string", "description": "Starting station identifier", "required": true },
+      { "name": "end_station_id", "type": "string", "description": "Destination station identifier", "required": true },
+      { "name": "cargo_capacity_m3", "type": "number", "description": "Available cargo volume in cubic meters", "required": true },
+      { "name": "max_budget", "type": "number", "description": "Maximum credits available for purchasing cargo", "required": false }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "ss_econ_faction",
+    "category": "SpaceSim",
+    "description": "Create a faction with territory, reputation system, and economic influence parameters.",
+    "parameters": [
+      { "name": "name", "type": "string", "description": "Faction name", "required": true },
+      { "name": "faction_type", "type": "string", "description": "Faction type (government, corporation, pirate, guild, or independent)", "required": true },
+      { "name": "territory_systems", "type": "string", "description": "JSON array of star system identifiers in faction territory", "required": false },
+      { "name": "initial_reputation", "type": "number", "description": "Player's initial reputation with this faction (-100 to 100)", "required": false, "default": 0 }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "ss_mission_generate",
+    "category": "SpaceSim",
+    "description": "Generate a mission with type, objectives, rewards, and difficulty scaling.",
+    "parameters": [
+      { "name": "mission_type", "type": "string", "description": "Mission type (delivery, combat, escort, mining, exploration, or smuggling)", "required": true },
+      { "name": "difficulty", "type": "number", "description": "Difficulty level (1 to 10)", "required": false, "default": 5 },
+      { "name": "reward_credits", "type": "number", "description": "Credit reward for mission completion", "required": false },
+      { "name": "faction_id", "type": "string", "description": "Faction offering the mission", "required": false },
+      { "name": "time_limit_s", "type": "number", "description": "Mission time limit in seconds (0 for no limit)", "required": false, "default": 0 }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "ss_mission_chain",
+    "category": "SpaceSim",
+    "description": "Create a multi-stage mission chain with branching paths, story beats, and cumulative rewards.",
+    "parameters": [
+      { "name": "chain_name", "type": "string", "description": "Mission chain name", "required": true },
+      { "name": "stages", "type": "string", "description": "JSON array of stage definitions with objectives and branch conditions", "required": true },
+      { "name": "faction_id", "type": "string", "description": "Faction sponsoring the mission chain", "required": false },
+      { "name": "reputation_reward", "type": "number", "description": "Total reputation gained on completion", "required": false, "default": 10 }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "ss_mining_scan",
+    "category": "SpaceSim",
+    "description": "Scan an asteroid or celestial body for mineral deposits, returning resource types and concentrations.",
+    "parameters": [
+      { "name": "target_id", "type": "string", "description": "Asteroid or body identifier to scan", "required": true },
+      { "name": "scan_depth", "type": "string", "description": "Scan depth (surface, subsurface, or deep)", "required": false, "default": "surface" },
+      { "name": "scanner_quality", "type": "number", "description": "Scanner quality multiplier (1.0 to 3.0)", "required": false, "default": 1.0 }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "ss_mining_extract",
+    "category": "SpaceSim",
+    "description": "Configure mining extraction parameters including laser power, fragment size, and collection method.",
+    "parameters": [
+      { "name": "ship_id", "type": "string", "description": "Mining ship identifier", "required": true },
+      { "name": "target_id", "type": "string", "description": "Asteroid or body to mine", "required": true },
+      { "name": "laser_power_kw", "type": "number", "description": "Mining laser power in kilowatts", "required": false, "default": 50 },
+      { "name": "fragment_size", "type": "string", "description": "Target fragment size (small, medium, or large)", "required": false, "default": "medium" },
+      { "name": "collection_method", "type": "string", "description": "Fragment collection method (tractor_beam, scoop, or drone)", "required": false, "default": "tractor_beam" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "ss_hud_radar",
+    "category": "SpaceSim",
+    "description": "Generate a 3D radar HUD widget showing nearby contacts with classification and distance.",
+    "parameters": [
+      { "name": "range_km", "type": "number", "description": "Radar display range in kilometers", "required": false, "default": 100 },
+      { "name": "show_contacts", "type": "boolean", "description": "Whether to show contact markers", "required": false, "default": true },
+      { "name": "show_classification", "type": "boolean", "description": "Whether to show friend/foe classification", "required": false, "default": true },
+      { "name": "style", "type": "string", "description": "Radar display style (sphere, cone, or flat)", "required": false, "default": "sphere" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "ss_hud_target_info",
+    "category": "SpaceSim",
+    "description": "Generate a target information HUD panel showing selected target details, distance, velocity, and subsystem status.",
+    "parameters": [
+      { "name": "show_subsystems", "type": "boolean", "description": "Whether to show target subsystem health", "required": false, "default": true },
+      { "name": "show_velocity", "type": "boolean", "description": "Whether to show relative velocity vector", "required": false, "default": true },
+      { "name": "show_shield_status", "type": "boolean", "description": "Whether to show target shield status", "required": false, "default": true }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "ss_hud_ship_status",
+    "category": "SpaceSim",
+    "description": "Generate a ship status HUD panel showing hull integrity, shield levels, power distribution, and subsystem health.",
+    "parameters": [
+      { "name": "layout", "type": "string", "description": "Status panel layout (compact, standard, or detailed)", "required": false, "default": "standard" },
+      { "name": "show_power_dist", "type": "boolean", "description": "Whether to show power distribution pips", "required": false, "default": true },
+      { "name": "show_heat", "type": "boolean", "description": "Whether to show heat management gauge", "required": false, "default": true }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "ss_hud_nav_compass",
+    "category": "SpaceSim",
+    "description": "Generate a navigation compass HUD showing heading, pitch, waypoint bearing, and prograde/retrograde markers.",
+    "parameters": [
+      { "name": "show_prograde", "type": "boolean", "description": "Whether to show prograde/retrograde velocity markers", "required": false, "default": true },
+      { "name": "show_waypoint", "type": "boolean", "description": "Whether to show active waypoint bearing indicator", "required": false, "default": true },
+      { "name": "reference_frame", "type": "string", "description": "Reference frame (inertial, orbital, or surface)", "required": false, "default": "orbital" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "ss_env_asteroid_field",
+    "category": "SpaceSim",
+    "description": "Generate an asteroid field with configurable density, size distribution, composition, and hazard level.",
+    "parameters": [
+      { "name": "center_position", "type": "string", "description": "JSON array [x, y, z] center position in system coordinates (km)", "required": true },
+      { "name": "radius_km", "type": "number", "description": "Field radius in kilometers", "required": true },
+      { "name": "density", "type": "number", "description": "Asteroid density (0.1 sparse to 1.0 dense)", "required": false, "default": 0.5 },
+      { "name": "avg_size_m", "type": "number", "description": "Average asteroid diameter in meters", "required": false, "default": 50 },
+      { "name": "composition", "type": "string", "description": "Primary composition (metallic, silicate, carbonaceous, or ice)", "required": false, "default": "silicate" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "ss_env_nebula",
+    "category": "SpaceSim",
+    "description": "Generate a nebula region with visual effects, sensor interference, and navigation hazards.",
+    "parameters": [
+      { "name": "center_position", "type": "string", "description": "JSON array [x, y, z] center position in system coordinates (km)", "required": true },
+      { "name": "radius_km", "type": "number", "description": "Nebula radius in kilometers", "required": true },
+      { "name": "nebula_type", "type": "string", "description": "Nebula type (emission, reflection, dark, or planetary)", "required": false, "default": "emission" },
+      { "name": "sensor_penalty_pct", "type": "number", "description": "Sensor range reduction percentage inside the nebula", "required": false, "default": 50 },
+      { "name": "color", "type": "string", "description": "Primary nebula color as hex string", "required": false, "default": "#4466AA" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "ss_session_create",
+    "category": "SpaceSim",
+    "description": "Create a new SpaceSim session to track all simulation state across tools.",
+    "parameters": [
+      { "name": "session_name", "type": "string", "description": "Human-readable session name", "required": true },
+      { "name": "scenario", "type": "string", "description": "Scenario preset (sandbox, campaign, combat, or trade)", "required": false, "default": "sandbox" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "ss_session_status",
+    "category": "SpaceSim",
+    "description": "Get the current session status including all registered bodies, ships, stations, and active encounters.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Session identifier", "required": true },
+      { "name": "include_details", "type": "boolean", "description": "Whether to include detailed object summaries", "required": false, "default": false }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "ss_session_export",
+    "category": "SpaceSim",
+    "description": "Export the entire session state to a portable JSON file for backup or sharing.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Session identifier to export", "required": true },
+      { "name": "format", "type": "string", "description": "Export format (json or binary)", "required": false, "default": "json" },
+      { "name": "include_history", "type": "boolean", "description": "Whether to include simulation history", "required": false, "default": false }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": false }
+  }
+]

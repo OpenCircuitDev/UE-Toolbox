@@ -1,0 +1,531 @@
+[
+  {
+    "name": "engineswap_status",
+    "category": "EngineSwap",
+    "description": "Get the current EngineSwap conversion session status including phase, progress, current item, warnings, and errors. Also reports available sessions in the shared folder.",
+    "parameters": [
+      {
+        "name": "shared_folder",
+        "type": "string",
+        "description": "Path to the shared folder to check for sessions (uses default if not specified)",
+        "required": false
+      },
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Specific session ID to check status for",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": true,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "engineswap_scan_project",
+    "category": "EngineSwap",
+    "description": "Scan the current UE5 project and enumerate all assets for cross-engine conversion analysis. Reports asset counts, blueprint complexity, and estimated conversion difficulty.",
+    "parameters": [
+      {
+        "name": "include_plugins",
+        "type": "boolean",
+        "description": "Include assets from plugin content folders (default: false)",
+        "required": false,
+        "default": "false"
+      },
+      {
+        "name": "content_path",
+        "type": "string",
+        "description": "Specific content path to scan (default: /Game/ for entire project)",
+        "required": false,
+        "default": "/Game/"
+      }
+    ],
+    "annotations": {
+      "readOnly": true,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "engineswap_validate",
+    "category": "EngineSwap",
+    "description": "Validate an EngineSwap session for completeness and correctness. Checks manifest integrity, asset file references, component mappability, scene hierarchy consistency, script confidence scores, duplicate IDs, and material parameter mappability.",
+    "parameters": [
+      {
+        "name": "session_path",
+        "type": "string",
+        "description": "Path to the session directory to validate.",
+        "required": true
+      },
+      {
+        "name": "strict_mode",
+        "type": "boolean",
+        "description": "If true, warnings are promoted to errors. Default: false.",
+        "required": false,
+        "default": "false"
+      }
+    ],
+    "annotations": {
+      "readOnly": true,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "engineswap_report",
+    "category": "EngineSwap",
+    "description": "Generate a detailed conversion report for an EngineSwap session. Includes session metadata, summary counts, per-category breakdown, items needing manual review, and error/warning lists. Saves report to the session folder as report.json or report.md.",
+    "parameters": [
+      {
+        "name": "session_path",
+        "type": "string",
+        "description": "Path to the session directory.",
+        "required": true
+      },
+      {
+        "name": "format",
+        "type": "string",
+        "description": "Output format: 'json' or 'text'. Default: json.",
+        "required": false,
+        "default": "json"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "engineswap_export_full",
+    "category": "EngineSwap",
+    "description": "Orchestrate a full project export to EngineSwap IR. Creates a session, scans the project, then exports all asset categories (meshes/textures, materials, scenes, blueprints, animations, settings) sequentially. Builds the manifest and marks the session ready for import.",
+    "parameters": [
+      {
+        "name": "session_name",
+        "type": "string",
+        "description": "Name for the conversion session. Default: project name.",
+        "required": false
+      },
+      {
+        "name": "shared_folder",
+        "type": "string",
+        "description": "Path to the shared EngineSwap folder. Default: Documents/EngineSwap.",
+        "required": false
+      },
+      {
+        "name": "exclude_categories",
+        "type": "string",
+        "description": "Comma-separated categories to skip: 'assets,materials,scenes,blueprints,animations,settings'. Default: none.",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "engineswap_export_assets",
+    "category": "EngineSwap",
+    "description": "Export UE5 project assets (meshes, textures, audio) to the EngineSwap session folder as intermediate files. Meshes export as FBX, textures as PNG, audio as WAV.",
+    "parameters": [
+      {
+        "name": "asset_type",
+        "type": "string",
+        "description": "Type of assets to export: 'meshes', 'textures', 'audio', or 'all'",
+        "required": true
+      },
+      {
+        "name": "asset_paths",
+        "type": "string",
+        "description": "Comma-separated list of specific asset paths to export. If empty, exports all of the specified type.",
+        "required": false
+      },
+      {
+        "name": "mesh_format",
+        "type": "string",
+        "description": "Export format for meshes: 'fbx' (default) or 'obj'",
+        "required": false,
+        "default": "fbx"
+      }
+    ],
+    "annotations": {
+      "readOnly": true,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "engineswap_export_materials",
+    "category": "EngineSwap",
+    "description": "Export UE5 material definitions to EngineSwap IR format. Extracts PBR parameters, shading model, blend mode, and texture references.",
+    "parameters": [
+      {
+        "name": "asset_path",
+        "type": "string",
+        "description": "Specific material asset path to export. If empty, exports all materials in /Game/",
+        "required": false
+      },
+      {
+        "name": "export_textures",
+        "type": "boolean",
+        "description": "Also export referenced textures to session folder (default: true)",
+        "required": false,
+        "default": "true"
+      }
+    ],
+    "annotations": {
+      "readOnly": true,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "engineswap_export_scene",
+    "category": "EngineSwap",
+    "description": "Export a UE5 level's actor hierarchy to the EngineSwap IR format. Captures transforms (with coordinate conversion to Y-up meters), components, lighting, collision, and tags for each actor.",
+    "parameters": [
+      {
+        "name": "level_path",
+        "type": "string",
+        "description": "Path to the level asset to export (e.g. '/Game/Maps/MainLevel'). If empty, exports the currently loaded level.",
+        "required": false
+      },
+      {
+        "name": "include_editor_actors",
+        "type": "boolean",
+        "description": "Include editor-only actors like PlayerStart, triggers, etc. (default: true)",
+        "required": false,
+        "default": "true"
+      }
+    ],
+    "annotations": {
+      "readOnly": true,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "engineswap_export_blueprint",
+    "category": "EngineSwap",
+    "description": "Export a UE5 Blueprint to the EngineSwap IR format. Walks the Blueprint graph, extracts variables, functions, and event handlers, and converts node bodies to engine-agnostic IR nodes with confidence scoring.",
+    "parameters": [
+      {
+        "name": "blueprint_path",
+        "type": "string",
+        "description": "Path to the Blueprint asset (e.g. '/Game/Blueprints/BP_Player')",
+        "required": true
+      }
+    ],
+    "annotations": {
+      "readOnly": true,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "engineswap_export_animations",
+    "category": "EngineSwap",
+    "description": "Export a UE5 Animation Blueprint to EngineSwap IR format. Captures state machines, states with clip assignments, transitions with conditions, and animation parameters. Saves to the session folder as anim_{name}.json.",
+    "parameters": [
+      {
+        "name": "asset_path",
+        "type": "string",
+        "description": "Content path to the Animation Blueprint (e.g. '/Game/Animations/ABP_Character').",
+        "required": true
+      },
+      {
+        "name": "session_path",
+        "type": "string",
+        "description": "Path to the session directory. If empty, uses the active session.",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "engineswap_export_settings",
+    "category": "EngineSwap",
+    "description": "Export UE5 project settings to EngineSwap IR format. Captures input actions/mappings, physics settings, rendering config, and general project metadata. Saves to the session folder as settings.json.",
+    "parameters": [
+      {
+        "name": "session_path",
+        "type": "string",
+        "description": "Path to the session directory. If empty, uses the active session.",
+        "required": false
+      },
+      {
+        "name": "categories",
+        "type": "string",
+        "description": "Comma-separated list of setting categories to export: 'input,physics,render,project'. Default: all.",
+        "required": false,
+        "default": "input,physics,render,project"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "engineswap_import_full",
+    "category": "EngineSwap",
+    "description": "Orchestrate a full project import from EngineSwap IR. Auto-detects pending sessions or uses the provided path. Loads the manifest, identifies items needing user choices, then imports all categories. Returns a needs_choices list for the agent to present to the user.",
+    "parameters": [
+      {
+        "name": "session_path",
+        "type": "string",
+        "description": "Path to the session directory. If empty, auto-detects pending sessions.",
+        "required": false
+      },
+      {
+        "name": "skip_categories",
+        "type": "string",
+        "description": "Comma-separated categories to skip: 'assets,materials,scenes,blueprints,animations,settings'. Default: none.",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "engineswap_import_assets",
+    "category": "EngineSwap",
+    "description": "Import assets (meshes, textures, audio) from an EngineSwap session folder into the UE5 project. Reads FBX/glTF/OBJ meshes, PNG/TGA textures, and WAV audio.",
+    "parameters": [
+      {
+        "name": "asset_type",
+        "type": "string",
+        "description": "Type of assets to import: 'meshes', 'textures', 'audio', or 'all'",
+        "required": true
+      },
+      {
+        "name": "session_path",
+        "type": "string",
+        "description": "Path to the EngineSwap session folder. Uses active session if not specified.",
+        "required": false
+      },
+      {
+        "name": "destination",
+        "type": "string",
+        "description": "UE5 content path for imported assets (default: /Game/EngineSwap/Imported/)",
+        "required": false,
+        "default": "/Game/EngineSwap/Imported/"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "engineswap_import_materials",
+    "category": "EngineSwap",
+    "description": "Create UE5 material instances from EngineSwap IR material definitions. Maps properties from the source engine format to UE5 material parameters.",
+    "parameters": [
+      {
+        "name": "material_name",
+        "type": "string",
+        "description": "Name of a specific material to import from the IR manifest. If empty, imports all.",
+        "required": false
+      },
+      {
+        "name": "session_path",
+        "type": "string",
+        "description": "Path to the EngineSwap session folder. Uses active session if not specified.",
+        "required": false
+      },
+      {
+        "name": "parent_material",
+        "type": "string",
+        "description": "Parent material path for instances (default: /Engine/BasicShapeMaterial)",
+        "required": false,
+        "default": "/Engine/BasicShapeMaterial"
+      },
+      {
+        "name": "destination",
+        "type": "string",
+        "description": "Destination content path (default: /Game/EngineSwap/Imported/Materials/)",
+        "required": false,
+        "default": "/Game/EngineSwap/Imported/Materials/"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "engineswap_import_scene",
+    "category": "EngineSwap",
+    "description": "Import a scene from the EngineSwap IR format into the current UE5 level. Creates actors from scene nodes with proper coordinate conversion (Y-up meters to Z-up centimeters), and recreates components using the mapping database.",
+    "parameters": [
+      {
+        "name": "scene_name",
+        "type": "string",
+        "description": "Name of the scene to import from the session. Looks for scene_{name}.json in session folder.",
+        "required": true
+      },
+      {
+        "name": "session_path",
+        "type": "string",
+        "description": "Path to the session directory. If empty, uses the active session.",
+        "required": false
+      },
+      {
+        "name": "offset",
+        "type": "string",
+        "description": "Optional position offset as 'x,y,z' in UE5 units (cm) to apply to all imported actors.",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "engineswap_import_blueprints",
+    "category": "EngineSwap",
+    "description": "Create UE5 Blueprints from EngineSwap IR script definitions. Maps IR parent classes to UE5 base classes, creates variables with proper types, and generates Blueprint function stubs. Full node graph creation is orchestrated by the AI agent using existing Blueprint tools.",
+    "parameters": [
+      {
+        "name": "script_name",
+        "type": "string",
+        "description": "Name of the script to import. Looks for script_{name}.json in session folder.",
+        "required": true
+      },
+      {
+        "name": "session_path",
+        "type": "string",
+        "description": "Path to the session directory. If empty, uses the active session.",
+        "required": false
+      },
+      {
+        "name": "output_path",
+        "type": "string",
+        "description": "Content path to create the Blueprint (e.g. '/Game/EngineSwap/Blueprints'). Default: /Game/EngineSwap/Imported",
+        "required": false,
+        "default": "/Game/EngineSwap/Imported"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "engineswap_import_animations",
+    "category": "EngineSwap",
+    "description": "Create a UE5 Animation Blueprint from EngineSwap IR animation data. Builds state machines with states, transitions, and clip assignments. Requires a target skeleton asset.",
+    "parameters": [
+      {
+        "name": "anim_name",
+        "type": "string",
+        "description": "Name of the animation to import. Looks for anim_{name}.json in session folder.",
+        "required": true
+      },
+      {
+        "name": "session_path",
+        "type": "string",
+        "description": "Path to the session directory. If empty, uses the active session.",
+        "required": false
+      },
+      {
+        "name": "output_path",
+        "type": "string",
+        "description": "Content path to create the AnimBlueprint (e.g. '/Game/EngineSwap/Animations'). Default: /Game/EngineSwap/Imported",
+        "required": false,
+        "default": "/Game/EngineSwap/Imported"
+      },
+      {
+        "name": "skeleton_path",
+        "type": "string",
+        "description": "Content path to the target skeleton. If empty, reads from IR metadata.",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "engineswap_import_settings",
+    "category": "EngineSwap",
+    "description": "Apply project settings from EngineSwap IR to this UE5 project. Creates input action/axis mappings, configures physics settings, and updates project metadata. Some settings need manual review.",
+    "parameters": [
+      {
+        "name": "session_path",
+        "type": "string",
+        "description": "Path to the session directory. If empty, uses the active session.",
+        "required": false
+      },
+      {
+        "name": "categories",
+        "type": "string",
+        "description": "Comma-separated list of setting categories to import: 'input,physics'. Default: all.",
+        "required": false,
+        "default": "input,physics"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": true,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "engineswap_incremental_sync",
+    "category": "EngineSwap",
+    "description": "Detect changes since last export and re-export only modified assets, materials, scenes, scripts, and animations. Compares file fingerprints against the previous export manifest.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Session ID to sync incrementally (uses latest if omitted)", "required": false },
+      { "name": "categories", "type": "string", "description": "Comma-separated categories: assets,materials,scenes,scripts,animations (default: all)", "required": false },
+      { "name": "dry_run", "type": "boolean", "description": "If true, only report changes without re-exporting (default: false)", "required": false },
+      { "name": "target_engine", "type": "string", "description": "Target engine: unity, ue5, godot4 (default: from session)", "required": false }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  }
+]

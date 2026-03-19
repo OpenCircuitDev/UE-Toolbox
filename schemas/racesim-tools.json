@@ -1,0 +1,1794 @@
+[
+  {
+    "name": "rs_track_create",
+    "category": "RaceSim",
+    "description": "Create a new race track layout from a spline or polyline definition. Generates the base track surface, centerline, and initial sector markers for further refinement.",
+    "parameters": [
+      {
+        "name": "track_name",
+        "type": "string",
+        "description": "Human-readable name for the track (e.g., Thunderhill Raceway)",
+        "required": true
+      },
+      {
+        "name": "layout_type",
+        "type": "string",
+        "description": "Track layout type: circuit, oval, street, point_to_point, or rallycross",
+        "required": false,
+        "default": "circuit"
+      },
+      {
+        "name": "length_km",
+        "type": "number",
+        "description": "Approximate desired track length in kilometers. Used to scale generated layouts.",
+        "required": false,
+        "default": 4.0
+      },
+      {
+        "name": "width_m",
+        "type": "number",
+        "description": "Default track width in meters",
+        "required": false,
+        "default": 12.0
+      },
+      {
+        "name": "spline_actor",
+        "type": "string",
+        "description": "Name of an existing spline actor in the level to use as the track centerline. If omitted, generates a procedural layout.",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "rs_track_import",
+    "category": "RaceSim",
+    "description": "Import a track layout from external data sources such as GPS coordinates, SVG paths, or real-world track databases. Converts the imported data into an internal spline representation with elevation.",
+    "parameters": [
+      {
+        "name": "source_type",
+        "type": "string",
+        "description": "Import source type: gpx, svg, kml, json, or database",
+        "required": true
+      },
+      {
+        "name": "source_path",
+        "type": "string",
+        "description": "File path for gpx/svg/kml/json imports. For database, use the track identifier.",
+        "required": true
+      },
+      {
+        "name": "track_name",
+        "type": "string",
+        "description": "Override name for the imported track",
+        "required": false
+      },
+      {
+        "name": "scale_factor",
+        "type": "number",
+        "description": "Scale multiplier for the imported geometry (default: 1.0 = real-world scale)",
+        "required": false,
+        "default": 1.0
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "rs_track_elevation",
+    "category": "RaceSim",
+    "description": "Define or modify the elevation profile of a track. Supports manual control point placement, heightmap import, or procedural generation with specified gradient limits for realistic hill climbs and descents.",
+    "parameters": [
+      {
+        "name": "mode",
+        "type": "string",
+        "description": "Elevation mode: manual, heightmap, procedural, or flatten",
+        "required": true
+      },
+      {
+        "name": "heightmap_path",
+        "type": "string",
+        "description": "Path to a heightmap image for heightmap mode (16-bit PNG recommended)",
+        "required": false
+      },
+      {
+        "name": "max_gradient_pct",
+        "type": "number",
+        "description": "Maximum allowed gradient percentage for procedural mode",
+        "required": false,
+        "default": 12.0
+      },
+      {
+        "name": "elevation_scale",
+        "type": "number",
+        "description": "Vertical scale multiplier for imported or procedural elevation data",
+        "required": false,
+        "default": 1.0
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "rs_track_surface",
+    "category": "RaceSim",
+    "description": "Configure track surface properties including material type, grip coefficient, and roughness. Supports per-zone surface definitions for mixed-surface tracks such as rallycross circuits.",
+    "parameters": [
+      {
+        "name": "surface_type",
+        "type": "string",
+        "description": "Surface material: asphalt, concrete, gravel, dirt, grass, sand, or ice",
+        "required": true
+      },
+      {
+        "name": "grip_coefficient",
+        "type": "number",
+        "description": "Base grip coefficient (0.0 to 1.5). Asphalt defaults to 1.0, gravel to 0.6.",
+        "required": false
+      },
+      {
+        "name": "roughness",
+        "type": "number",
+        "description": "Surface roughness factor (0.0 smooth to 1.0 very rough) affecting tire wear and vibration",
+        "required": false,
+        "default": 0.3
+      },
+      {
+        "name": "zone_start_pct",
+        "type": "number",
+        "description": "Start of the surface zone as percentage of track length (0-100). Omit to apply to entire track.",
+        "required": false
+      },
+      {
+        "name": "zone_end_pct",
+        "type": "number",
+        "description": "End of the surface zone as percentage of track length (0-100)",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "rs_track_boundaries",
+    "category": "RaceSim",
+    "description": "Define track boundaries, kerbs, runoff areas, and barriers. Controls collision volumes and penalty zones that enforce track limits during races.",
+    "parameters": [
+      {
+        "name": "boundary_type",
+        "type": "string",
+        "description": "Boundary element type: kerb, barrier_concrete, barrier_tire, gravel_trap, grass_runoff, or wall",
+        "required": true
+      },
+      {
+        "name": "side",
+        "type": "string",
+        "description": "Which side of the track: left, right, or both",
+        "required": true
+      },
+      {
+        "name": "start_pct",
+        "type": "number",
+        "description": "Start position as percentage of track length (0-100)",
+        "required": true
+      },
+      {
+        "name": "end_pct",
+        "type": "number",
+        "description": "End position as percentage of track length (0-100)",
+        "required": true
+      },
+      {
+        "name": "width_m",
+        "type": "number",
+        "description": "Width of the boundary element in meters (default varies by type)",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "rs_track_racing_line",
+    "category": "RaceSim",
+    "description": "Compute or manually define the optimal racing line for a track. Uses curvature minimization and apex detection to produce the fastest theoretical path through each corner.",
+    "parameters": [
+      {
+        "name": "mode",
+        "type": "string",
+        "description": "Computation mode: auto (curvature optimization), manual (user-placed control points), or hybrid",
+        "required": false,
+        "default": "auto"
+      },
+      {
+        "name": "vehicle_class",
+        "type": "string",
+        "description": "Vehicle class hint for racing line optimization: gt, formula, touring, rally, or kart",
+        "required": false,
+        "default": "gt"
+      },
+      {
+        "name": "smoothing",
+        "type": "number",
+        "description": "Smoothing factor for the racing line spline (0.0 to 1.0). Higher values produce smoother but potentially slower lines.",
+        "required": false,
+        "default": 0.5
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "rs_track_sectors",
+    "category": "RaceSim",
+    "description": "Define timing sectors and split points along the track. Sectors are used for lap time comparison, marshalling zones, and flag display regions.",
+    "parameters": [
+      {
+        "name": "num_sectors",
+        "type": "number",
+        "description": "Number of sectors to divide the track into (typically 3). If set, auto-distributes sector boundaries.",
+        "required": false,
+        "default": 3
+      },
+      {
+        "name": "sector_positions_pct",
+        "type": "string",
+        "description": "Comma-separated sector start positions as track percentages (e.g., 0,33,66). Overrides num_sectors.",
+        "required": false
+      },
+      {
+        "name": "pit_entry_pct",
+        "type": "number",
+        "description": "Track percentage where the pit lane entry begins",
+        "required": false
+      },
+      {
+        "name": "pit_exit_pct",
+        "type": "number",
+        "description": "Track percentage where the pit lane exit rejoins the circuit",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "rs_track_validate",
+    "category": "RaceSim",
+    "description": "Validate the current track configuration for completeness and correctness. Checks spline continuity, surface coverage, boundary placement, sector definitions, and pit lane connectivity. Reports warnings and errors.",
+    "parameters": [
+      {
+        "name": "strict",
+        "type": "boolean",
+        "description": "Enable strict validation that also warns about recommended but optional elements like runoff areas",
+        "required": false,
+        "default": false
+      },
+      {
+        "name": "vehicle_class",
+        "type": "string",
+        "description": "Vehicle class to validate against for width and safety requirements: gt, formula, touring, rally, or kart",
+        "required": false,
+        "default": "gt"
+      }
+    ],
+    "annotations": {
+      "readOnly": true,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "rs_vehicle_create",
+    "category": "RaceSim",
+    "description": "Create a new vehicle definition with base chassis parameters. Initializes the vehicle physics model with mass, dimensions, center of gravity, and moment of inertia estimates.",
+    "parameters": [
+      {
+        "name": "vehicle_name",
+        "type": "string",
+        "description": "Human-readable name for the vehicle (e.g., GT3 Prototype)",
+        "required": true
+      },
+      {
+        "name": "vehicle_class",
+        "type": "string",
+        "description": "Vehicle class: gt3, gt4, lmp, formula, touring, rally, kart, road_car, or custom",
+        "required": true
+      },
+      {
+        "name": "mass_kg",
+        "type": "number",
+        "description": "Total vehicle mass in kilograms including driver",
+        "required": true
+      },
+      {
+        "name": "wheelbase_m",
+        "type": "number",
+        "description": "Wheelbase length in meters",
+        "required": false,
+        "default": 2.7
+      },
+      {
+        "name": "cg_height_m",
+        "type": "number",
+        "description": "Center of gravity height above ground in meters",
+        "required": false,
+        "default": 0.45
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "rs_vehicle_suspension",
+    "category": "RaceSim",
+    "description": "Configure vehicle suspension geometry and spring/damper parameters for each corner. Supports double wishbone, MacPherson strut, and multi-link suspension types with anti-roll bar settings.",
+    "parameters": [
+      {
+        "name": "suspension_type",
+        "type": "string",
+        "description": "Suspension geometry type: double_wishbone, macpherson, multi_link, solid_axle, or independent",
+        "required": true
+      },
+      {
+        "name": "axle",
+        "type": "string",
+        "description": "Which axle to configure: front, rear, or both",
+        "required": true
+      },
+      {
+        "name": "spring_rate_nm",
+        "type": "number",
+        "description": "Spring rate in N/m (Newtons per meter)",
+        "required": false
+      },
+      {
+        "name": "damper_bump_ns_m",
+        "type": "number",
+        "description": "Bump (compression) damping rate in Ns/m",
+        "required": false
+      },
+      {
+        "name": "arb_rate_nm_deg",
+        "type": "number",
+        "description": "Anti-roll bar stiffness in Nm/degree of body roll",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "rs_vehicle_tire_model",
+    "category": "RaceSim",
+    "description": "Configure tire physics using a Pacejka Magic Formula model or simplified grip curve. Defines tire dimensions, compound properties, thermal behavior, and wear characteristics.",
+    "parameters": [
+      {
+        "name": "tire_model",
+        "type": "string",
+        "description": "Tire model type: pacejka_magic, simplified_grip, or linear",
+        "required": false,
+        "default": "pacejka_magic"
+      },
+      {
+        "name": "compound",
+        "type": "string",
+        "description": "Tire compound: ultrasoft, soft, medium, hard, intermediate, or wet",
+        "required": false,
+        "default": "medium"
+      },
+      {
+        "name": "width_mm",
+        "type": "number",
+        "description": "Tire section width in millimeters (e.g., 305)",
+        "required": false,
+        "default": 265
+      },
+      {
+        "name": "aspect_ratio",
+        "type": "number",
+        "description": "Tire aspect ratio as percentage (e.g., 35)",
+        "required": false,
+        "default": 35
+      },
+      {
+        "name": "optimal_temp_c",
+        "type": "number",
+        "description": "Optimal operating temperature in Celsius for peak grip",
+        "required": false,
+        "default": 90
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "rs_vehicle_aero",
+    "category": "RaceSim",
+    "description": "Configure vehicle aerodynamic properties including drag coefficient, downforce distribution, and active aero elements like DRS or adjustable rear wings.",
+    "parameters": [
+      {
+        "name": "cd",
+        "type": "number",
+        "description": "Drag coefficient (Cd). Typical range: 0.30 (road car) to 0.90 (open-wheel with high downforce).",
+        "required": true
+      },
+      {
+        "name": "cl_front",
+        "type": "number",
+        "description": "Front axle lift coefficient (negative = downforce). Typical range: -0.5 to -2.5.",
+        "required": false,
+        "default": -0.8
+      },
+      {
+        "name": "cl_rear",
+        "type": "number",
+        "description": "Rear axle lift coefficient (negative = downforce). Typical range: -0.5 to -3.0.",
+        "required": false,
+        "default": -1.2
+      },
+      {
+        "name": "frontal_area_m2",
+        "type": "number",
+        "description": "Frontal area in square meters for force calculation",
+        "required": false,
+        "default": 2.0
+      },
+      {
+        "name": "drs_enabled",
+        "type": "boolean",
+        "description": "Enable drag reduction system (DRS) that reduces rear wing angle in designated zones",
+        "required": false,
+        "default": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "rs_vehicle_engine",
+    "category": "RaceSim",
+    "description": "Define the engine power delivery characteristics using a torque curve, rev limiter, and optional turbo/hybrid boost parameters. Supports naturally aspirated, turbo, and hybrid powertrains.",
+    "parameters": [
+      {
+        "name": "engine_type",
+        "type": "string",
+        "description": "Engine type: naturally_aspirated, turbo, supercharged, hybrid, or electric",
+        "required": true
+      },
+      {
+        "name": "peak_power_kw",
+        "type": "number",
+        "description": "Peak engine power in kilowatts",
+        "required": true
+      },
+      {
+        "name": "peak_torque_nm",
+        "type": "number",
+        "description": "Peak engine torque in Newton-meters",
+        "required": true
+      },
+      {
+        "name": "rev_limit_rpm",
+        "type": "number",
+        "description": "Engine rev limiter in RPM",
+        "required": false,
+        "default": 7500
+      },
+      {
+        "name": "torque_curve_json",
+        "type": "string",
+        "description": "JSON array of [rpm, torque_nm] pairs defining the full torque curve. If omitted, generates a curve from peak values.",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "rs_vehicle_drivetrain",
+    "category": "RaceSim",
+    "description": "Configure the drivetrain including transmission ratios, differential type, and drive layout. Supports sequential, H-pattern, and CVT gearbox types with configurable shift times.",
+    "parameters": [
+      {
+        "name": "drive_type",
+        "type": "string",
+        "description": "Drive layout: rwd, fwd, awd, or mid_rwd",
+        "required": true
+      },
+      {
+        "name": "gearbox_type",
+        "type": "string",
+        "description": "Gearbox type: sequential, h_pattern, dual_clutch, cvt, or direct_drive (EV)",
+        "required": false,
+        "default": "sequential"
+      },
+      {
+        "name": "gear_ratios",
+        "type": "string",
+        "description": "Comma-separated gear ratios from 1st to top gear (e.g., 3.4,2.5,1.8,1.3,1.0,0.8)",
+        "required": false
+      },
+      {
+        "name": "final_drive",
+        "type": "number",
+        "description": "Final drive (ring and pinion) ratio",
+        "required": false,
+        "default": 3.7
+      },
+      {
+        "name": "diff_type",
+        "type": "string",
+        "description": "Differential type: open, limited_slip, torque_vectoring, or locked",
+        "required": false,
+        "default": "limited_slip"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "rs_vehicle_brakes",
+    "category": "RaceSim",
+    "description": "Configure the braking system including disc dimensions, pad compound, brake bias, and optional ABS parameters. Supports thermal modeling for brake fade simulation.",
+    "parameters": [
+      {
+        "name": "front_disc_mm",
+        "type": "number",
+        "description": "Front brake disc diameter in millimeters",
+        "required": false,
+        "default": 380
+      },
+      {
+        "name": "rear_disc_mm",
+        "type": "number",
+        "description": "Rear brake disc diameter in millimeters",
+        "required": false,
+        "default": 350
+      },
+      {
+        "name": "brake_bias_front_pct",
+        "type": "number",
+        "description": "Front brake bias percentage (58 means 58 pct front, 42 pct rear)",
+        "required": false,
+        "default": 58
+      },
+      {
+        "name": "pad_compound",
+        "type": "string",
+        "description": "Brake pad compound: street, sport, endurance, or carbon_ceramic",
+        "required": false,
+        "default": "sport"
+      },
+      {
+        "name": "abs_enabled",
+        "type": "boolean",
+        "description": "Enable ABS with configurable intervention threshold",
+        "required": false,
+        "default": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "rs_vehicle_validate",
+    "category": "RaceSim",
+    "description": "Validate a vehicle configuration for physical plausibility and simulation stability. Checks power-to-weight ratio, suspension geometry limits, tire load ratings, and gear ratio coverage. Reports warnings and errors.",
+    "parameters": [
+      {
+        "name": "vehicle_name",
+        "type": "string",
+        "description": "Name of the vehicle to validate. Defaults to the current session vehicle.",
+        "required": false
+      },
+      {
+        "name": "strict",
+        "type": "boolean",
+        "description": "Enable strict mode that warns about unrealistic but technically valid configurations",
+        "required": false,
+        "default": false
+      }
+    ],
+    "annotations": {
+      "readOnly": true,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "rs_race_session_create",
+    "category": "RaceSim",
+    "description": "Create a new race session with specified format, duration, and participant count. Initializes timing, standings, and flag state. Supports practice, qualifying, sprint, and endurance formats.",
+    "parameters": [
+      {
+        "name": "session_type",
+        "type": "string",
+        "description": "Session type: practice, qualifying, sprint_race, feature_race, or endurance",
+        "required": true
+      },
+      {
+        "name": "track_name",
+        "type": "string",
+        "description": "Name of the track to use (must be created or imported first)",
+        "required": true
+      },
+      {
+        "name": "num_laps",
+        "type": "number",
+        "description": "Number of laps for race sessions. Use 0 for timed sessions.",
+        "required": false,
+        "default": 10
+      },
+      {
+        "name": "duration_minutes",
+        "type": "number",
+        "description": "Session duration in minutes for timed sessions (practice, qualifying, endurance)",
+        "required": false,
+        "default": 30
+      },
+      {
+        "name": "num_participants",
+        "type": "number",
+        "description": "Total number of participants including the player vehicle",
+        "required": false,
+        "default": 20
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "rs_race_grid",
+    "category": "RaceSim",
+    "description": "Configure the starting grid formation, grid slot positions, and starting procedure. Supports standing starts, rolling starts, and formation lap configurations.",
+    "parameters": [
+      {
+        "name": "start_type",
+        "type": "string",
+        "description": "Start procedure type: standing, rolling, or formation_lap",
+        "required": true
+      },
+      {
+        "name": "grid_order",
+        "type": "string",
+        "description": "Grid order method: qualifying_result, reverse_grid, random, or manual",
+        "required": false,
+        "default": "qualifying_result"
+      },
+      {
+        "name": "grid_stagger_m",
+        "type": "number",
+        "description": "Longitudinal stagger between grid rows in meters",
+        "required": false,
+        "default": 8.0
+      },
+      {
+        "name": "formation_speed_kph",
+        "type": "number",
+        "description": "Formation/rolling start speed in km/h",
+        "required": false,
+        "default": 80
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "rs_race_flags",
+    "category": "RaceSim",
+    "description": "Trigger or configure race flags and their behavior. Supports green, yellow (local/full course), red, blue, black, white, and chequered flags with configurable auto-trigger rules.",
+    "parameters": [
+      {
+        "name": "flag",
+        "type": "string",
+        "description": "Flag to trigger: green, yellow_local, yellow_full, red, blue, black, white, chequered, or safety_car",
+        "required": true
+      },
+      {
+        "name": "sector",
+        "type": "number",
+        "description": "Sector number for local yellow flags (1-based)",
+        "required": false
+      },
+      {
+        "name": "target_car",
+        "type": "number",
+        "description": "Car number for directed flags (blue, black). Omit for global flags.",
+        "required": false
+      },
+      {
+        "name": "auto_rules",
+        "type": "boolean",
+        "description": "Enable automatic flag triggering based on incidents and track conditions",
+        "required": false,
+        "default": true
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "rs_race_penalties",
+    "category": "RaceSim",
+    "description": "Issue or configure race penalties for track limit violations, unsafe driving, or rule infractions. Supports time penalties, drive-through, stop-and-go, and grid position penalties.",
+    "parameters": [
+      {
+        "name": "penalty_type",
+        "type": "string",
+        "description": "Penalty type: time_penalty, drive_through, stop_and_go, grid_penalty, disqualification, or warning",
+        "required": true
+      },
+      {
+        "name": "car_number",
+        "type": "number",
+        "description": "Car number receiving the penalty",
+        "required": true
+      },
+      {
+        "name": "time_seconds",
+        "type": "number",
+        "description": "Time penalty in seconds (for time_penalty and stop_and_go types)",
+        "required": false,
+        "default": 5
+      },
+      {
+        "name": "reason",
+        "type": "string",
+        "description": "Human-readable reason for the penalty (e.g., Exceeding track limits 3 times)",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "rs_race_timing",
+    "category": "RaceSim",
+    "description": "Configure the timing system including sector split precision, fastest lap tracking, gap calculation mode, and time-of-day synchronization for endurance events.",
+    "parameters": [
+      {
+        "name": "precision_ms",
+        "type": "number",
+        "description": "Timing precision in milliseconds (1 = thousandths, 10 = hundredths)",
+        "required": false,
+        "default": 1
+      },
+      {
+        "name": "gap_mode",
+        "type": "string",
+        "description": "Gap display mode: time_gap, interval, or distance_m",
+        "required": false,
+        "default": "time_gap"
+      },
+      {
+        "name": "time_of_day_sync",
+        "type": "boolean",
+        "description": "Synchronize race clock with in-game time of day for endurance races",
+        "required": false,
+        "default": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "rs_race_standings",
+    "category": "RaceSim",
+    "description": "Retrieve the current race standings including position, lap count, gap to leader, best lap time, last lap time, and pit stop count for all participants. Read-only query of live race state.",
+    "parameters": [
+      {
+        "name": "format",
+        "type": "string",
+        "description": "Output format: summary (top positions), full (all cars), or car (single car detail)",
+        "required": false,
+        "default": "full"
+      },
+      {
+        "name": "car_number",
+        "type": "number",
+        "description": "Specific car number for detailed single-car standings (when format is car)",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": true,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "rs_race_rules",
+    "category": "RaceSim",
+    "description": "Configure race rules and regulations including track limit enforcement, minimum pit stop time, mandatory pit windows, fuel limits, and push-to-pass allowances.",
+    "parameters": [
+      {
+        "name": "track_limits_mode",
+        "type": "string",
+        "description": "Track limits enforcement: strict (instant penalty), warn_3 (warning then penalty after 3 violations), lenient, or off",
+        "required": false,
+        "default": "warn_3"
+      },
+      {
+        "name": "mandatory_pit_stops",
+        "type": "number",
+        "description": "Number of mandatory pit stops during the race (0 for no requirement)",
+        "required": false,
+        "default": 0
+      },
+      {
+        "name": "pit_window_start_lap",
+        "type": "number",
+        "description": "Earliest lap for mandatory pit stop window (0 to disable window)",
+        "required": false,
+        "default": 0
+      },
+      {
+        "name": "pit_window_end_lap",
+        "type": "number",
+        "description": "Latest lap for mandatory pit stop window",
+        "required": false
+      },
+      {
+        "name": "fuel_limit_kg",
+        "type": "number",
+        "description": "Maximum fuel load in kilograms (0 for unlimited). Enables fuel strategy gameplay.",
+        "required": false,
+        "default": 0
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "rs_ai_driver_create",
+    "category": "RaceSim",
+    "description": "Create an AI driver with configurable skill, aggression, consistency, and racecraft parameters. Each AI driver has unique behavioral traits that affect racing line adherence, overtaking decisions, and tire management.",
+    "parameters": [
+      {
+        "name": "driver_name",
+        "type": "string",
+        "description": "Name for the AI driver",
+        "required": true
+      },
+      {
+        "name": "skill",
+        "type": "number",
+        "description": "Overall skill level from 0.0 (novice) to 1.0 (alien). Affects lap time consistency and racing line precision.",
+        "required": true
+      },
+      {
+        "name": "aggression",
+        "type": "number",
+        "description": "Aggression factor from 0.0 (cautious) to 1.0 (very aggressive). Affects overtaking attempts and defensive positioning.",
+        "required": false,
+        "default": 0.5
+      },
+      {
+        "name": "consistency",
+        "type": "number",
+        "description": "Lap time consistency from 0.0 (erratic) to 1.0 (metronomic). Lower values add more random variation.",
+        "required": false,
+        "default": 0.7
+      },
+      {
+        "name": "vehicle_name",
+        "type": "string",
+        "description": "Name of the vehicle to assign to this driver. Must be created via rs_vehicle_create.",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "rs_ai_racing_line_follow",
+    "category": "RaceSim",
+    "description": "Configure how AI drivers follow and deviate from the optimal racing line. Controls cornering precision, late-braking tendencies, and defensive line selection when under pressure.",
+    "parameters": [
+      {
+        "name": "car_number",
+        "type": "number",
+        "description": "Car number of the AI driver to configure",
+        "required": true
+      },
+      {
+        "name": "line_adherence",
+        "type": "number",
+        "description": "How closely the AI follows the ideal racing line (0.0 to 1.0). Lower values allow more creative lines.",
+        "required": false,
+        "default": 0.8
+      },
+      {
+        "name": "brake_point_variance",
+        "type": "number",
+        "description": "Maximum braking point variance in meters. Higher values mean the AI sometimes brakes later or earlier.",
+        "required": false,
+        "default": 5.0
+      },
+      {
+        "name": "defensive_mode",
+        "type": "string",
+        "description": "Defensive driving behavior: none, reactive (defends when attacked), or proactive (blocks preemptively)",
+        "required": false,
+        "default": "reactive"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "rs_ai_draft_slipstream",
+    "category": "RaceSim",
+    "description": "Configure AI awareness and exploitation of aerodynamic drafting and slipstream effects. Controls how aggressively AI drivers seek tow on straights and manage dirty air in corners.",
+    "parameters": [
+      {
+        "name": "draft_awareness",
+        "type": "number",
+        "description": "How actively the AI seeks slipstream opportunities (0.0 to 1.0)",
+        "required": false,
+        "default": 0.7
+      },
+      {
+        "name": "draft_distance_m",
+        "type": "number",
+        "description": "Maximum distance in meters at which slipstream effects begin",
+        "required": false,
+        "default": 40.0
+      },
+      {
+        "name": "drag_reduction_pct",
+        "type": "number",
+        "description": "Percentage of drag reduction when fully in slipstream",
+        "required": false,
+        "default": 30
+      },
+      {
+        "name": "dirty_air_penalty_pct",
+        "type": "number",
+        "description": "Percentage of downforce loss in dirty air (turbulence behind a car)",
+        "required": false,
+        "default": 15
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "rs_ai_pit_strategy",
+    "category": "RaceSim",
+    "description": "Configure AI pit stop strategy including tire compound selection, fuel load targets, and pit window timing. The AI evaluates tire wear and fuel state to determine optimal stop windows.",
+    "parameters": [
+      {
+        "name": "car_number",
+        "type": "number",
+        "description": "Car number of the AI driver to configure strategy for",
+        "required": true
+      },
+      {
+        "name": "strategy_mode",
+        "type": "string",
+        "description": "Strategy approach: conservative (early stops, safe compounds), aggressive (extend stints, softer tires), adaptive (react to race state), or fixed (pre-planned)",
+        "required": false,
+        "default": "adaptive"
+      },
+      {
+        "name": "planned_stops",
+        "type": "number",
+        "description": "Target number of pit stops for fixed strategy mode",
+        "required": false
+      },
+      {
+        "name": "tire_change_threshold_pct",
+        "type": "number",
+        "description": "Tire wear percentage at which AI considers pitting (0-100)",
+        "required": false,
+        "default": 70
+      },
+      {
+        "name": "fuel_target_laps",
+        "type": "number",
+        "description": "Number of laps of fuel to load per stop. 0 means fill to capacity.",
+        "required": false,
+        "default": 0
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "rs_ai_traffic_generate",
+    "category": "RaceSim",
+    "description": "Procedurally generate a full grid of AI drivers with varied skill distributions and vehicle assignments. Useful for quickly populating a race session with a realistic spread of competitive AI opponents.",
+    "parameters": [
+      {
+        "name": "count",
+        "type": "number",
+        "description": "Number of AI drivers to generate",
+        "required": true
+      },
+      {
+        "name": "skill_min",
+        "type": "number",
+        "description": "Minimum skill level for generated drivers (0.0 to 1.0)",
+        "required": false,
+        "default": 0.3
+      },
+      {
+        "name": "skill_max",
+        "type": "number",
+        "description": "Maximum skill level for generated drivers (0.0 to 1.0)",
+        "required": false,
+        "default": 0.95
+      },
+      {
+        "name": "vehicle_class",
+        "type": "string",
+        "description": "Vehicle class to assign: gt3, gt4, lmp, formula, touring, rally, mixed, or custom",
+        "required": false,
+        "default": "gt3"
+      },
+      {
+        "name": "skill_distribution",
+        "type": "string",
+        "description": "Distribution shape: uniform, normal (bell curve centered on mean), or front_heavy (more fast drivers)",
+        "required": false,
+        "default": "normal"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "rs_ai_difficulty_scale",
+    "category": "RaceSim",
+    "description": "Globally scale AI difficulty by adjusting the effective skill, tire wear rate, and fuel consumption of all AI drivers relative to the player. Provides a simple overall difficulty slider.",
+    "parameters": [
+      {
+        "name": "difficulty_pct",
+        "type": "number",
+        "description": "Overall AI difficulty percentage (50 = easy, 100 = realistic, 120 = extra hard)",
+        "required": true
+      },
+      {
+        "name": "ai_tire_wear_mult",
+        "type": "number",
+        "description": "Multiplier for AI tire wear rate (1.0 = same as player, 0.8 = 20 pct less wear)",
+        "required": false,
+        "default": 1.0
+      },
+      {
+        "name": "ai_fuel_use_mult",
+        "type": "number",
+        "description": "Multiplier for AI fuel consumption rate",
+        "required": false,
+        "default": 1.0
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "rs_telemetry_dashboard",
+    "category": "RaceSim",
+    "description": "Configure the telemetry data channels to record and display. Enables or disables individual telemetry channels such as throttle, brake, steering, G-forces, tire temperatures, and lap delta.",
+    "parameters": [
+      {
+        "name": "channels",
+        "type": "string",
+        "description": "Comma-separated telemetry channels to enable: throttle, brake, steering, speed, rpm, gear, g_lat, g_lon, tire_temp, tire_pressure, fuel, lap_delta, suspension_travel",
+        "required": true
+      },
+      {
+        "name": "sample_rate_hz",
+        "type": "number",
+        "description": "Telemetry sampling rate in Hz (10-360). Higher rates produce more detailed data but larger files.",
+        "required": false,
+        "default": 60
+      },
+      {
+        "name": "overlay_enabled",
+        "type": "boolean",
+        "description": "Show real-time telemetry overlay on screen during driving",
+        "required": false,
+        "default": true
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "rs_telemetry_data_export",
+    "category": "RaceSim",
+    "description": "Export recorded telemetry data to external formats for analysis in tools like MoTeC i2 or custom dashboards. Supports CSV, JSON, and MoTeC LD format export.",
+    "parameters": [
+      {
+        "name": "format",
+        "type": "string",
+        "description": "Export format: csv, json, or motec_ld",
+        "required": true
+      },
+      {
+        "name": "output_path",
+        "type": "string",
+        "description": "Output file or directory path for the exported telemetry data",
+        "required": true
+      },
+      {
+        "name": "laps",
+        "type": "string",
+        "description": "Comma-separated lap numbers to export, or all for complete session data",
+        "required": false,
+        "default": "all"
+      },
+      {
+        "name": "car_number",
+        "type": "number",
+        "description": "Car number to export data for. Defaults to player car.",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": true,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "rs_hud_speedometer",
+    "category": "RaceSim",
+    "description": "Configure the HUD speedometer widget including display style, unit, position, and size. Supports analog dial, digital readout, and bar graph display modes.",
+    "parameters": [
+      {
+        "name": "style",
+        "type": "string",
+        "description": "Display style: analog_dial, digital, bar_graph, or combined",
+        "required": false,
+        "default": "digital"
+      },
+      {
+        "name": "unit",
+        "type": "string",
+        "description": "Speed unit: kph, mph, or both",
+        "required": false,
+        "default": "kph"
+      },
+      {
+        "name": "position",
+        "type": "string",
+        "description": "Screen position: bottom_center, bottom_left, bottom_right, or custom (use offset params)",
+        "required": false,
+        "default": "bottom_center"
+      },
+      {
+        "name": "scale",
+        "type": "number",
+        "description": "Widget scale multiplier (0.5 to 2.0)",
+        "required": false,
+        "default": 1.0
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "rs_hud_tachometer",
+    "category": "RaceSim",
+    "description": "Configure the HUD tachometer widget with rev counter style, shift indicator lights, and redline visualization. Supports circular gauge, linear bar, and LED strip display modes.",
+    "parameters": [
+      {
+        "name": "style",
+        "type": "string",
+        "description": "Display style: circular, linear_bar, led_strip, or digital",
+        "required": false,
+        "default": "circular"
+      },
+      {
+        "name": "shift_light_enabled",
+        "type": "boolean",
+        "description": "Enable shift indicator that flashes near optimal shift RPM",
+        "required": false,
+        "default": true
+      },
+      {
+        "name": "shift_rpm_offset",
+        "type": "number",
+        "description": "RPM before rev limiter to trigger shift light (e.g., 500 means shift light at revlimit - 500)",
+        "required": false,
+        "default": 500
+      },
+      {
+        "name": "scale",
+        "type": "number",
+        "description": "Widget scale multiplier (0.5 to 2.0)",
+        "required": false,
+        "default": 1.0
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "rs_hud_minimap",
+    "category": "RaceSim",
+    "description": "Configure the HUD minimap showing track layout, car positions, flag zones, and sector boundaries. Supports static overhead view and rotational (heading-up) modes.",
+    "parameters": [
+      {
+        "name": "mode",
+        "type": "string",
+        "description": "Minimap orientation: static (north-up), rotating (heading-up), or perspective (3D angled view)",
+        "required": false,
+        "default": "static"
+      },
+      {
+        "name": "show_car_numbers",
+        "type": "boolean",
+        "description": "Display car numbers next to position dots on the minimap",
+        "required": false,
+        "default": false
+      },
+      {
+        "name": "position",
+        "type": "string",
+        "description": "Screen position: top_right, top_left, bottom_right, or bottom_left",
+        "required": false,
+        "default": "top_right"
+      },
+      {
+        "name": "size_pct",
+        "type": "number",
+        "description": "Minimap size as percentage of screen height (5-30)",
+        "required": false,
+        "default": 15
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "rs_hud_leaderboard",
+    "category": "RaceSim",
+    "description": "Configure the HUD leaderboard overlay showing race positions, gaps, and lap times. Supports full grid view, proximity view (nearby cars only), and battle group highlighting.",
+    "parameters": [
+      {
+        "name": "display_mode",
+        "type": "string",
+        "description": "Display mode: full (all cars), proximity (cars near player), top_and_nearby (top 3 + nearby cars), or minimal (position only)",
+        "required": false,
+        "default": "top_and_nearby"
+      },
+      {
+        "name": "show_gap",
+        "type": "boolean",
+        "description": "Display time gap to the car ahead and behind",
+        "required": false,
+        "default": true
+      },
+      {
+        "name": "show_tire_compound",
+        "type": "boolean",
+        "description": "Show tire compound indicator next to each driver name",
+        "required": false,
+        "default": false
+      },
+      {
+        "name": "position",
+        "type": "string",
+        "description": "Screen position: left, right, or top",
+        "required": false,
+        "default": "left"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "rs_hud_tire_temp",
+    "category": "RaceSim",
+    "description": "Configure the HUD tire temperature and wear visualization. Displays a four-tire diagram with inner/middle/outer temperature zones, wear percentage, and pressure readings with color-coded heat mapping.",
+    "parameters": [
+      {
+        "name": "display_mode",
+        "type": "string",
+        "description": "Display mode: heatmap (color gradient), numeric (temperature values), combined, or minimal (wear bars only)",
+        "required": false,
+        "default": "combined"
+      },
+      {
+        "name": "temp_unit",
+        "type": "string",
+        "description": "Temperature unit: celsius or fahrenheit",
+        "required": false,
+        "default": "celsius"
+      },
+      {
+        "name": "show_pressure",
+        "type": "boolean",
+        "description": "Include tire pressure readings alongside temperature data",
+        "required": false,
+        "default": true
+      },
+      {
+        "name": "position",
+        "type": "string",
+        "description": "Screen position: bottom_right, bottom_left, or bottom_center",
+        "required": false,
+        "default": "bottom_right"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "rs_hud_pit_info",
+    "category": "RaceSim",
+    "description": "Configure the HUD pit stop information panel showing pit window status, estimated pit stop time, tire selection preview, and fuel load target. Activates automatically when approaching the pit entry.",
+    "parameters": [
+      {
+        "name": "auto_show_distance_m",
+        "type": "number",
+        "description": "Distance from pit entry in meters at which the panel automatically appears",
+        "required": false,
+        "default": 500
+      },
+      {
+        "name": "show_strategy_suggestion",
+        "type": "boolean",
+        "description": "Display AI-calculated optimal pit strategy suggestions",
+        "required": false,
+        "default": true
+      },
+      {
+        "name": "show_competitor_stops",
+        "type": "boolean",
+        "description": "Show how many pit stops nearby competitors have made",
+        "required": false,
+        "default": true
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "rs_env_weather_generate",
+    "category": "RaceSim",
+    "description": "Generate or configure dynamic weather conditions that affect track grip, visibility, and aerodynamic performance. Supports clear, overcast, rain, heavy rain, fog, and storm presets with transition timing.",
+    "parameters": [
+      {
+        "name": "preset",
+        "type": "string",
+        "description": "Weather preset: clear, partly_cloudy, overcast, light_rain, heavy_rain, thunderstorm, fog, or dynamic",
+        "required": true
+      },
+      {
+        "name": "transition_minutes",
+        "type": "number",
+        "description": "Minutes over which weather transitions occur (0 for instant change)",
+        "required": false,
+        "default": 10
+      },
+      {
+        "name": "wind_speed_kph",
+        "type": "number",
+        "description": "Wind speed in km/h affecting straight-line speed and corner balance",
+        "required": false,
+        "default": 10
+      },
+      {
+        "name": "wind_direction_deg",
+        "type": "number",
+        "description": "Wind direction in degrees (0 = north, 90 = east)",
+        "required": false,
+        "default": 0
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "rs_env_track_temp",
+    "category": "RaceSim",
+    "description": "Set or simulate track and ambient temperature which directly affects tire grip, tire wear rate, engine cooling, and brake performance. Supports fixed values or time-of-day simulation.",
+    "parameters": [
+      {
+        "name": "ambient_temp_c",
+        "type": "number",
+        "description": "Ambient air temperature in Celsius",
+        "required": true
+      },
+      {
+        "name": "track_temp_c",
+        "type": "number",
+        "description": "Track surface temperature in Celsius. If omitted, calculated from ambient + sun angle.",
+        "required": false
+      },
+      {
+        "name": "simulate_progression",
+        "type": "boolean",
+        "description": "Simulate temperature changes over the session based on time of day and weather",
+        "required": false,
+        "default": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "rs_env_rubber_buildup",
+    "category": "RaceSim",
+    "description": "Configure the rubber buildup simulation that gradually increases track grip on the racing line as more laps are completed. Simulates the progressive rubbering-in seen in real motorsport sessions.",
+    "parameters": [
+      {
+        "name": "buildup_rate",
+        "type": "number",
+        "description": "Rate of rubber accumulation from 0.0 (none) to 1.0 (rapid). Controls how quickly the racing line gains grip.",
+        "required": false,
+        "default": 0.5
+      },
+      {
+        "name": "max_grip_bonus_pct",
+        "type": "number",
+        "description": "Maximum additional grip percentage from full rubber buildup (e.g., 5 means up to 5 pct more grip)",
+        "required": false,
+        "default": 5
+      },
+      {
+        "name": "rain_washoff_rate",
+        "type": "number",
+        "description": "Rate at which rain washes away rubber (0.0 = never, 1.0 = instant washoff)",
+        "required": false,
+        "default": 0.3
+      },
+      {
+        "name": "initial_state",
+        "type": "string",
+        "description": "Initial track rubber state: green (no rubber), light, moderate, heavy, or race_weekend (simulates prior sessions)",
+        "required": false,
+        "default": "green"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "rs_env_day_night",
+    "category": "RaceSim",
+    "description": "Configure the day/night cycle for endurance races and night racing. Controls sun position, headlight activation, and visibility conditions that affect driver AI behavior.",
+    "parameters": [
+      {
+        "name": "start_time",
+        "type": "string",
+        "description": "Session start time in 24h format (e.g., 14:00 for 2 PM, 22:00 for night start)",
+        "required": true
+      },
+      {
+        "name": "time_multiplier",
+        "type": "number",
+        "description": "Time acceleration multiplier (1.0 = real-time, 12.0 = 12x faster day/night cycle)",
+        "required": false,
+        "default": 1.0
+      },
+      {
+        "name": "headlights_auto",
+        "type": "boolean",
+        "description": "Automatically enable headlights when ambient light drops below threshold",
+        "required": false,
+        "default": true
+      },
+      {
+        "name": "latitude_deg",
+        "type": "number",
+        "description": "Track latitude in degrees for accurate sun angle calculation (default: 45 = mid-latitude)",
+        "required": false,
+        "default": 45
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "rs_setup_generate",
+    "category": "RaceSim",
+    "description": "Auto-generate a vehicle setup optimized for the current track and conditions. Uses track characteristics (corners, straights, elevation) and weather to recommend suspension, aero, gear ratios, and brake bias settings.",
+    "parameters": [
+      {
+        "name": "vehicle_name",
+        "type": "string",
+        "description": "Vehicle to generate setup for. Defaults to current session vehicle.",
+        "required": false
+      },
+      {
+        "name": "track_name",
+        "type": "string",
+        "description": "Track to optimize for. Defaults to current session track.",
+        "required": false
+      },
+      {
+        "name": "priority",
+        "type": "string",
+        "description": "Setup priority: balanced, qualifying (max single-lap pace), race (tire preservation), wet (stability in rain)",
+        "required": false,
+        "default": "balanced"
+      },
+      {
+        "name": "apply_immediately",
+        "type": "boolean",
+        "description": "Apply the generated setup to the vehicle immediately (true) or just return the setup data (false)",
+        "required": false,
+        "default": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "rs_setup_compare",
+    "category": "RaceSim",
+    "description": "Compare two vehicle setups side-by-side highlighting differences in suspension, aero, drivetrain, and brake settings. Estimates the performance impact of each change on lap time, tire wear, and stability.",
+    "parameters": [
+      {
+        "name": "setup_a",
+        "type": "string",
+        "description": "Name or path of the first setup to compare",
+        "required": true
+      },
+      {
+        "name": "setup_b",
+        "type": "string",
+        "description": "Name or path of the second setup to compare",
+        "required": true
+      },
+      {
+        "name": "track_name",
+        "type": "string",
+        "description": "Track context for estimating performance impact of differences. Defaults to current session track.",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": true,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "rs_physics_collision",
+    "category": "RaceSim",
+    "description": "Configure the vehicle-to-vehicle and vehicle-to-barrier collision physics model. Controls impact force calculation, damage propagation, and post-collision momentum transfer.",
+    "parameters": [
+      {
+        "name": "collision_model",
+        "type": "string",
+        "description": "Collision model fidelity: arcade (forgiving bounces), simulation (realistic momentum), or hardcore (full deformation)",
+        "required": false,
+        "default": "simulation"
+      },
+      {
+        "name": "restitution",
+        "type": "number",
+        "description": "Coefficient of restitution for car-to-car impacts (0.0 = inelastic, 1.0 = fully elastic)",
+        "required": false,
+        "default": 0.3
+      },
+      {
+        "name": "ghost_mode_seconds",
+        "type": "number",
+        "description": "Seconds of ghost mode (no collision) after respawn or major incident (0 to disable)",
+        "required": false,
+        "default": 3.0
+      },
+      {
+        "name": "wall_friction",
+        "type": "number",
+        "description": "Friction coefficient for barrier scraping contacts (affects wall-riding penalty)",
+        "required": false,
+        "default": 0.8
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "rs_physics_damage",
+    "category": "RaceSim",
+    "description": "Configure the vehicle damage model including mechanical damage, visual deformation, and performance degradation. Damage affects aerodynamics, suspension geometry, engine power, and tire blowout probability.",
+    "parameters": [
+      {
+        "name": "damage_level",
+        "type": "string",
+        "description": "Damage model level: off (no damage), visual_only (cosmetic), reduced (limited mechanical), full (realistic mechanical + visual), or simulation (component-level failure)",
+        "required": false,
+        "default": "full"
+      },
+      {
+        "name": "mechanical_mult",
+        "type": "number",
+        "description": "Mechanical damage severity multiplier (0.0 = no mechanical damage, 2.0 = double damage)",
+        "required": false,
+        "default": 1.0
+      },
+      {
+        "name": "allow_terminal_damage",
+        "type": "boolean",
+        "description": "Allow damage severe enough to force retirement (engine failure, wheel loss)",
+        "required": false,
+        "default": true
+      },
+      {
+        "name": "auto_repair_pit",
+        "type": "boolean",
+        "description": "Automatically repair damage during pit stops (adds time based on severity)",
+        "required": false,
+        "default": true
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  }
+]

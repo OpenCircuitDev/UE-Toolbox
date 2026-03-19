@@ -1,0 +1,85 @@
+[
+  {
+    "name": "modelforge_marketplace_search",
+    "category": "modelforge",
+    "description": "Search for 3D models across Fab, Sketchfab, TurboSquid, and CGTrader marketplaces",
+    "parameters": [
+      { "name": "query", "type": "string", "description": "Search query", "required": true },
+      { "name": "platforms", "type": "string", "description": "Comma-separated platforms (default: all)", "required": false },
+      { "name": "max_results", "type": "number", "description": "Max results per platform (default: 10)", "required": false },
+      { "name": "sort_by", "type": "string", "description": "Sort: relevance, price_low, price_high, newest, popular", "required": false }
+    ],
+    "annotations": {
+      "readOnly": true,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": true
+    }
+  },
+  {
+    "name": "modelforge_marketplace_filter",
+    "category": "modelforge",
+    "description": "Filter 3D marketplace results by price, format, poly count, license, rigging, and category",
+    "parameters": [
+      { "name": "max_price", "type": "number", "description": "Maximum price in USD (0 for free)", "required": false },
+      { "name": "min_price", "type": "number", "description": "Minimum price in USD", "required": false },
+      { "name": "formats", "type": "string", "description": "Comma-separated formats: fbx,obj,gltf,usdz,blend", "required": false },
+      { "name": "max_poly_count", "type": "number", "description": "Maximum polygon count", "required": false },
+      { "name": "license", "type": "string", "description": "License: commercial, editorial, personal, cc0, cc-by", "required": false },
+      { "name": "rigged", "type": "boolean", "description": "Filter for rigged models", "required": false },
+      { "name": "animated", "type": "boolean", "description": "Filter for animated models", "required": false },
+      { "name": "category", "type": "string", "description": "Category: character, vehicle, architecture, nature, etc.", "required": false }
+    ],
+    "annotations": {
+      "readOnly": true,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "modelforge_marketplace_compare",
+    "category": "modelforge",
+    "description": "Compare 3D models side-by-side across marketplaces (price, format, license, quality)",
+    "parameters": [
+      { "name": "model_ids", "type": "string", "description": "Comma-separated model IDs from search results", "required": true }
+    ],
+    "annotations": {
+      "readOnly": true,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": true
+    }
+  },
+  {
+    "name": "modelforge_marketplace_preview",
+    "category": "modelforge",
+    "description": "Preview detailed model information from a marketplace (screenshots, metadata, specs)",
+    "parameters": [
+      { "name": "model_id", "type": "string", "description": "Model ID from search results", "required": true },
+      { "name": "platform", "type": "string", "description": "Platform: fab, sketchfab, turbosquid, cgtrader", "required": true }
+    ],
+    "annotations": {
+      "readOnly": true,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": true
+    }
+  },
+  {
+    "name": "modelforge_marketplace_download_info",
+    "category": "modelforge",
+    "description": "Get purchase/download links and pricing for a 3D marketplace model (does not purchase)",
+    "parameters": [
+      { "name": "model_id", "type": "string", "description": "Model ID from search results", "required": true },
+      { "name": "platform", "type": "string", "description": "Platform: fab, sketchfab, turbosquid, cgtrader", "required": true },
+      { "name": "format", "type": "string", "description": "Desired format: fbx, obj, gltf, usdz, blend", "required": false }
+    ],
+    "annotations": {
+      "readOnly": true,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": true
+    }
+  }
+]

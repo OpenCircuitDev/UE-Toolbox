@@ -1,0 +1,340 @@
+[
+  {
+    "name": "actor_spawn",
+    "category": "BlueprintTools",
+    "description": "Spawn an actor in the current editor level. Supports full class paths (e.g., '/Script/Engine.PointLight', '/Game/Blueprints/BP_MyActor') and common short names (PointLight, SpotLight, DirectionalLight, StaticMeshActor, CameraActor, PlayerStart). Returns the spawned actor name, class, label, and location.",
+    "parameters": [
+      { "name": "class_path", "type": "string", "description": "Actor class path or short name (e.g., 'PointLight', '/Script/Engine.SpotLight', '/Game/BP_MyActor')", "required": true },
+      { "name": "location", "type": "object", "description": "Spawn location as {x, y, z} (default: origin)", "required": false },
+      { "name": "rotation", "type": "object", "description": "Spawn rotation as {pitch, yaw, roll} in degrees (default: zero)", "required": false },
+      { "name": "scale", "type": "object", "description": "Spawn scale as {x, y, z} (default: 1,1,1)", "required": false },
+      { "name": "name", "type": "string", "description": "Optional display label for the actor", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "actor_move",
+    "category": "BlueprintTools",
+    "description": "Set or offset an actor's location, rotation, and/or scale. Supports absolute positioning (relative=false, default) and incremental offsets (relative=true). Only specify the transform components you want to change -- others remain unchanged. Finds actors by internal name or editor label.",
+    "parameters": [
+      { "name": "actor_name", "type": "string", "description": "Actor name or editor label to transform", "required": true },
+      { "name": "location", "type": "object", "description": "New or offset location as {x, y, z}", "required": false },
+      { "name": "rotation", "type": "object", "description": "New or offset rotation as {pitch, yaw, roll} in degrees", "required": false },
+      { "name": "scale", "type": "object", "description": "New or offset scale as {x, y, z}", "required": false },
+      { "name": "relative", "type": "boolean", "description": "If true, values are added to the current transform instead of replacing it", "required": false, "default": "false" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "actor_delete",
+    "category": "BlueprintTools",
+    "description": "Delete actors from the current editor level. Supports three modes: single actor by name, batch deletion by name array, or delete ALL actors of a specific class. At least one parameter is required. WARNING: This is destructive and cannot be undone via MCP. Use actor queries to verify targets before deleting.",
+    "parameters": [
+      { "name": "actor_name", "type": "string", "description": "Single actor name or label to delete", "required": false },
+      { "name": "actor_names", "type": "array", "description": "Array of actor names/labels to delete", "required": false },
+      { "name": "class_filter", "type": "string", "description": "Delete ALL actors matching this class name (e.g., 'PointLight', 'StaticMeshActor'). Use with caution!", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": true, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "actor_set_property",
+    "category": "BlueprintTools",
+    "description": "Set any property on an actor using UE reflection. Supports dot notation to reach through components (e.g., 'LightComponent.Intensity', 'StaticMeshComponent.RelativeScale3D'). Handles numeric, boolean, string, FVector, FRotator, and FLinearColor types. The value is provided as a string and parsed to the appropriate type.",
+    "parameters": [
+      { "name": "actor_name", "type": "string", "description": "Actor name or editor label", "required": true },
+      { "name": "property_path", "type": "string", "description": "Property path with optional dot notation (e.g., 'bHidden', 'LightComponent.Intensity', 'Tags')", "required": true },
+      { "name": "value", "type": "string", "description": "Value as string -- parsed to match property type (e.g., '500.0', 'true', '(R=1.0,G=0.0,B=0.0,A=1.0)', '(X=100,Y=200,Z=300)')", "required": true }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "node_create",
+    "category": "BlueprintTools",
+    "description": "Create any Blueprint node type. Supports: Branch, CallFunction, VariableGet, VariableSet, Sequence, Event, CustomEvent, Comparison, SwitchEnum, SwitchInteger, PromotableOperator (Add/Sub/Mul/Div), GetArrayItem, CreateDelegate, DynamicCast, Self, Knot, MakeArray, Select, SpawnActor, Timeline, PrintString.",
+    "parameters": [
+      { "name": "blueprint_path", "type": "string", "description": "Full Blueprint asset path", "required": true },
+      { "name": "node_type", "type": "string", "description": "Node type to create (see description)", "required": true },
+      { "name": "graph_name", "type": "string", "description": "Target graph (default: EventGraph)", "required": false, "default": "EventGraph" },
+      { "name": "pos_x", "type": "number", "description": "X position in graph", "required": false, "default": "0" },
+      { "name": "pos_y", "type": "number", "description": "Y position in graph", "required": false, "default": "0" },
+      { "name": "function_name", "type": "string", "description": "For CallFunction: function name (e.g., 'PrintString')", "required": false },
+      { "name": "target_class", "type": "string", "description": "For CallFunction: class containing the function (e.g., 'KismetSystemLibrary')", "required": false },
+      { "name": "variable_name", "type": "string", "description": "For VariableGet/Set: variable name", "required": false },
+      { "name": "event_type", "type": "string", "description": "For Event: event name (e.g., 'ReceiveBeginPlay')", "required": false },
+      { "name": "event_name", "type": "string", "description": "For CustomEvent: custom event name", "required": false },
+      { "name": "operator", "type": "string", "description": "For PromotableOperator: backing function (e.g., 'Add_FloatFloat', 'Subtract_IntInt')", "required": false },
+      { "name": "cast_class", "type": "string", "description": "For DynamicCast: target class path", "required": false },
+      { "name": "message", "type": "string", "description": "For PrintString: default message text", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "node_delete",
+    "category": "BlueprintTools",
+    "description": "Delete a Blueprint node with proper connection cleanup. Breaks all pin connections before removal to prevent ghost nodes. Supports both {braces-dashes} and stripped GUID formats for node_id. Returns the deleted node's class, title, position, and pin count.",
+    "parameters": [
+      { "name": "blueprint_path", "type": "string", "description": "Full Blueprint asset path (e.g., '/Game/Blueprints/BP_ExampleActor')", "required": true },
+      { "name": "node_id", "type": "string", "description": "Node GUID -- supports both '{12345678-1234-1234-1234-123456789abc}' and '12345678123412341234123456789abc' formats", "required": true },
+      { "name": "graph_name", "type": "string", "description": "Target graph name (default: EventGraph). Searches UbergraphPages and FunctionGraphs.", "required": false, "default": "EventGraph" }
+    ],
+    "annotations": { "readOnly": false, "destructive": true, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "node_batch",
+    "category": "BlueprintTools",
+    "description": "Create multiple nodes, wire connections, and set pin defaults in a single atomic call. Eliminates the 5-second delay between TCP commands by doing everything server-side. Each node in the 'nodes' array gets a caller-defined 'temp_id' string that can be referenced in 'connections' and 'pin_defaults' within the same call. Connections can also reference pre-existing nodes by GUID (source_node_id/target_node_id). Supports all node types from node_create: Branch, CallFunction, VariableGet, VariableSet, Sequence, PrintString, Self, Knot, GetArrayItem, PromotableOperator, DynamicCast, MakeArray, Select, SpawnActor, Timeline, SwitchInteger, SwitchEnum, CustomEvent, Event.",
+    "parameters": [
+      { "name": "blueprint_path", "type": "string", "description": "Full Blueprint asset path (e.g., '/Game/Blueprints/BP_ExampleActor')", "required": true },
+      { "name": "graph_name", "type": "string", "description": "Target graph -- searches UbergraphPages and FunctionGraphs (default: EventGraph)", "required": false, "default": "EventGraph" },
+      { "name": "nodes", "type": "array", "description": "Array of node specs. Each object: {temp_id, node_type, [function_name], [target_class], [variable_name], [event_type], [event_name], [operator], [cast_class], [message], [pos_x], [pos_y]}", "required": true },
+      { "name": "connections", "type": "array", "description": "Array of wire specs. Each object: {source_temp_id OR source_node_id, source_pin, target_temp_id OR target_node_id, target_pin}", "required": false },
+      { "name": "pin_defaults", "type": "array", "description": "Array of pin default specs. Each object: {temp_id OR node_id, pin_name, value}", "required": false },
+      { "name": "compile_after", "type": "boolean", "description": "If true, compile the Blueprint after all operations (default: false)", "required": false, "default": "false" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "pin_connect",
+    "category": "BlueprintTools",
+    "description": "Connect two pins between Blueprint nodes with safe fan-out handling. Fixes Bug #11 -- existing connections on the source pin are PRESERVED (not broken). Uses UEdGraphSchema_K2::TryCreateConnection() which correctly handles multiple output connections. Supports both {braces-dashes} and stripped GUID formats for node IDs.",
+    "parameters": [
+      { "name": "blueprint_path", "type": "string", "description": "Full Blueprint asset path", "required": true },
+      { "name": "source_node_id", "type": "string", "description": "Source node GUID (output side)", "required": true },
+      { "name": "source_pin", "type": "string", "description": "Source pin name (must be an output pin)", "required": true },
+      { "name": "target_node_id", "type": "string", "description": "Target node GUID (input side)", "required": true },
+      { "name": "target_pin", "type": "string", "description": "Target pin name (must be an input pin)", "required": true },
+      { "name": "graph_name", "type": "string", "description": "Target graph name (default: EventGraph). Searches UbergraphPages and FunctionGraphs.", "required": false, "default": "EventGraph" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "pin_disconnect",
+    "category": "BlueprintTools",
+    "description": "Disconnect pin links on a Blueprint node. If target_node_id is provided, breaks ONLY the connection to that specific node's pin. If target_node_id is omitted, breaks ALL connections on the pin. Supports both {braces-dashes} and stripped GUID formats.",
+    "parameters": [
+      { "name": "blueprint_path", "type": "string", "description": "Full Blueprint asset path", "required": true },
+      { "name": "node_id", "type": "string", "description": "Node GUID containing the pin to disconnect", "required": true },
+      { "name": "pin_name", "type": "string", "description": "Pin name to disconnect", "required": true },
+      { "name": "target_node_id", "type": "string", "description": "Optional: disconnect only the link to this specific node. If omitted, breaks ALL connections on the pin.", "required": false },
+      { "name": "graph_name", "type": "string", "description": "Target graph name (default: EventGraph). Searches UbergraphPages and FunctionGraphs.", "required": false, "default": "EventGraph" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "pin_set_default",
+    "category": "BlueprintTools",
+    "description": "Set the default value on any pin of any Blueprint node. Fixes Bug #22 -- direct pin default writer that bypasses all limitations of existing MCP tools. Works on PromotableOperator pins, CallFunction literal inputs, Branch conditions, and any other pin with a default value. Supports both {braces-dashes} and stripped GUID formats for node_id.",
+    "parameters": [
+      { "name": "blueprint_path", "type": "string", "description": "Full Blueprint asset path (e.g., '/Game/Blueprints/BP_ExampleActor')", "required": true },
+      { "name": "node_id", "type": "string", "description": "Node GUID -- supports both '{12345678-1234-1234-1234-123456789abc}' and '12345678123412341234123456789abc' formats", "required": true },
+      { "name": "pin_name", "type": "string", "description": "Pin name to set (e.g., 'InString', 'A', 'B', 'Condition', 'Duration')", "required": true },
+      { "name": "value", "type": "string", "description": "Value to set as string (e.g., '3.0', 'true', 'Hello World', '(X=1.0,Y=2.0,Z=3.0)')", "required": true },
+      { "name": "graph_name", "type": "string", "description": "Target graph name (default: EventGraph). Searches UbergraphPages and FunctionGraphs.", "required": false, "default": "EventGraph" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "pin_translate",
+    "category": "BlueprintTools",
+    "description": "Get the internal pin name for an editor display label, or list all pins on a node with both internal and display names. Essential for mapping between what users see in the editor UI and what MCP tools need. Supports both {braces-dashes} and stripped GUID formats.",
+    "parameters": [
+      { "name": "blueprint_path", "type": "string", "description": "Full Blueprint asset path (e.g., '/Game/Blueprints/BP_ExampleActor')", "required": true },
+      { "name": "node_id", "type": "string", "description": "Node GUID -- supports both '{12345678-1234-1234-1234-123456789abc}' and '12345678123412341234123456789abc' formats", "required": true },
+      { "name": "pin_label", "type": "string", "description": "Editor display label to translate to internal pin name (e.g., 'Condition', 'Return Value')", "required": false },
+      { "name": "list_all", "type": "boolean", "description": "If true, list all pins with both internal names and display labels", "required": false, "default": "false" },
+      { "name": "graph_name", "type": "string", "description": "Target graph name (default: EventGraph). Searches UbergraphPages and FunctionGraphs.", "required": false, "default": "EventGraph" }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "variable_create",
+    "category": "BlueprintTools",
+    "description": "Create a new Blueprint variable with type, category, default value, and visibility. Supported types: bool, int, float, double, string, text, name, vector, rotator, transform, object, class, interface, byte, int64. Returns the created variable's details including resolved type and category.",
+    "parameters": [
+      { "name": "blueprint_path", "type": "string", "description": "Full Blueprint asset path (e.g., '/Game/Blueprints/BP_MyActor')", "required": true },
+      { "name": "variable_name", "type": "string", "description": "Name for the new variable", "required": true },
+      { "name": "variable_type", "type": "string", "description": "Variable type: bool, int, float, double, string, text, name, vector, rotator, transform, object, class, interface, byte, int64", "required": true },
+      { "name": "default_value", "type": "string", "description": "Default value as string (e.g., 'true', '42', '1.5', 'Hello', '(X=1,Y=2,Z=3)')", "required": false },
+      { "name": "category", "type": "string", "description": "Variable category for organization in the Details panel", "required": false, "default": "Default" },
+      { "name": "is_public", "type": "boolean", "description": "Whether the variable is publicly visible and editable on instances (default: false)", "required": false, "default": "false" },
+      { "name": "tooltip", "type": "string", "description": "Tooltip description shown in the editor", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "variable_modify",
+    "category": "BlueprintTools",
+    "description": "Modify properties of an existing Blueprint variable. Supports renaming, retyping, category, tooltip, visibility, default values, and replication settings. All modification parameters are optional -- only specified fields are changed. Preserves all VariableGet/Set node references when renaming.",
+    "parameters": [
+      { "name": "blueprint_path", "type": "string", "description": "Full Blueprint asset path", "required": true },
+      { "name": "variable_name", "type": "string", "description": "Name of the variable to modify", "required": true },
+      { "name": "new_name", "type": "string", "description": "Rename the variable (updates all Get/Set node references)", "required": false },
+      { "name": "new_type", "type": "string", "description": "Change variable type (bool, int, float, double, string, vector, rotator, transform, etc.)", "required": false },
+      { "name": "category", "type": "string", "description": "Set variable category", "required": false },
+      { "name": "tooltip", "type": "string", "description": "Set tooltip description", "required": false },
+      { "name": "is_public", "type": "boolean", "description": "Set public/instance-editable visibility", "required": false },
+      { "name": "default_value", "type": "string", "description": "Set default value as string", "required": false },
+      { "name": "replication", "type": "string", "description": "Set replication mode: 'none', 'replicated', 'repnotify'", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "variable_delete",
+    "category": "BlueprintTools",
+    "description": "Delete a Blueprint variable. Removes the variable definition and reports any VariableGet/Set nodes that reference it across all graphs. WARNING: Orphaned Get/Set nodes will cause compile errors -- consider compiling after deletion to verify.",
+    "parameters": [
+      { "name": "blueprint_path", "type": "string", "description": "Full Blueprint asset path (e.g., '/Game/Blueprints/BP_MyActor')", "required": true },
+      { "name": "variable_name", "type": "string", "description": "Name of the variable to delete", "required": true }
+    ],
+    "annotations": { "readOnly": false, "destructive": true, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "function_create",
+    "category": "BlueprintTools",
+    "description": "Create a new function in a Blueprint with optional input/output parameters, pure/impure flag, and category. Input/output parameters are arrays of {name, type} objects. Supported parameter types: bool, int, float, double, string, text, name, vector, rotator, transform, object, byte, int64.",
+    "parameters": [
+      { "name": "blueprint_path", "type": "string", "description": "Full Blueprint asset path", "required": true },
+      { "name": "function_name", "type": "string", "description": "Name for the new function", "required": true },
+      { "name": "inputs", "type": "array", "description": "Array of input parameters: [{\"name\":\"MyParam\",\"type\":\"float\"}, ...]", "required": false },
+      { "name": "outputs", "type": "array", "description": "Array of output parameters: [{\"name\":\"Result\",\"type\":\"bool\"}, ...]", "required": false },
+      { "name": "is_pure", "type": "boolean", "description": "Whether the function is pure (no exec pins, no side effects). Default: false", "required": false, "default": "false" },
+      { "name": "category", "type": "string", "description": "Function category for organization", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "function_modify",
+    "category": "BlueprintTools",
+    "description": "Modify an existing Blueprint function. Supports adding/removing input and output parameters, renaming the function, and setting category. All modification parameters are optional -- only specified operations are performed.",
+    "parameters": [
+      { "name": "blueprint_path", "type": "string", "description": "Full Blueprint asset path", "required": true },
+      { "name": "function_name", "type": "string", "description": "Name of the function to modify", "required": true },
+      { "name": "add_input", "type": "object", "description": "Add an input parameter: {\"name\":\"MyParam\",\"type\":\"float\"}", "required": false },
+      { "name": "add_output", "type": "object", "description": "Add an output parameter: {\"name\":\"Result\",\"type\":\"bool\"}", "required": false },
+      { "name": "remove_input", "type": "string", "description": "Name of an input parameter to remove", "required": false },
+      { "name": "remove_output", "type": "string", "description": "Name of an output parameter to remove", "required": false },
+      { "name": "new_name", "type": "string", "description": "Rename the function (updates all CallFunction references)", "required": false },
+      { "name": "category", "type": "string", "description": "Set function category", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "function_delete",
+    "category": "BlueprintTools",
+    "description": "Delete a Blueprint function. Removes the function graph and all its nodes. Reports any CallFunction nodes in other graphs that reference this function (these will become orphaned and cause compile errors). WARNING: This is destructive and cannot be undone via MCP.",
+    "parameters": [
+      { "name": "blueprint_path", "type": "string", "description": "Full Blueprint asset path (e.g., '/Game/Blueprints/BP_MyActor')", "required": true },
+      { "name": "function_name", "type": "string", "description": "Name of the function to delete", "required": true }
+    ],
+    "annotations": { "readOnly": false, "destructive": true, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "material_create",
+    "category": "BlueprintTools",
+    "description": "Create a MaterialInstanceConstant with a parent material, and optionally set scalar, vector (color), and texture parameters. Returns the created material instance path and applied parameter details.",
+    "parameters": [
+      { "name": "asset_name", "type": "string", "description": "Name for the new material instance (e.g., 'MI_MyMaterial')", "required": true },
+      { "name": "parent_material", "type": "string", "description": "Full path to parent material (e.g., '/Game/Materials/M_Master')", "required": true },
+      { "name": "package_path", "type": "string", "description": "Package path for the new asset (default: /Game/Materials)", "required": false, "default": "/Game/Materials" },
+      { "name": "scalar_params", "type": "object", "description": "Scalar parameters as {name: value} (e.g., {\"Roughness\": 0.5, \"Metallic\": 1.0})", "required": false },
+      { "name": "vector_params", "type": "object", "description": "Vector/color parameters as {name: {r,g,b,a}} (e.g., {\"BaseColor\": {\"r\":1,\"g\":0,\"b\":0,\"a\":1}})", "required": false },
+      { "name": "texture_params", "type": "object", "description": "Texture parameters as {name: path} (e.g., {\"DiffuseTexture\": \"/Game/Textures/T_Diffuse\"})", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "material_assign",
+    "category": "BlueprintTools",
+    "description": "Assign a material to an actor's mesh component in the current level. Finds the actor by name/label, locates its primary mesh component (StaticMesh or SkeletalMesh), and sets the material on the specified slot. Returns actor, component, and material details.",
+    "parameters": [
+      { "name": "actor_name", "type": "string", "description": "Actor name or label in the current level", "required": true },
+      { "name": "material_path", "type": "string", "description": "Full path to the material or material instance to assign", "required": true },
+      { "name": "slot_index", "type": "number", "description": "Material slot index (default: 0)", "required": false, "default": "0" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "mesh_assign_scs",
+    "category": "BlueprintTools",
+    "description": "Swap the static mesh on a Blueprint's SCS component template. This modifies the Blueprint class defaults (not a level instance), so all existing and future instances receive the new mesh. Automatically compiles the Blueprint after assignment. Requires the full mesh asset path including the .ObjectName suffix (e.g., '/Game/Meshes/SM_Body.SM_Body').",
+    "parameters": [
+      { "name": "blueprint_path", "type": "string", "description": "Full Blueprint asset path (e.g., '/Game/Blueprints/BP_MyActor')", "required": true },
+      { "name": "component_name", "type": "string", "description": "Name of the StaticMeshComponent in the SCS hierarchy", "required": true },
+      { "name": "mesh_path", "type": "string", "description": "Full path to static mesh asset with .ObjectName suffix (e.g., '/Game/Meshes/SM_Body.SM_Body')", "required": true }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "blueprint_compile",
+    "category": "BlueprintTools",
+    "description": "Compile a Blueprint with honest error reporting. Returns compile status, error messages, and warning count.",
+    "parameters": [
+      { "name": "blueprint_path", "type": "string", "description": "Full Blueprint asset path", "required": true },
+      { "name": "save_after", "type": "boolean", "description": "Save asset after successful compile", "required": false, "default": "false" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "asset_save",
+    "category": "BlueprintTools",
+    "description": "Save one or more assets to disk. Supports Blueprint paths and any asset paths. Can save all dirty assets at once. Returns list of saved assets and count.",
+    "parameters": [
+      { "name": "asset_path", "type": "string", "description": "Single asset path to save (e.g., '/Game/Blueprints/BP_ExampleActor')", "required": false },
+      { "name": "asset_paths", "type": "array", "description": "Array of asset paths to save", "required": false },
+      { "name": "save_all", "type": "boolean", "description": "If true, save ALL dirty (unsaved) assets", "required": false, "default": "false" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "level_open",
+    "category": "BlueprintTools",
+    "description": "Level/map operations. Actions: 'open' loads an existing level, 'new' creates a blank or template-based level, 'save_as' saves the current level to a new path, 'list_templates' enumerates available map templates. The editor will prompt to save unsaved changes before switching levels.",
+    "parameters": [
+      { "name": "action", "type": "string", "description": "Action: open, new, save_as, list_templates", "required": true },
+      { "name": "level_path", "type": "string", "description": "Asset path of the level to open (for 'open', e.g., '/Game/Maps/MyLevel')", "required": false },
+      { "name": "save_path", "type": "string", "description": "Asset path to save the level to (for 'save_as', e.g., '/Game/Maps/MyLevel')", "required": false },
+      { "name": "template", "type": "string", "description": "Template name for 'new' action (omit for blank map)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "console_command",
+    "category": "BlueprintTools",
+    "description": "Execute an Unreal Engine console command. Useful commands: 'stat fps' (FPS counter), 'stat unit' (frame timing), 'show collision' (collision viz), 'show bounds' (bounding boxes), 'r.SetRes 1920x1080' (resolution), 'slomo 0.5' (slow motion, PIE only), 'ce MyEvent' (custom event). Some commands only work in Play-In-Editor. WARNING: Some commands can alter engine state irreversibly for the session.",
+    "parameters": [
+      { "name": "command", "type": "string", "description": "The console command to execute (e.g., 'stat fps', 'show collision')", "required": true }
+    ],
+    "annotations": { "readOnly": false, "destructive": true, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "enhanced_input",
+    "category": "BlueprintTools",
+    "description": "Create and manage Enhanced Input assets. Operations: create_action (InputAction), create_context (InputMappingContext), add_mapping (key binding to IMC), remove_mapping (by index), add_trigger (Hold/Tap/Pressed/Released/Down to mapping), add_modifier (Negate/Swizzle/Scalar/DeadZone to mapping), query_context (list all mappings), query_action (get action details).",
+    "parameters": [
+      { "name": "operation", "type": "string", "description": "Operation: create_action, create_context, add_mapping, remove_mapping, add_trigger, add_modifier, query_context, query_action", "required": true },
+      { "name": "action_name", "type": "string", "description": "Name for new InputAction (e.g., 'IA_Jump')", "required": false },
+      { "name": "context_name", "type": "string", "description": "Name for new InputMappingContext (e.g., 'IMC_Default')", "required": false },
+      { "name": "action_path", "type": "string", "description": "Full path to existing InputAction asset", "required": false },
+      { "name": "context_path", "type": "string", "description": "Full path to existing InputMappingContext asset", "required": false },
+      { "name": "package_path", "type": "string", "description": "Package path for new assets (default: /Game/Input)", "required": false, "default": "/Game/Input" },
+      { "name": "value_type", "type": "string", "description": "InputAction value type: Digital, Axis1D, Axis2D, Axis3D", "required": false, "default": "Digital" },
+      { "name": "key", "type": "string", "description": "Key name for mapping (e.g., 'SpaceBar', 'W', 'Gamepad_FaceButton_Bottom')", "required": false },
+      { "name": "trigger_type", "type": "string", "description": "Trigger type: Pressed, Released, Down, Hold, Tap", "required": false },
+      { "name": "modifier_type", "type": "string", "description": "Modifier type: Negate, Swizzle, Scalar, DeadZone", "required": false },
+      { "name": "hold_time", "type": "number", "description": "Hold duration in seconds for Hold trigger", "required": false, "default": "0.5" },
+      { "name": "mapping_index", "type": "number", "description": "Index of mapping within context (for remove/add_trigger/add_modifier)", "required": false, "default": "0" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "execute_script",
+    "category": "BlueprintTools",
+    "description": "Execute a Python script or console command batch in the Unreal Editor. Python requires PythonScriptPlugin enabled. Console batches split on newlines and execute each line sequentially. Returns execution output, error/warning counts, and success status.",
+    "parameters": [
+      { "name": "script_type", "type": "string", "description": "Script type: 'python' or 'console'", "required": true },
+      { "name": "script_content", "type": "string", "description": "The script code to execute", "required": true },
+      { "name": "description", "type": "string", "description": "Brief description of what this script does (for logging)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": true, "idempotent": false, "openWorld": false }
+  }
+]

@@ -1,0 +1,257 @@
+[
+  {
+    "name": "anim_query",
+    "category": "AnimTools",
+    "description": "Query Animation Blueprint structure. Operations: 'info' (overview with state machines, variables, skeleton), 'get_state_machine' (states, transitions, entry for a named SM), 'get_diagram' (full graph structure as JSON).",
+    "parameters": [
+      {
+        "name": "blueprint_path",
+        "type": "string",
+        "description": "Full AnimBlueprint asset path",
+        "required": true
+      },
+      {
+        "name": "operation",
+        "type": "string",
+        "description": "Operation: 'info', 'get_state_machine', 'get_diagram'",
+        "required": false,
+        "default": "info"
+      },
+      {
+        "name": "state_machine",
+        "type": "string",
+        "description": "State machine name (for get_state_machine/get_diagram)",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": true,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "anim_state",
+    "category": "AnimTools",
+    "description": "Manage states in an Animation Blueprint state machine. Operations: 'add' (create new state), 'remove' (delete state and connected transitions), 'set_entry' (set as entry state).",
+    "parameters": [
+      {
+        "name": "blueprint_path",
+        "type": "string",
+        "description": "Full AnimBlueprint asset path",
+        "required": true
+      },
+      {
+        "name": "state_machine",
+        "type": "string",
+        "description": "State machine name",
+        "required": true
+      },
+      {
+        "name": "operation",
+        "type": "string",
+        "description": "Operation: 'add', 'remove', or 'set_entry'",
+        "required": true
+      },
+      {
+        "name": "state_name",
+        "type": "string",
+        "description": "Name of the state to add/remove/set",
+        "required": true
+      },
+      {
+        "name": "pos_x",
+        "type": "number",
+        "description": "X position for new state (for add)",
+        "required": false,
+        "default": "0"
+      },
+      {
+        "name": "pos_y",
+        "type": "number",
+        "description": "Y position for new state (for add)",
+        "required": false,
+        "default": "0"
+      },
+      {
+        "name": "is_entry",
+        "type": "boolean",
+        "description": "Set as entry state when adding (for add)",
+        "required": false,
+        "default": "false"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "anim_state_machine",
+    "category": "AnimTools",
+    "description": "Create or query Animation Blueprint state machines. Operations: 'create' (add new SM to AnimGraph), 'get_info' (detailed SM info with all states and transitions).",
+    "parameters": [
+      {
+        "name": "blueprint_path",
+        "type": "string",
+        "description": "Full AnimBlueprint asset path",
+        "required": true
+      },
+      {
+        "name": "operation",
+        "type": "string",
+        "description": "Operation: 'create' or 'get_info'",
+        "required": true
+      },
+      {
+        "name": "state_machine_name",
+        "type": "string",
+        "description": "Name for new SM or name of SM to query",
+        "required": false
+      },
+      {
+        "name": "pos_x",
+        "type": "number",
+        "description": "X position in AnimGraph (for create)",
+        "required": false,
+        "default": "0"
+      },
+      {
+        "name": "pos_y",
+        "type": "number",
+        "description": "Y position in AnimGraph (for create)",
+        "required": false,
+        "default": "0"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "anim_transition",
+    "category": "AnimTools",
+    "description": "Manage transitions between states in an Animation Blueprint state machine. Operations: 'add' (create transition between states), 'remove' (delete transition), 'set_duration' (set blend duration), 'set_priority' (set evaluation priority).",
+    "parameters": [
+      {
+        "name": "blueprint_path",
+        "type": "string",
+        "description": "Full AnimBlueprint asset path",
+        "required": true
+      },
+      {
+        "name": "state_machine",
+        "type": "string",
+        "description": "State machine name",
+        "required": true
+      },
+      {
+        "name": "operation",
+        "type": "string",
+        "description": "Operation: 'add', 'remove', 'set_duration', 'set_priority'",
+        "required": true
+      },
+      {
+        "name": "from_state",
+        "type": "string",
+        "description": "Source state name (for add/remove)",
+        "required": false
+      },
+      {
+        "name": "to_state",
+        "type": "string",
+        "description": "Target state name (for add/remove)",
+        "required": false
+      },
+      {
+        "name": "duration",
+        "type": "number",
+        "description": "Blend duration in seconds (for set_duration)",
+        "required": false,
+        "default": "0.2"
+      },
+      {
+        "name": "priority",
+        "type": "number",
+        "description": "Evaluation priority -- higher is checked first (for set_priority)",
+        "required": false,
+        "default": "1"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "anim_set_animation",
+    "category": "AnimTools",
+    "description": "Assign an animation asset to a state in an Animation Blueprint state machine. Supports AnimSequence, BlendSpace, BlendSpace1D, and AnimMontage.",
+    "parameters": [
+      {
+        "name": "blueprint_path",
+        "type": "string",
+        "description": "Full AnimBlueprint asset path",
+        "required": true
+      },
+      {
+        "name": "state_machine",
+        "type": "string",
+        "description": "State machine name",
+        "required": true
+      },
+      {
+        "name": "state_name",
+        "type": "string",
+        "description": "Target state name",
+        "required": true
+      },
+      {
+        "name": "animation_path",
+        "type": "string",
+        "description": "Full path to animation asset",
+        "required": true
+      },
+      {
+        "name": "animation_type",
+        "type": "string",
+        "description": "Type: 'sequence', 'blendspace', 'blendspace1d', 'montage'",
+        "required": false,
+        "default": "sequence"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "anim_validate",
+    "category": "AnimTools",
+    "description": "Compile and validate an Animation Blueprint. Returns compile status, errors, warnings, and structural diagnostics (orphaned states, missing animations).",
+    "parameters": [
+      {
+        "name": "blueprint_path",
+        "type": "string",
+        "description": "Full AnimBlueprint asset path",
+        "required": true
+      }
+    ],
+    "annotations": {
+      "readOnly": true,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  }
+]
