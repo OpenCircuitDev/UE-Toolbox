@@ -2,7 +2,7 @@
 
 **The open-source tool schema registry for AI-assisted game development.**
 
-413+ structured tool definitions covering Blueprint automation, 3D generation, animation, simulation, multiplayer, combat, narrative, and more — designed for Unreal Engine 5 and cross-engine workflows.
+413+ structured tool definitions covering Blueprint automation, 3D generation, animation, simulation, multiplayer, combat, narrative, and more — designed for Unreal Engine 5 and cross-engine workflows. The full BlueprintForge ecosystem has 1,000+ tools across 27 addons, with additional schemas coming soon.
 
 These schemas power [BlueprintForge](https://blueprintforge.studio), but they're published here for anyone building AI-assisted game development tools.
 
@@ -15,7 +15,7 @@ These schemas power [BlueprintForge](https://blueprintforge.studio), but they're
 | `anim-tools.json` | Animation | 6 | AnimBP state machines, transitions, blend spaces, validation |
 | `ai-router-tools.json` | AI Providers | 18 | Provider routing, cost estimation, chat, generation across 11 providers |
 | `gameforge-tools.json` | Game Framework | 7 | Game systems, prototyping, framework scaffolding |
-| `creative-suite-tools.json` | Creative Generation | 3 | 3D model, image, and audio generation |
+| `creative-suite-tools.json` | Creative Generation (Legacy) | 3 | 3D model, image, and audio generation — see MediaForge and ForgeWorks for expanded tools |
 | `marketplace-tools.json` | Marketplace | 5 | Community sharing, templates, workflows |
 | `aerostudio-tools.json` | Aerospace | 47 | Aerodynamic modeling, flight dynamics, propulsion, avionics, CFD analysis |
 | `simforge-tools.json` | Simulation | 35 | Physics, weather, terrain generation, telemetry, vehicle dynamics |
@@ -26,7 +26,26 @@ These schemas power [BlueprintForge](https://blueprintforge.studio), but they're
 | `inputforge-tools.json` | Input Systems | 46 | Controller mapping, force feedback, HOTAS, wheel support, input replay |
 | `engineswap-tools.json` | Cross-Engine | 19 | UE5/Unity/Godot conversion, Blueprint-to-C#, Niagara-to-VFX Graph |
 
-**Total: 413 tool definitions** across 15 schema files.
+**Current: 413 tool definitions** across 15 schema files. Full ecosystem: 1,000+ tools across 27 modules.
+
+### Coming Soon
+
+Additional schemas for the full BlueprintForge addon ecosystem (1000+ tools total):
+
+| Schema | Domain | Tools | Status |
+|--------|--------|-------|--------|
+| narrativeforge-tools.json | Quest & Dialogue | 50 | Coming Soon |
+| combatforge-tools.json | Combat Systems | 35 | Coming Soon |
+| characterforge-tools.json | Character AI | 48 | Coming Soon |
+| inventoryforge-tools.json | Inventory & Loot | 15 | Coming Soon |
+| multiplayerforge-tools.json | Multiplayer | 61 | Coming Soon |
+| uiforge-tools.json | UI & HUD | 32 | Coming Soon |
+| saveforge-tools.json | Save Systems | 15 | Coming Soon |
+| accessforge-tools.json | Accessibility | 12 | Coming Soon |
+| localizationforge-tools.json | Localization | 30 | Coming Soon |
+| aiforge-tools.json | AI Intelligence | 38 | Coming Soon |
+| mediaforge-tools.json | Media Generation | 31 | Coming Soon |
+| automationkit-tools.json | CI/CD Automation | 20 | Coming Soon |
 
 ## Schema Format
 
