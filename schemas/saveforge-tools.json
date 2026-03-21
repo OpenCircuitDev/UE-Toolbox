@@ -1,0 +1,178 @@
+[
+  {
+    "name": "sf_system_setup",
+    "category": "System",
+    "description": "Create a save game system with serialization format, compression, encryption, and versioning.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "SaveForge session identifier", "required": true },
+      { "name": "format", "type": "string", "description": "Serialization format: binary, json, compressed_binary", "required": false },
+      { "name": "encryption", "type": "boolean", "description": "Encrypt save files", "required": false },
+      { "name": "versioning", "type": "boolean", "description": "Enable save version migration (default true)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "sf_actor_register",
+    "category": "System",
+    "description": "Register actor classes for save/load with serializable property selection.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "SaveForge session identifier", "required": true },
+      { "name": "actor_class", "type": "string", "description": "Actor class to register", "required": true },
+      { "name": "properties", "type": "array", "description": "Property names to serialize (empty = all SaveGame tagged)", "required": false },
+      { "name": "save_transform", "type": "boolean", "description": "Save actor world transform (default true)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "sf_component_register",
+    "category": "System",
+    "description": "Register components for save/load with property filters and custom serialization.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "SaveForge session identifier", "required": true },
+      { "name": "component_class", "type": "string", "description": "Component class to register", "required": true },
+      { "name": "properties", "type": "array", "description": "Property names to serialize", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "sf_autosave",
+    "category": "System",
+    "description": "Configure autosave with interval, max slots, rotation, and trigger conditions.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "SaveForge session identifier", "required": true },
+      { "name": "interval_minutes", "type": "number", "description": "Autosave interval in minutes (0 = event-only)", "required": false },
+      { "name": "max_autosaves", "type": "number", "description": "Maximum autosave slots before rotation (default 3)", "required": false },
+      { "name": "triggers", "type": "array", "description": "Event triggers: level_transition, quest_complete, checkpoint, combat_end", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "sf_checkpoint",
+    "category": "System",
+    "description": "Create checkpoint system with trigger volumes, auto-save on enter, and respawn configuration.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "SaveForge session identifier", "required": true },
+      { "name": "trigger_type", "type": "string", "description": "Trigger: volume, event, quest_complete, zone_enter, manual", "required": true },
+      { "name": "respawn_mode", "type": "string", "description": "Respawn: exact_position, nearest_checkpoint, level_start", "required": false },
+      { "name": "notification", "type": "boolean", "description": "Show save notification to player", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "sf_validate",
+    "category": "System",
+    "description": "Validate save system: check for unregistered classes, missing migrations, data integrity, and load testing.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "SaveForge session identifier", "required": true }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "sf_variable_flag",
+    "category": "Data",
+    "description": "Define saveable game variables/flags for world state, story progress, and player choices.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "SaveForge session identifier", "required": true },
+      { "name": "flag_name", "type": "string", "description": "Variable/flag name", "required": true },
+      { "name": "flag_type", "type": "string", "description": "Type: bool, int, float, string, array", "required": true },
+      { "name": "default_value", "type": "string", "description": "Default value on new game", "required": false },
+      { "name": "category", "type": "string", "description": "Category: story, world, player, quest, system", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "sf_cloud_sync",
+    "category": "Data",
+    "description": "Setup cloud save sync preparation with conflict resolution and platform hooks (Steam, Epic, Console).",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "SaveForge session identifier", "required": true },
+      { "name": "platform", "type": "string", "description": "Platform: steam, epic, xbox_live, psn, custom", "required": true },
+      { "name": "conflict_resolution", "type": "string", "description": "On conflict: newest_wins, largest_wins, prompt_user, server_wins", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "sf_export",
+    "category": "Data",
+    "description": "Export save data to portable format for cross-platform transfer or backup.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "SaveForge session identifier", "required": true },
+      { "name": "slot_id", "type": "string", "description": "Save slot to export", "required": true },
+      { "name": "format", "type": "string", "description": "Export format: json, binary, cloud_bundle", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "sf_migrate",
+    "category": "Data",
+    "description": "Create save migration rules for version upgrades: rename fields, add defaults, transform data.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "SaveForge session identifier", "required": true },
+      { "name": "from_version", "type": "number", "description": "Source save version", "required": true },
+      { "name": "to_version", "type": "number", "description": "Target save version", "required": true },
+      { "name": "migrations", "type": "array", "description": "Migration rules: rename, add_field, remove_field, transform", "required": true }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "sf_achievement",
+    "category": "Gameplay",
+    "description": "Create an achievement/trophy system with conditions, progress tracking, and platform integration.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "SaveForge session identifier", "required": true },
+      { "name": "achievement_name", "type": "string", "description": "Achievement display name", "required": true },
+      { "name": "condition", "type": "string", "description": "Unlock condition description", "required": true },
+      { "name": "progress_type", "type": "string", "description": "Type: binary, counter, percentage", "required": false },
+      { "name": "target_value", "type": "number", "description": "Target value for counter/percentage types", "required": false },
+      { "name": "hidden", "type": "boolean", "description": "Hidden until unlocked", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "sf_difficulty",
+    "category": "Gameplay",
+    "description": "Create difficulty presets that are saved/loaded with the game: damage, health, loot, XP multipliers.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "SaveForge session identifier", "required": true },
+      { "name": "presets", "type": "array", "description": "Difficulty presets with name and multiplier overrides", "required": true },
+      { "name": "allow_custom", "type": "boolean", "description": "Allow custom difficulty slider", "required": false },
+      { "name": "changeable_midgame", "type": "boolean", "description": "Allow changing difficulty mid-playthrough", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "sf_new_game_plus",
+    "category": "Gameplay",
+    "description": "Configure New Game Plus with carry-over items, scaled difficulty, and unlocked content.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "SaveForge session identifier", "required": true },
+      { "name": "carry_over", "type": "array", "description": "What carries over: level, items, abilities, currency, unlocks", "required": true },
+      { "name": "difficulty_scale", "type": "number", "description": "Enemy difficulty multiplier for NG+ (default 1.5)", "required": false },
+      { "name": "new_content", "type": "array", "description": "Content unlocked only in NG+: items, quests, areas", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "sf_statistics",
+    "category": "Gameplay",
+    "description": "Track gameplay statistics: play time, kills, deaths, distance traveled, items collected, quests completed.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "SaveForge session identifier", "required": true },
+      { "name": "stats", "type": "array", "description": "Stat definitions with name, type (counter, timer, max), and display format", "required": true }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "sf_slot_ui",
+    "category": "UI",
+    "description": "Generate save/load slot UI with screenshots, timestamps, playtime, level info, and slot management.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "SaveForge session identifier", "required": true },
+      { "name": "slot_count", "type": "number", "description": "Number of save slots", "required": true },
+      { "name": "show_screenshot", "type": "boolean", "description": "Show gameplay screenshot per slot (default true)", "required": false },
+      { "name": "show_playtime", "type": "boolean", "description": "Show total play time (default true)", "required": false },
+      { "name": "confirm_overwrite", "type": "boolean", "description": "Confirm before overwriting (default true)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  }
+]

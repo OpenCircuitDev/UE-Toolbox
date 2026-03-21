@@ -1,0 +1,457 @@
+[
+  {
+    "name": "cf_ai_boss",
+    "category": "AI Combat",
+    "description": "Create boss encounter AI with phases, rage mechanics, add spawns, and special attack patterns.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "CombatForge session identifier", "required": true },
+      { "name": "boss_name", "type": "string", "description": "Boss display name", "required": true },
+      { "name": "phase_count", "type": "number", "description": "Number of boss phases", "required": true },
+      { "name": "health_multiplier", "type": "number", "description": "Health multiplier vs normal enemies (default 10)", "required": false },
+      { "name": "enrage_timer", "type": "number", "description": "Seconds until enrage mechanic triggers (0 = none)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_ai_combat_behavior",
+    "category": "AI Combat",
+    "description": "Create AI combat behavior trees with attack patterns, positioning, and threat assessment.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "CombatForge session identifier", "required": true },
+      { "name": "behavior_name", "type": "string", "description": "Behavior profile name", "required": true },
+      { "name": "archetype", "type": "string", "description": "AI archetype: melee_aggressive, melee_defensive, ranged_sniper, ranged_suppressor, healer, tank, assassin, berserker, summoner, support", "required": true },
+      { "name": "difficulty", "type": "string", "description": "Difficulty tier: easy, normal, hard, boss", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_ai_spawner",
+    "category": "AI Combat",
+    "description": "Create enemy spawner systems with waves, escalation, budget systems, and arena triggers.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "CombatForge session identifier", "required": true },
+      { "name": "spawner_type", "type": "string", "description": "Type: wave, continuous, triggered, budget, arena, horde", "required": true },
+      { "name": "enemy_types", "type": "array", "description": "Array of enemy type definitions with weights", "required": true },
+      { "name": "max_alive", "type": "number", "description": "Maximum simultaneously alive enemies", "required": false },
+      { "name": "escalation_rate", "type": "number", "description": "Difficulty increase per wave (percentage)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_ai_squad",
+    "category": "AI Combat",
+    "description": "Configure AI squad tactics: flanking, covering fire, formation combat, focus fire, and retreat.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "CombatForge session identifier", "required": true },
+      { "name": "squad_size", "type": "number", "description": "Number of AI in the squad", "required": true },
+      { "name": "tactics", "type": "array", "description": "Tactic list: flank, cover_fire, formation, focus_fire, retreat, surround, ambush", "required": true },
+      { "name": "communication_range", "type": "number", "description": "Range for squad communication in units", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_ai_threat_table",
+    "category": "AI Combat",
+    "description": "Configure AI threat/aggro tables with threat modifiers, taunt mechanics, and target switching.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "CombatForge session identifier", "required": true },
+      { "name": "damage_threat_mult", "type": "number", "description": "Threat per point of damage dealt (default 1.0)", "required": false },
+      { "name": "heal_threat_mult", "type": "number", "description": "Threat per point of healing done (default 0.5)", "required": false },
+      { "name": "taunt_duration", "type": "number", "description": "Forced taunt duration in seconds", "required": false },
+      { "name": "switch_threshold", "type": "number", "description": "Threat percentage difference to switch targets", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_ability_combo",
+    "category": "Abilities",
+    "description": "Define ability combo chains with timing windows, branch points, and finishers.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "CombatForge session identifier", "required": true },
+      { "name": "combo_name", "type": "string", "description": "Combo chain name", "required": true },
+      { "name": "ability_sequence", "type": "array", "description": "Ordered array of ability IDs in the combo", "required": true },
+      { "name": "timing_window", "type": "number", "description": "Seconds allowed between combo inputs (default 0.8)", "required": false },
+      { "name": "finisher_id", "type": "string", "description": "Special finisher ability triggered on full combo", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_ability_create",
+    "category": "Abilities",
+    "description": "Create a GAS gameplay ability with activation, cost, cooldown, and effect configuration.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "CombatForge session identifier", "required": true },
+      { "name": "ability_name", "type": "string", "description": "Display name of the ability", "required": true },
+      { "name": "ability_type", "type": "string", "description": "Type: instant, channeled, passive, toggle, charged", "required": true },
+      { "name": "activation_input", "type": "string", "description": "Input binding: primary, secondary, ability1-4, ultimate", "required": false },
+      { "name": "cooldown", "type": "number", "description": "Cooldown in seconds", "required": false },
+      { "name": "cost_type", "type": "string", "description": "Resource cost type: mana, stamina, health, ammo, custom", "required": false },
+      { "name": "cost_amount", "type": "number", "description": "Resource cost amount", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_ability_effect",
+    "category": "Abilities",
+    "description": "Add gameplay effects to abilities: damage, heal, buff, debuff, DoT, HoT, shield, CC.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "CombatForge session identifier", "required": true },
+      { "name": "ability_id", "type": "string", "description": "Parent ability identifier", "required": true },
+      { "name": "effect_type", "type": "string", "description": "Type: damage, heal, buff, debuff, dot, hot, shield, stun, slow, root, knockback, pull", "required": true },
+      { "name": "magnitude", "type": "number", "description": "Effect strength/amount", "required": true },
+      { "name": "duration", "type": "number", "description": "Duration in seconds (0 = instant)", "required": false },
+      { "name": "stacking", "type": "string", "description": "Stack behavior: none, intensity, duration, refresh", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_ability_modify",
+    "category": "Abilities",
+    "description": "Modify an existing GAS ability's properties, effects, costs, or activation requirements.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "CombatForge session identifier", "required": true },
+      { "name": "ability_id", "type": "string", "description": "Ability identifier to modify", "required": true },
+      { "name": "changes", "type": "object", "description": "JSON object with fields to update", "required": true }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_ability_resource",
+    "category": "Abilities",
+    "description": "Define custom ability resource systems: mana, rage, energy, combo points, heat.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "CombatForge session identifier", "required": true },
+      { "name": "resource_name", "type": "string", "description": "Resource display name", "required": true },
+      { "name": "max_value", "type": "number", "description": "Maximum resource value", "required": true },
+      { "name": "regen_rate", "type": "number", "description": "Regeneration per second", "required": false },
+      { "name": "regen_type", "type": "string", "description": "Regen type: constant, combat_only, out_of_combat, on_hit, on_kill", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_ability_targeting",
+    "category": "Abilities",
+    "description": "Configure ability targeting: self, single, AOE, cone, line, projectile, ground target.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "CombatForge session identifier", "required": true },
+      { "name": "ability_id", "type": "string", "description": "Ability to configure targeting for", "required": true },
+      { "name": "target_type", "type": "string", "description": "Type: self, single_enemy, single_ally, aoe_sphere, aoe_cone, aoe_line, aoe_rectangle, ground_target, chain", "required": true },
+      { "name": "range", "type": "number", "description": "Maximum targeting range in units", "required": false },
+      { "name": "radius", "type": "number", "description": "AOE radius (for area types)", "required": false },
+      { "name": "max_targets", "type": "number", "description": "Maximum targets hit (for multi-target)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_ability_tree",
+    "category": "Abilities",
+    "description": "Generate a skill/ability tree with branches, prerequisites, and point allocation.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "CombatForge session identifier", "required": true },
+      { "name": "tree_name", "type": "string", "description": "Skill tree display name", "required": true },
+      { "name": "branches", "type": "array", "description": "Branch definitions with names and ability lists", "required": true },
+      { "name": "max_points", "type": "number", "description": "Maximum allocatable skill points", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_ability_validate",
+    "category": "Abilities",
+    "description": "Validate ability configurations: check for missing effects, invalid combos, orphaned resources, balance issues.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "CombatForge session identifier", "required": true },
+      { "name": "ability_id", "type": "string", "description": "Specific ability to validate (empty = all)", "required": false }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "cf_action_block",
+    "category": "Movement",
+    "description": "Create block/parry/shield mechanics with damage reduction, perfect block windows, and stamina drain.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "CombatForge session identifier", "required": true },
+      { "name": "block_type", "type": "string", "description": "Type: hold_block, timed_parry, auto_block, shield_block", "required": true },
+      { "name": "damage_reduction", "type": "number", "description": "Percentage of damage blocked (0-100)", "required": true },
+      { "name": "parry_window", "type": "number", "description": "Perfect parry timing window in seconds", "required": false },
+      { "name": "stamina_drain", "type": "number", "description": "Stamina drained per blocked hit", "required": false },
+      { "name": "block_stagger", "type": "boolean", "description": "Whether blocking can be broken by heavy attacks", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_action_dodge",
+    "category": "Movement",
+    "description": "Create dodge/roll/dash mechanics with i-frames, direction, stamina cost, and recovery.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "CombatForge session identifier", "required": true },
+      { "name": "dodge_type", "type": "string", "description": "Type: roll, sidestep, dash, blink, backstep", "required": true },
+      { "name": "distance", "type": "number", "description": "Dodge distance in units", "required": false },
+      { "name": "i_frames", "type": "number", "description": "Invincibility frame duration in seconds", "required": false },
+      { "name": "stamina_cost", "type": "number", "description": "Stamina cost per dodge", "required": false },
+      { "name": "cooldown", "type": "number", "description": "Cooldown between dodges in seconds", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_action_finisher",
+    "category": "Movement",
+    "description": "Create execution/finisher moves triggered at low health with cinematic camera and high damage.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "CombatForge session identifier", "required": true },
+      { "name": "finisher_name", "type": "string", "description": "Finisher move name", "required": true },
+      { "name": "health_threshold", "type": "number", "description": "Target health percentage to enable finisher", "required": false },
+      { "name": "camera_mode", "type": "string", "description": "Camera: cinematic, slow_motion, lock_on, third_person", "required": false },
+      { "name": "invulnerable_during", "type": "boolean", "description": "Whether player is invulnerable during animation", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_action_grapple",
+    "category": "Movement",
+    "description": "Create grapple/grab/throw mechanics with target constraints, animations, and damage.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "CombatForge session identifier", "required": true },
+      { "name": "grapple_type", "type": "string", "description": "Type: grab, throw, suplex, pin, choke, takedown", "required": true },
+      { "name": "range", "type": "number", "description": "Grapple initiation range", "required": false },
+      { "name": "damage", "type": "number", "description": "Grapple damage dealt", "required": false },
+      { "name": "escape_difficulty", "type": "number", "description": "QTE/mash difficulty to escape (1-10)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_action_lock",
+    "category": "Movement",
+    "description": "Create target lock-on system with soft/hard lock, target switching, and distance limits.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "CombatForge session identifier", "required": true },
+      { "name": "lock_type", "type": "string", "description": "Type: soft_lock, hard_lock, hybrid", "required": true },
+      { "name": "max_range", "type": "number", "description": "Maximum lock-on range in units", "required": false },
+      { "name": "break_range", "type": "number", "description": "Range at which lock breaks", "required": false },
+      { "name": "switch_method", "type": "string", "description": "Target switch: stick_flick, dpad, nearest, cycle", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_balance_curve",
+    "category": "Balance",
+    "description": "Generate stat scaling curves for level progression: health, damage, armor, XP requirements.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "CombatForge session identifier", "required": true },
+      { "name": "stat_name", "type": "string", "description": "Stat to generate curve for", "required": true },
+      { "name": "min_level", "type": "number", "description": "Starting level (default 1)", "required": false },
+      { "name": "max_level", "type": "number", "description": "Maximum level", "required": true },
+      { "name": "curve_type", "type": "string", "description": "Curve: linear, exponential, logarithmic, s_curve, step", "required": false },
+      { "name": "base_value", "type": "number", "description": "Value at min level", "required": true },
+      { "name": "max_value", "type": "number", "description": "Value at max level", "required": true }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_balance_report",
+    "category": "Balance",
+    "description": "Generate a combat balance report analyzing all weapons, abilities, and damage types for outliers.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "CombatForge session identifier", "required": true },
+      { "name": "report_type", "type": "string", "description": "Report: full, weapons_only, abilities_only, ttk_comparison", "required": false }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "cf_balance_simulate",
+    "category": "Balance",
+    "description": "Run DPS simulation for a loadout: calculate effective DPS, burst, sustain, and TTK against target dummies.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "CombatForge session identifier", "required": true },
+      { "name": "loadout", "type": "object", "description": "Loadout definition with weapon, abilities, and stats", "required": true },
+      { "name": "target_hp", "type": "number", "description": "Target dummy hit points", "required": false },
+      { "name": "duration", "type": "number", "description": "Simulation duration in seconds (default 60)", "required": false }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "cf_damage_calc",
+    "category": "Damage",
+    "description": "Configure the damage calculation pipeline: base damage, scaling, armor, resistances, crits, modifiers.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "CombatForge session identifier", "required": true },
+      { "name": "formula", "type": "string", "description": "Formula type: flat_reduction, percentage_reduction, hybrid, level_scaled", "required": true },
+      { "name": "crit_chance", "type": "number", "description": "Base critical hit chance percentage", "required": false },
+      { "name": "crit_multiplier", "type": "number", "description": "Critical damage multiplier (default 2.0)", "required": false },
+      { "name": "armor_formula", "type": "string", "description": "Armor calculation: diminishing_returns, flat, percentage", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_damage_numbers",
+    "category": "Damage",
+    "description": "Generate floating damage number widgets with color coding, crits, and element indicators.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "CombatForge session identifier", "required": true },
+      { "name": "style", "type": "string", "description": "Display style: floating, stacking, scrolling, burst", "required": false },
+      { "name": "show_crits", "type": "boolean", "description": "Highlight critical hits with larger text", "required": false },
+      { "name": "show_elements", "type": "boolean", "description": "Show elemental damage type icons", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_damage_shield",
+    "category": "Damage",
+    "description": "Create damage shield/barrier systems with absorption, decay, and recharge mechanics.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "CombatForge session identifier", "required": true },
+      { "name": "shield_name", "type": "string", "description": "Shield type name", "required": true },
+      { "name": "max_hp", "type": "number", "description": "Maximum shield hit points", "required": true },
+      { "name": "recharge_delay", "type": "number", "description": "Seconds before recharge begins after taking damage", "required": false },
+      { "name": "recharge_rate", "type": "number", "description": "Shield points recharged per second", "required": false },
+      { "name": "absorb_types", "type": "array", "description": "Damage types absorbed (empty = all)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_damage_type",
+    "category": "Damage",
+    "description": "Define custom damage types with resistances, vulnerabilities, and visual/audio feedback.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "CombatForge session identifier", "required": true },
+      { "name": "type_name", "type": "string", "description": "Damage type name", "required": true },
+      { "name": "base_color", "type": "string", "description": "Damage number color (hex)", "required": false },
+      { "name": "hit_effect", "type": "string", "description": "Hit VFX asset path", "required": false },
+      { "name": "hit_sound", "type": "string", "description": "Hit SFX asset path", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_damage_zone",
+    "category": "Damage",
+    "description": "Create environmental damage zones: lava, poison gas, radiation, falling, drowning, traps.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "CombatForge session identifier", "required": true },
+      { "name": "zone_type", "type": "string", "description": "Type: lava, poison, radiation, electric, ice, fire, custom", "required": true },
+      { "name": "damage_per_second", "type": "number", "description": "DPS while in zone", "required": true },
+      { "name": "zone_shape", "type": "string", "description": "Shape: sphere, box, cylinder, spline_volume", "required": false },
+      { "name": "apply_debuff", "type": "string", "description": "Debuff applied while in zone", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_projectile_create",
+    "category": "Projectiles",
+    "description": "Create projectile blueprints with speed, gravity, homing, penetration, and impact effects.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "CombatForge session identifier", "required": true },
+      { "name": "projectile_name", "type": "string", "description": "Projectile blueprint name", "required": true },
+      { "name": "speed", "type": "number", "description": "Initial velocity in units/sec", "required": true },
+      { "name": "gravity_scale", "type": "number", "description": "Gravity multiplier (0 = no gravity)", "required": false },
+      { "name": "homing_strength", "type": "number", "description": "Homing acceleration (0 = none)", "required": false },
+      { "name": "penetration", "type": "number", "description": "Number of targets to penetrate (0 = stop on first hit)", "required": false },
+      { "name": "lifetime", "type": "number", "description": "Max lifetime in seconds before despawn", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_projectile_impact",
+    "category": "Projectiles",
+    "description": "Configure projectile impact behavior: explosion, ricochet, split, stick, spawn hazard.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "CombatForge session identifier", "required": true },
+      { "name": "projectile_id", "type": "string", "description": "Projectile to configure impact for", "required": true },
+      { "name": "impact_type", "type": "string", "description": "Type: explode, ricochet, split, stick, spawn_hazard, chain_lightning", "required": true },
+      { "name": "explosion_radius", "type": "number", "description": "Explosion radius (for explode type)", "required": false },
+      { "name": "ricochet_count", "type": "number", "description": "Max ricochets (for ricochet type)", "required": false },
+      { "name": "split_count", "type": "number", "description": "Split projectile count (for split type)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_projectile_pattern",
+    "category": "Projectiles",
+    "description": "Create projectile fire patterns: spread, burst, spiral, shotgun, beam, barrage.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "CombatForge session identifier", "required": true },
+      { "name": "pattern_type", "type": "string", "description": "Pattern: single, spread, burst, spiral, shotgun, nova, barrage, beam", "required": true },
+      { "name": "projectile_id", "type": "string", "description": "Base projectile to use", "required": true },
+      { "name": "count", "type": "number", "description": "Projectiles per burst/pattern", "required": false },
+      { "name": "spread_angle", "type": "number", "description": "Spread angle in degrees", "required": false },
+      { "name": "interval", "type": "number", "description": "Time between shots in burst", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_weapon_create",
+    "category": "Weapons",
+    "description": "Create a weapon with type, stats, sockets, and animation set.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "CombatForge session identifier", "required": true },
+      { "name": "weapon_name", "type": "string", "description": "Weapon display name", "required": true },
+      { "name": "weapon_type", "type": "string", "description": "Type: sword, axe, mace, dagger, spear, bow, crossbow, staff, gun_pistol, gun_rifle, gun_shotgun, gun_sniper, gun_smg, fists", "required": true },
+      { "name": "base_damage", "type": "number", "description": "Base damage value", "required": true },
+      { "name": "attack_speed", "type": "number", "description": "Attacks per second (default 1.0)", "required": false },
+      { "name": "damage_type", "type": "string", "description": "Damage type: physical, fire, ice, lightning, poison, holy, shadow", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_weapon_drop",
+    "category": "Weapons",
+    "description": "Configure weapon drop tables, rarity tiers, randomized stats, and loot pool integration.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "CombatForge session identifier", "required": true },
+      { "name": "weapon_id", "type": "string", "description": "Weapon template to add drop config for", "required": true },
+      { "name": "rarity", "type": "string", "description": "Rarity tier: common, uncommon, rare, epic, legendary, mythic", "required": true },
+      { "name": "drop_chance", "type": "number", "description": "Drop chance percentage (0-100)", "required": false },
+      { "name": "stat_variance", "type": "number", "description": "Random stat variance percentage (default 10)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_weapon_melee",
+    "category": "Weapons",
+    "description": "Configure melee weapon specifics: trace shape, swing arcs, hit detection, and animation montages.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "CombatForge session identifier", "required": true },
+      { "name": "weapon_id", "type": "string", "description": "Melee weapon identifier", "required": true },
+      { "name": "trace_type", "type": "string", "description": "Hit trace: sphere, capsule, box, line", "required": false },
+      { "name": "swing_arc", "type": "number", "description": "Swing arc in degrees (default 120)", "required": false },
+      { "name": "combo_montages", "type": "array", "description": "Array of montage asset paths for combo chain", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_weapon_modify",
+    "category": "Weapons",
+    "description": "Modify weapon properties, add enchantments, adjust stats, or change animation sets.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "CombatForge session identifier", "required": true },
+      { "name": "weapon_id", "type": "string", "description": "Weapon identifier to modify", "required": true },
+      { "name": "changes", "type": "object", "description": "JSON object with fields to update", "required": true }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_weapon_ranged",
+    "category": "Weapons",
+    "description": "Configure ranged weapon specifics: fire mode, spread, recoil, magazine, reload, and ballistics.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "CombatForge session identifier", "required": true },
+      { "name": "weapon_id", "type": "string", "description": "Ranged weapon identifier", "required": true },
+      { "name": "fire_mode", "type": "string", "description": "Mode: semi_auto, full_auto, burst, charge, beam", "required": true },
+      { "name": "magazine_size", "type": "number", "description": "Rounds per magazine", "required": false },
+      { "name": "reload_time", "type": "number", "description": "Reload time in seconds", "required": false },
+      { "name": "spread", "type": "number", "description": "Base spread in degrees", "required": false },
+      { "name": "recoil_pattern", "type": "string", "description": "Recoil: none, vertical, horizontal, random, pattern", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_weapon_socket",
+    "category": "Weapons",
+    "description": "Add modification sockets/slots to weapons for gems, runes, attachments, or mods.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "CombatForge session identifier", "required": true },
+      { "name": "weapon_id", "type": "string", "description": "Weapon to add sockets to", "required": true },
+      { "name": "socket_type", "type": "string", "description": "Type: gem, rune, attachment, mod, scope, barrel, grip", "required": true },
+      { "name": "socket_count", "type": "number", "description": "Number of sockets to add (default 1)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  }
+]

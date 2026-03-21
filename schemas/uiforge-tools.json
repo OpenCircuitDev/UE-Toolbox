@@ -1,0 +1,401 @@
+[
+  {
+    "name": "uf_hud_create",
+    "category": "HUD",
+    "description": "Generate a game HUD layout with health, ammo, minimap, compass, objectives, and crosshair.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "UIForge session identifier", "required": true },
+      { "name": "genre", "type": "string", "description": "Game genre for default layout: fps, tps, rpg, rts, platformer, racing", "required": true },
+      { "name": "elements", "type": "array", "description": "HUD elements to include", "required": false },
+      { "name": "opacity", "type": "number", "description": "Default HUD opacity (0-1)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "uf_health_bar",
+    "category": "HUD",
+    "description": "Generate health/mana/stamina bar widgets with segmented, smooth, or radial styles.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "UIForge session identifier", "required": true },
+      { "name": "bar_type", "type": "string", "description": "Resource: health, mana, stamina, shield, xp, custom", "required": true },
+      { "name": "style", "type": "string", "description": "Style: smooth, segmented, radial, heart_container, numeric", "required": false },
+      { "name": "color", "type": "string", "description": "Bar color (hex)", "required": false },
+      { "name": "show_text", "type": "boolean", "description": "Show numeric value on bar", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "uf_ammo_counter",
+    "category": "HUD",
+    "description": "Generate ammo counter widget with magazine/reserve display, reload indicator, and weapon icon.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "UIForge session identifier", "required": true },
+      { "name": "style", "type": "string", "description": "Style: numeric, bar, icon_row, radial", "required": false },
+      { "name": "show_weapon_icon", "type": "boolean", "description": "Show current weapon icon", "required": false },
+      { "name": "low_ammo_warning", "type": "number", "description": "Percentage threshold for low ammo warning", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "uf_crosshair",
+    "category": "HUD",
+    "description": "Generate crosshair/reticle widgets with dynamic spread, hit markers, and kill confirmation.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "UIForge session identifier", "required": true },
+      { "name": "style", "type": "string", "description": "Style: dot, cross, circle, chevron, custom", "required": false },
+      { "name": "dynamic_spread", "type": "boolean", "description": "Crosshair expands with movement/shooting", "required": false },
+      { "name": "hit_marker", "type": "boolean", "description": "Show hit marker on enemy damage", "required": false },
+      { "name": "kill_confirm", "type": "boolean", "description": "Show kill confirmation indicator", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "uf_minimap",
+    "category": "Navigation",
+    "description": "Generate a minimap widget with player icon, rotation, zoom, enemy pings, and fog of war.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "UIForge session identifier", "required": true },
+      { "name": "shape", "type": "string", "description": "Shape: circle, square, rectangle", "required": false },
+      { "name": "rotation_mode", "type": "string", "description": "Rotation: player_rotates, map_rotates, fixed", "required": false },
+      { "name": "show_enemies", "type": "boolean", "description": "Show enemy blips on minimap", "required": false },
+      { "name": "fog_of_war", "type": "boolean", "description": "Enable fog of war on unexplored areas", "required": false },
+      { "name": "zoom_levels", "type": "number", "description": "Number of zoom levels (default 3)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "uf_compass",
+    "category": "Navigation",
+    "description": "Generate a compass bar HUD element with cardinal directions, POI markers, and quest waypoints.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "UIForge session identifier", "required": true },
+      { "name": "style", "type": "string", "description": "Style: strip, full_circle, minimal, skyrim_style", "required": false },
+      { "name": "show_distance", "type": "boolean", "description": "Show distance to tracked markers", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "uf_waypoint",
+    "category": "Navigation",
+    "description": "Generate 3D waypoint/marker system with distance display, occlusion, and screen-edge indicators.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "UIForge session identifier", "required": true },
+      { "name": "marker_types", "type": "array", "description": "Marker type definitions with icon and color", "required": false },
+      { "name": "show_distance", "type": "boolean", "description": "Show distance text under marker", "required": false },
+      { "name": "edge_indicators", "type": "boolean", "description": "Show arrow at screen edge for off-screen markers", "required": false },
+      { "name": "occlusion", "type": "boolean", "description": "Fade markers behind geometry", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "uf_world_map",
+    "category": "Navigation",
+    "description": "Generate a full-screen world map with regions, markers, fast travel, and legend.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "UIForge session identifier", "required": true },
+      { "name": "map_source", "type": "string", "description": "Map image source: render_target, static_image, procedural", "required": false },
+      { "name": "fast_travel", "type": "boolean", "description": "Enable fast travel from map markers", "required": false },
+      { "name": "show_legend", "type": "boolean", "description": "Show marker type legend", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "uf_poi_marker",
+    "category": "Navigation",
+    "description": "Define points of interest marker system with discovery, categories, and filtering.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "UIForge session identifier", "required": true },
+      { "name": "categories", "type": "array", "description": "POI categories: shop, quest_giver, dungeon, crafting, fast_travel, landmark", "required": false },
+      { "name": "discovery_mode", "type": "string", "description": "Discovery: always_visible, proximity, explored, quest_revealed", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "uf_quest_trail",
+    "category": "Navigation",
+    "description": "Generate a quest navigation trail/breadcrumb path guiding players to objectives.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "UIForge session identifier", "required": true },
+      { "name": "trail_type", "type": "string", "description": "Type: breadcrumbs, glowing_path, dotted_line, arrow_chain, particle_stream", "required": false },
+      { "name": "update_rate", "type": "number", "description": "Path recalculation rate per second", "required": false },
+      { "name": "fade_distance", "type": "number", "description": "Distance ahead to show trail", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "uf_main_menu",
+    "category": "Menus",
+    "description": "Generate a main menu widget with play, options, credits, quit buttons and background scene.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "UIForge session identifier", "required": true },
+      { "name": "style", "type": "string", "description": "Style: modern, retro, minimal, cinematic, animated", "required": false },
+      { "name": "buttons", "type": "array", "description": "Menu button list (default: Play, Options, Credits, Quit)", "required": false },
+      { "name": "background_type", "type": "string", "description": "Background: static_image, video, level_scene, particle", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "uf_pause_menu",
+    "category": "Menus",
+    "description": "Generate a pause menu overlay with resume, settings, save, load, and quit options.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "UIForge session identifier", "required": true },
+      { "name": "blur_background", "type": "boolean", "description": "Apply background blur when paused", "required": false },
+      { "name": "show_game_stats", "type": "boolean", "description": "Show play time, objectives, etc.", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "uf_settings_menu",
+    "category": "Menus",
+    "description": "Generate a settings/options menu with graphics, audio, controls, gameplay, and accessibility tabs.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "UIForge session identifier", "required": true },
+      { "name": "tabs", "type": "array", "description": "Settings tabs (default: Graphics, Audio, Controls, Gameplay)", "required": false },
+      { "name": "auto_detect", "type": "boolean", "description": "Auto-detect recommended graphics settings", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "uf_loading_screen",
+    "category": "Menus",
+    "description": "Generate loading screen widgets with progress bar, tips, artwork rotation, and async level streaming.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "UIForge session identifier", "required": true },
+      { "name": "style", "type": "string", "description": "Style: progress_bar, spinner, tips, artwork, minimal", "required": false },
+      { "name": "show_tips", "type": "boolean", "description": "Show gameplay tips during loading", "required": false },
+      { "name": "minimum_display_time", "type": "number", "description": "Minimum seconds to show screen", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "uf_credits_screen",
+    "category": "Menus",
+    "description": "Generate a scrolling credits screen with sections, roles, links, and background.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "UIForge session identifier", "required": true },
+      { "name": "scroll_speed", "type": "number", "description": "Scroll speed multiplier (default 1.0)", "required": false },
+      { "name": "sections", "type": "array", "description": "Credit sections with title and names", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "uf_dialogue_box",
+    "category": "Menus",
+    "description": "Generate a dialogue box UI with speaker portrait, name plate, typewriter text, and choice buttons.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "UIForge session identifier", "required": true },
+      { "name": "style", "type": "string", "description": "Style: classic_rpg, visual_novel, speech_bubble, subtitle, full_screen", "required": false },
+      { "name": "typewriter_speed", "type": "number", "description": "Characters per second for typewriter effect", "required": false },
+      { "name": "show_portrait", "type": "boolean", "description": "Show speaker portrait (default true)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "uf_inventory_screen",
+    "category": "Menus",
+    "description": "Generate an inventory UI with grid/list view, item details panel, drag-and-drop, and equipment slots.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "UIForge session identifier", "required": true },
+      { "name": "layout", "type": "string", "description": "Layout: grid, list, hybrid, radial", "required": false },
+      { "name": "slot_size", "type": "number", "description": "Grid slot pixel size (default 64)", "required": false },
+      { "name": "drag_drop", "type": "boolean", "description": "Enable drag and drop (default true)", "required": false },
+      { "name": "categories", "type": "array", "description": "Item categories for tab filtering", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "uf_quest_journal_ui",
+    "category": "Menus",
+    "description": "Generate a quest journal UI panel with active/completed tabs, objective checklist, and quest details.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "UIForge session identifier", "required": true },
+      { "name": "style", "type": "string", "description": "Style: book, tablet, hologram, sidebar", "required": false },
+      { "name": "show_map_markers", "type": "boolean", "description": "Link quest objectives to map markers", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "uf_notification",
+    "category": "HUD",
+    "description": "Generate notification/toast system with stacking, categories, priority, and auto-dismiss.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "UIForge session identifier", "required": true },
+      { "name": "position", "type": "string", "description": "Screen position: top_right, top_center, bottom_center, center", "required": false },
+      { "name": "max_visible", "type": "number", "description": "Maximum simultaneously visible notifications", "required": false },
+      { "name": "auto_dismiss", "type": "number", "description": "Auto-dismiss time in seconds", "required": false },
+      { "name": "categories", "type": "array", "description": "Notification categories with icons and colors", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "uf_interaction_prompt",
+    "category": "HUD",
+    "description": "Generate context-sensitive interaction prompts showing button icon and action text.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "UIForge session identifier", "required": true },
+      { "name": "style", "type": "string", "description": "Style: minimal, detailed, radial_menu, hold_progress", "required": false },
+      { "name": "show_button_icon", "type": "boolean", "description": "Show controller/keyboard button icon", "required": false },
+      { "name": "hold_time", "type": "number", "description": "Hold duration for hold-to-interact (0 = instant)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "uf_context_menu",
+    "category": "HUD",
+    "description": "Generate right-click/long-press context menus with nested submenus and action callbacks.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "UIForge session identifier", "required": true },
+      { "name": "menu_items", "type": "array", "description": "Menu item definitions with label, icon, and action", "required": true },
+      { "name": "nested", "type": "boolean", "description": "Support nested submenus", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "uf_tooltip",
+    "category": "HUD",
+    "description": "Generate tooltip widget system for items, abilities, stats with comparison and rich formatting.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "UIForge session identifier", "required": true },
+      { "name": "style", "type": "string", "description": "Style: simple, detailed, comparison, stat_block", "required": false },
+      { "name": "show_comparison", "type": "boolean", "description": "Show stat comparison with equipped item", "required": false },
+      { "name": "rarity_colors", "type": "boolean", "description": "Color-code tooltip border by rarity", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "uf_style_system",
+    "category": "Style",
+    "description": "Create a UI style/theme system with colors, fonts, spacing, and widget presets.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "UIForge session identifier", "required": true },
+      { "name": "theme_name", "type": "string", "description": "Theme name", "required": true },
+      { "name": "primary_color", "type": "string", "description": "Primary brand color (hex)", "required": true },
+      { "name": "secondary_color", "type": "string", "description": "Secondary accent color (hex)", "required": false },
+      { "name": "font_family", "type": "string", "description": "Primary font family name", "required": false },
+      { "name": "border_radius", "type": "number", "description": "Default corner radius in pixels", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "uf_widget_animate",
+    "category": "Style",
+    "description": "Add animations to UI widgets: fade, slide, scale, bounce, and transition sequences.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "UIForge session identifier", "required": true },
+      { "name": "widget_id", "type": "string", "description": "Target widget identifier", "required": true },
+      { "name": "animation_type", "type": "string", "description": "Type: fade_in, fade_out, slide_in, slide_out, scale_bounce, shake, pulse, spin", "required": true },
+      { "name": "duration", "type": "number", "description": "Animation duration in seconds", "required": false },
+      { "name": "easing", "type": "string", "description": "Easing: linear, ease_in, ease_out, ease_in_out, bounce, elastic", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "uf_sound_feedback",
+    "category": "Style",
+    "description": "Add UI sound effects: button hover, click, open, close, error, success, navigation sounds.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "UIForge session identifier", "required": true },
+      { "name": "event_type", "type": "string", "description": "Event: hover, click, open, close, error, success, navigate, scroll, toggle", "required": true },
+      { "name": "sound_asset", "type": "string", "description": "Sound asset path (empty = generate default)", "required": false },
+      { "name": "volume", "type": "number", "description": "Sound volume (0-1)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "uf_platform_adapt",
+    "category": "Style",
+    "description": "Generate platform-adaptive UI layouts: controller vs keyboard, console vs PC, mobile touch.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "UIForge session identifier", "required": true },
+      { "name": "platforms", "type": "array", "description": "Target platforms: pc, xbox, playstation, switch, mobile", "required": true },
+      { "name": "auto_switch", "type": "boolean", "description": "Auto-switch layout on input device change", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "uf_mobile_hud_layout",
+    "category": "Mobile",
+    "description": "Create a touch-optimized HUD layout with thumb-reachable zones and scalable elements for mobile devices.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "UIForge session identifier", "required": true },
+      { "name": "device_class", "type": "string", "description": "Target device class: phone, tablet, foldable (default: phone)", "required": false },
+      { "name": "orientation", "type": "string", "description": "Screen orientation: portrait, landscape (default: landscape)", "required": false },
+      { "name": "hud_complexity", "type": "string", "description": "HUD element density: minimal, standard, full (default: standard)", "required": false },
+      { "name": "thumb_zones", "type": "boolean", "description": "Enable thumb-reachable zone optimization (default: true)", "required": false },
+      { "name": "scale_factor", "type": "number", "description": "UI element scale multiplier 0.5-2.0 (default: 1.0)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "uf_touch_button",
+    "category": "Mobile",
+    "description": "Create touch-optimized button components with proper hit targets, visual feedback, and accessibility sizing.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "UIForge session identifier", "required": true },
+      { "name": "button_type", "type": "string", "description": "Button variant: action, menu, toggle, radial, dpad", "required": true },
+      { "name": "size", "type": "string", "description": "Button size preset: small, medium, large, custom (default: medium)", "required": false },
+      { "name": "style", "type": "string", "description": "Visual style: solid, outline, ghost, glass (default: solid)", "required": false },
+      { "name": "hit_target_padding", "type": "number", "description": "Extra hit area padding in dp 0-20 (default: 8)", "required": false },
+      { "name": "show_press_feedback", "type": "boolean", "description": "Show visual feedback on press (default: true)", "required": false },
+      { "name": "haptic_on_press", "type": "boolean", "description": "Trigger haptic feedback on press (default: true)", "required": false },
+      { "name": "cooldown_ms", "type": "number", "description": "Cooldown between presses in ms 0-5000 (default: 0)", "required": false },
+      { "name": "icon_name", "type": "string", "description": "Optional icon asset name to display on button", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "uf_gesture_nav",
+    "category": "Mobile",
+    "description": "Create gesture-based navigation for mobile menus, inventory, and map interactions.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "UIForge session identifier", "required": true },
+      { "name": "nav_type", "type": "string", "description": "Navigation pattern: swipe_pages, drawer, tab_bar, wheel, radial_menu", "required": true },
+      { "name": "swipe_direction", "type": "string", "description": "Swipe axis: horizontal, vertical, both (default: horizontal)", "required": false },
+      { "name": "page_count", "type": "number", "description": "Number of pages or sections 2-10 (default: 3)", "required": false },
+      { "name": "edge_swipe", "type": "boolean", "description": "Enable edge-swipe to open drawer/panel (default: false)", "required": false },
+      { "name": "snap_to_page", "type": "boolean", "description": "Snap to nearest page on release (default: true)", "required": false },
+      { "name": "indicator_style", "type": "string", "description": "Page indicator style: dots, bar, numbers, none (default: dots)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "uf_safe_area_layout",
+    "category": "Mobile",
+    "description": "Configure safe area handling for notches, rounded corners, camera cutouts, and system UI overlays.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "UIForge session identifier", "required": true },
+      { "name": "platform", "type": "string", "description": "Target platform: ios, android, both (default: both)", "required": false },
+      { "name": "notch_type", "type": "string", "description": "Notch style: none, top, dynamic_island, punch_hole, waterdrop (default: dynamic_island)", "required": false },
+      { "name": "handle_system_bars", "type": "boolean", "description": "Account for status bar and navigation bar overlays (default: true)", "required": false },
+      { "name": "handle_home_indicator", "type": "boolean", "description": "Account for iOS home indicator bar (default: true)", "required": false },
+      { "name": "padding_mode", "type": "string", "description": "Inset padding strategy: strict, comfortable, generous (default: comfortable)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "uf_mobile_perf_hud",
+    "category": "Mobile",
+    "description": "Create a mobile performance monitoring HUD showing FPS, memory, battery, thermal state, and draw calls.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "UIForge session identifier", "required": true },
+      { "name": "metrics", "type": "array", "description": "Metrics to display: fps, frame_time, memory, battery, thermal, draw_calls, triangles, texture_memory, network_latency (default: all)", "required": false },
+      { "name": "position", "type": "string", "description": "HUD position: top_left, top_right, bottom_left, bottom_right, floating (default: top_right)", "required": false },
+      { "name": "opacity", "type": "number", "description": "HUD opacity 0.1-1.0 (default: 0.7)", "required": false },
+      { "name": "update_interval_ms", "type": "number", "description": "Metric refresh interval in ms 100-5000 (default: 500)", "required": false },
+      { "name": "compact_mode", "type": "boolean", "description": "Use compact single-line layout (default: true)", "required": false },
+      { "name": "warning_thresholds", "type": "boolean", "description": "Enable color-coded warning thresholds (default: true)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "uf_validate",
+    "category": "Style",
+    "description": "Validate UI layout: check overlapping widgets, unreachable buttons, text overflow, and contrast ratios.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "UIForge session identifier", "required": true },
+      { "name": "check_types", "type": "array", "description": "Checks: overlap, reachability, text_overflow, contrast, focus_order, resolution_scaling", "required": false }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": false }
+  }
+]

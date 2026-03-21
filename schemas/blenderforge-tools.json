@@ -1,0 +1,219 @@
+[
+  {
+    "name": "bf_blender_chat",
+    "category": "BlenderForge",
+    "description": "Send a chat message to BlenderForge AI. The AI can respond with explanations, generate and execute Blender Python code, or invoke tools.",
+    "parameters": [
+      {
+        "name": "message",
+        "type": "string",
+        "description": "Chat message to send to BlenderForge AI",
+        "required": true
+      },
+      {
+        "name": "provider",
+        "type": "string",
+        "description": "AI provider override: claude, openrouter, gemini",
+        "required": false
+      },
+      {
+        "name": "model",
+        "type": "string",
+        "description": "Specific model ID override",
+        "required": false
+      },
+      {
+        "name": "auto_execute",
+        "type": "boolean",
+        "description": "Automatically execute generated code if risk is LOW (default true)",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "bf_blender_connect",
+    "category": "BlenderForge",
+    "description": "Connect to a running BlenderForge sidecar instance. Tests connectivity and returns Blender version, tool count, and provider status.",
+    "parameters": [
+      {
+        "name": "host",
+        "type": "string",
+        "description": "BlenderForge sidecar host address",
+        "required": false
+      },
+      {
+        "name": "port",
+        "type": "number",
+        "description": "BlenderForge sidecar port (default 8401)",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "bf_blender_disconnect",
+    "category": "BlenderForge",
+    "description": "Disconnect from the BlenderForge sidecar and clear the cached connection state.",
+    "parameters": [],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "bf_blender_receive_asset",
+    "category": "BlenderForge",
+    "description": "Request an asset from Blender and import it into the UE5 content browser. BlenderForge exports the selected object(s) and this tool imports the result.",
+    "parameters": [
+      {
+        "name": "object_name",
+        "type": "string",
+        "description": "Name of the Blender object to receive (or 'selected' for all selected)",
+        "required": false
+      },
+      {
+        "name": "destination_path",
+        "type": "string",
+        "description": "UE5 content browser destination path (default /Game/BlenderForge/)",
+        "required": false
+      },
+      {
+        "name": "format",
+        "type": "string",
+        "description": "Import format: fbx (default), obj, gltf",
+        "required": false
+      },
+      {
+        "name": "apply_ue5_naming",
+        "type": "boolean",
+        "description": "Apply UE5 naming conventions (SM_ prefix, etc.) on import (default true)",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "bf_blender_run_tool",
+    "category": "BlenderForge",
+    "description": "Execute any BlenderForge tool by name with parameters. Forwards the request to the BlenderForge sidecar which proxies it to Blender.",
+    "parameters": [
+      {
+        "name": "tool_name",
+        "type": "string",
+        "description": "Name of the BlenderForge tool to execute (e.g. create_cube, apply_material)",
+        "required": true
+      },
+      {
+        "name": "params_json",
+        "type": "string",
+        "description": "JSON string of tool parameters to pass through",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "bf_blender_scene_snapshot",
+    "category": "BlenderForge",
+    "description": "Get a snapshot of the current Blender scene including object list, triangle counts, material assignments, modifiers, and hierarchy.",
+    "parameters": [
+      {
+        "name": "include_modifiers",
+        "type": "boolean",
+        "description": "Include modifier stack details per object (default true)",
+        "required": false
+      },
+      {
+        "name": "include_materials",
+        "type": "boolean",
+        "description": "Include material assignments per object (default true)",
+        "required": false
+      },
+      {
+        "name": "include_viewport_image",
+        "type": "boolean",
+        "description": "Include a base64 JPEG viewport screenshot (default false)",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "bf_blender_send_asset",
+    "category": "BlenderForge",
+    "description": "Export a UE5 asset as FBX and send it to Blender for editing. The asset is exported to a temp directory and BlenderForge imports it into the active scene.",
+    "parameters": [
+      {
+        "name": "asset_path",
+        "type": "string",
+        "description": "UE5 content browser path of the asset to send (e.g. /Game/Meshes/SM_Chair)",
+        "required": true
+      },
+      {
+        "name": "format",
+        "type": "string",
+        "description": "Export format: fbx (default), obj, gltf",
+        "required": false
+      },
+      {
+        "name": "include_materials",
+        "type": "boolean",
+        "description": "Include material assignments in the export (default true)",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "bf_blender_status",
+    "category": "BlenderForge",
+    "description": "Get BlenderForge status including Blender version, connection state, tool count, active scene summary, and AI provider availability.",
+    "parameters": [
+      {
+        "name": "include_tools",
+        "type": "boolean",
+        "description": "Include full tool list in response (default false)",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  }
+]

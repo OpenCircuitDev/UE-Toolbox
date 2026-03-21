@@ -1,0 +1,190 @@
+[
+  {
+    "name": "if_system_create",
+    "category": "System",
+    "description": "Create an inventory system with slot count, weight limits, categories, and stacking rules.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "InventoryForge session identifier", "required": true },
+      { "name": "slot_count", "type": "number", "description": "Number of inventory slots", "required": true },
+      { "name": "weight_limit", "type": "number", "description": "Maximum carry weight (0 = unlimited)", "required": false },
+      { "name": "stack_size", "type": "number", "description": "Default max stack size", "required": false },
+      { "name": "categories", "type": "array", "description": "Item categories for filtering", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "if_item_define",
+    "category": "Items",
+    "description": "Define an item with name, type, rarity, stats, icon, mesh, and custom properties.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "InventoryForge session identifier", "required": true },
+      { "name": "item_name", "type": "string", "description": "Item display name", "required": true },
+      { "name": "item_type", "type": "string", "description": "Type: weapon, armor, consumable, material, quest, key, junk, currency", "required": true },
+      { "name": "rarity", "type": "string", "description": "Rarity: common, uncommon, rare, epic, legendary", "required": false },
+      { "name": "stack_max", "type": "number", "description": "Max stack size for this item", "required": false },
+      { "name": "weight", "type": "number", "description": "Item weight", "required": false },
+      { "name": "value", "type": "number", "description": "Base buy/sell value", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "if_container_create",
+    "category": "System",
+    "description": "Create lootable containers: chests, barrels, corpses, safes with lock and trap support.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "InventoryForge session identifier", "required": true },
+      { "name": "container_type", "type": "string", "description": "Type: chest, barrel, corpse, safe, crate, backpack", "required": true },
+      { "name": "slot_count", "type": "number", "description": "Number of container slots", "required": false },
+      { "name": "locked", "type": "boolean", "description": "Requires key or lockpicking", "required": false },
+      { "name": "loot_table", "type": "string", "description": "Loot table ID to populate from", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "if_loot_table",
+    "category": "Loot",
+    "description": "Create loot tables with weighted drops, guaranteed items, rarity tiers, and level scaling.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "InventoryForge session identifier", "required": true },
+      { "name": "table_name", "type": "string", "description": "Loot table name", "required": true },
+      { "name": "entries", "type": "array", "description": "JSON array of loot entry objects. Each entry MUST have: item_id (string), weight (number 1-100). Optional: min_count (number, default 1), max_count (number, default 1), rarity (string: common/uncommon/rare/epic/legendary). Example: [{\"item_id\":\"cursed_crown\",\"weight\":30,\"rarity\":\"epic\"},{\"item_id\":\"healing_potion\",\"weight\":70,\"min_count\":1,\"max_count\":3}]", "required": true },
+      { "name": "guaranteed_drops", "type": "array", "description": "JSON array of item IDs that always drop regardless of weight rolls. Example: [\"quest_key\",\"map_fragment\"]", "required": false },
+      { "name": "level_scaling", "type": "boolean", "description": "Scale drops based on player level", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "if_crafting_setup",
+    "category": "Crafting",
+    "description": "Create a crafting system with recipes, stations, skill requirements, and material costs.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "InventoryForge session identifier", "required": true },
+      { "name": "station_name", "type": "string", "description": "Crafting station name (e.g., 'Blacksmith Forge', 'Alchemy Table')", "required": true },
+      { "name": "station_types", "type": "array", "description": "Crafting station types: forge, alchemy, cooking, workbench, enchanting", "required": false },
+      { "name": "require_station", "type": "boolean", "description": "Require proximity to crafting station", "required": false },
+      { "name": "skill_based", "type": "boolean", "description": "Gate recipes behind crafting skill levels", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "if_recipe_create",
+    "category": "Crafting",
+    "description": "Define a crafting recipe with ingredients, output, skill requirement, and crafting time.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "InventoryForge session identifier", "required": true },
+      { "name": "recipe_name", "type": "string", "description": "Recipe display name", "required": true },
+      { "name": "ingredients", "type": "array", "description": "Array of {item_id, count} required materials", "required": true },
+      { "name": "output_item", "type": "string", "description": "Resulting item identifier", "required": true },
+      { "name": "output_count", "type": "number", "description": "Number produced per craft (default 1)", "required": false },
+      { "name": "craft_time", "type": "number", "description": "Crafting time in seconds (0 = instant)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "if_item_upgrade",
+    "category": "Crafting",
+    "description": "Create item upgrade/enhancement system with levels, materials, success rates, and failure protection.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "InventoryForge session identifier", "required": true },
+      { "name": "max_level", "type": "number", "description": "Maximum upgrade level", "required": true },
+      { "name": "success_rate_curve", "type": "string", "description": "Success rate curve: flat, diminishing, steep_dropoff", "required": false },
+      { "name": "failure_penalty", "type": "string", "description": "On failure: nothing, downgrade, destroy, reset", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "if_equipment_setup",
+    "category": "Equipment",
+    "description": "Create equipment slot system with slot definitions, set bonuses, and requirements.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "InventoryForge session identifier", "required": true },
+      { "name": "slots", "type": "array", "description": "Comma-separated or JSON array of slot names: head, chest, legs, feet, hands, main_hand, off_hand, ring, amulet, back", "required": true },
+      { "name": "allow_dual_wield", "type": "boolean", "description": "Allow dual wielding weapons", "required": false },
+      { "name": "set_bonuses", "type": "boolean", "description": "Enable set bonus system for matching equipment", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "if_currency",
+    "category": "System",
+    "description": "Define currency types with conversion rates, display formatting, and wallet limits.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "InventoryForge session identifier", "required": true },
+      { "name": "currency_name", "type": "string", "description": "Currency display name", "required": true },
+      { "name": "currency_id", "type": "string", "description": "Internal identifier", "required": true },
+      { "name": "max_amount", "type": "number", "description": "Maximum wallet amount (0 = unlimited)", "required": false },
+      { "name": "conversion_to", "type": "object", "description": "Conversion rates to other currencies", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "if_vendor_create",
+    "category": "Vendor",
+    "description": "Create a vendor/shop with inventory, buy/sell prices, refresh timer, and currency type.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "InventoryForge session identifier", "required": true },
+      { "name": "vendor_name", "type": "string", "description": "Vendor display name", "required": true },
+      { "name": "stock", "type": "array", "description": "Array of item_ids with quantities and prices", "required": true },
+      { "name": "buy_multiplier", "type": "number", "description": "Sell-to-player price multiplier (default 1.0)", "required": false },
+      { "name": "sell_multiplier", "type": "number", "description": "Buy-from-player price multiplier (default 0.3)", "required": false },
+      { "name": "refresh_hours", "type": "number", "description": "Hours until stock refreshes (0 = never)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "if_trade_system",
+    "category": "System",
+    "description": "Create player-to-player trading with offer/accept flow, trade window, and fraud prevention.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "InventoryForge session identifier", "required": true },
+      { "name": "trade_slots", "type": "number", "description": "Max items per trade side (default 6)", "required": false },
+      { "name": "include_currency", "type": "boolean", "description": "Allow currency in trades", "required": false },
+      { "name": "confirmation_steps", "type": "number", "description": "Required confirm clicks before trade (default 2)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "if_weight_system",
+    "category": "System",
+    "description": "Configure encumbrance system with weight tiers, movement penalties, and overburden effects.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "InventoryForge session identifier", "required": true },
+      { "name": "max_weight", "type": "number", "description": "Base maximum carry weight", "required": true },
+      { "name": "overburden_threshold", "type": "number", "description": "Percentage of max weight for movement penalty", "required": false },
+      { "name": "overburden_speed_mult", "type": "number", "description": "Speed multiplier when overburdened (default 0.5)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "if_hotbar",
+    "category": "UI",
+    "description": "Create an action hotbar with item/ability slots, drag assignment, and quickslot keybinds.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "InventoryForge session identifier", "required": true },
+      { "name": "slot_count", "type": "number", "description": "Number of hotbar slots (default 10)", "required": false },
+      { "name": "allow_abilities", "type": "boolean", "description": "Allow abilities alongside items", "required": false },
+      { "name": "multiple_bars", "type": "boolean", "description": "Support multiple switchable hotbars", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "if_ui_generate",
+    "category": "UI",
+    "description": "Generate inventory UI widgets: bag grid, equipment paper doll, item tooltips, drag-drop support.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "InventoryForge session identifier", "required": true },
+      { "name": "ui_type", "type": "string", "description": "Type: bag_grid, equipment_doll, vendor_panel, crafting_panel, loot_window", "required": true },
+      { "name": "style", "type": "string", "description": "Visual style: fantasy, sci_fi, modern, minimal", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "if_validate",
+    "category": "System",
+    "description": "Validate inventory setup: check for orphaned items, recipe loops, missing loot table refs, and balance issues.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "InventoryForge session identifier", "required": true }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": false }
+  }
+]

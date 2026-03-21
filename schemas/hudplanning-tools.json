@@ -1,0 +1,1062 @@
+[
+  {
+    "name": "hp_check_overlaps",
+    "category": "HudPlanning",
+    "description": "Detect overlapping HUD elements and suggest repositioning",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Session identifier",
+        "required": true
+      },
+      {
+        "name": "tolerance_px",
+        "type": "number",
+        "description": "Overlap tolerance in pixels (elements closer than this trigger a warning)",
+        "required": false,
+        "default": "4"
+      }
+    ],
+    "annotations": {
+      "readOnly": true,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "hp_bind_telemetry",
+    "category": "HudPlanning",
+    "description": "Bind a HUD widget to a telemetry data feed (GPS, IMU, engine data, etc.)",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Session identifier",
+        "required": false
+      },
+      {
+        "name": "widget_name",
+        "type": "string",
+        "description": "Name of the widget to bind",
+        "required": true
+      },
+      {
+        "name": "telemetry_channel",
+        "type": "string",
+        "description": "Telemetry channel: speed, altitude, heading, g-force, rpm, fuel, battery, position",
+        "required": true
+      },
+      {
+        "name": "smoothing",
+        "type": "number",
+        "description": "Smoothing factor (0=none, 1=heavy)",
+        "required": false,
+        "default": "0.1"
+      },
+      {
+        "name": "history_seconds",
+        "type": "number",
+        "description": "Seconds of history to retain for graphs",
+        "required": false,
+        "default": "10"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "hp_bind_variable",
+    "category": "HudPlanning",
+    "description": "Bind a HUD widget to a game variable or Blueprint property for live data display",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Session identifier",
+        "required": false
+      },
+      {
+        "name": "widget_name",
+        "type": "string",
+        "description": "Name of the widget to bind",
+        "required": true
+      },
+      {
+        "name": "variable_path",
+        "type": "string",
+        "description": "Blueprint variable path (e.g. 'PlayerPawn.Speed', 'GameState.LapCount')",
+        "required": true
+      },
+      {
+        "name": "update_rate",
+        "type": "string",
+        "description": "Update frequency: every-frame, every-second, on-change",
+        "required": false,
+        "default": "every-frame"
+      },
+      {
+        "name": "transform",
+        "type": "string",
+        "description": "Value transform: none, round, floor, ceil, percent, clamp",
+        "required": false,
+        "default": "none"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "hp_create_data_source",
+    "category": "HudPlanning",
+    "description": "Register a custom data source that HUD widgets can bind to",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Session identifier",
+        "required": false
+      },
+      {
+        "name": "source_name",
+        "type": "string",
+        "description": "Unique name for this data source",
+        "required": true
+      },
+      {
+        "name": "data_type",
+        "type": "string",
+        "description": "Data type: float, int, string, bool, vector",
+        "required": true
+      },
+      {
+        "name": "default_value",
+        "type": "string",
+        "description": "Default value for the data source",
+        "required": false,
+        "default": "0"
+      },
+      {
+        "name": "description",
+        "type": "string",
+        "description": "Description of what this data source represents",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "hp_list_bindings",
+    "category": "HudPlanning",
+    "description": "List all active data bindings between widgets and data sources in a session",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Session identifier",
+        "required": true
+      }
+    ],
+    "annotations": {
+      "readOnly": true,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "hp_create_anchor_zone",
+    "category": "HudPlanning",
+    "description": "Define an anchor zone for HUD element placement (top-left, center, bottom-right, etc.)",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Session identifier",
+        "required": false
+      },
+      {
+        "name": "zone_name",
+        "type": "string",
+        "description": "Name for the anchor zone",
+        "required": true
+      },
+      {
+        "name": "anchor",
+        "type": "string",
+        "description": "Anchor position: top-left, top-center, top-right, center-left, center, center-right, bottom-left, bottom-center, bottom-right",
+        "required": true
+      },
+      {
+        "name": "width_percent",
+        "type": "number",
+        "description": "Zone width as percentage of canvas (1-100)",
+        "required": false,
+        "default": "25"
+      },
+      {
+        "name": "height_percent",
+        "type": "number",
+        "description": "Zone height as percentage of canvas (1-100)",
+        "required": false,
+        "default": "25"
+      },
+      {
+        "name": "offset_x",
+        "type": "number",
+        "description": "Horizontal offset in pixels from anchor",
+        "required": false,
+        "default": "0"
+      },
+      {
+        "name": "offset_y",
+        "type": "number",
+        "description": "Vertical offset in pixels from anchor",
+        "required": false,
+        "default": "0"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "hp_create_canvas",
+    "category": "HudPlanning",
+    "description": "Create a HUD canvas with specified resolution, aspect ratio, and safe zones",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "HUD planning session identifier",
+        "required": false
+      },
+      {
+        "name": "canvas_name",
+        "type": "string",
+        "description": "Name for this HUD canvas",
+        "required": true
+      },
+      {
+        "name": "resolution_x",
+        "type": "number",
+        "description": "Canvas width in pixels (e.g. 1920)",
+        "required": true
+      },
+      {
+        "name": "resolution_y",
+        "type": "number",
+        "description": "Canvas height in pixels (e.g. 1080)",
+        "required": true
+      },
+      {
+        "name": "safe_zone_percent",
+        "type": "number",
+        "description": "Safe zone inset percentage (0-20)",
+        "required": false,
+        "default": "5"
+      },
+      {
+        "name": "target_platform",
+        "type": "string",
+        "description": "Target platform: pc, console, mobile, vr",
+        "required": false,
+        "default": "pc"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "hp_create_grid",
+    "category": "HudPlanning",
+    "description": "Create a snapping grid overlay for precise HUD element alignment",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Session identifier",
+        "required": false
+      },
+      {
+        "name": "columns",
+        "type": "number",
+        "description": "Number of grid columns (1-24)",
+        "required": false,
+        "default": "12"
+      },
+      {
+        "name": "rows",
+        "type": "number",
+        "description": "Number of grid rows (1-24)",
+        "required": false,
+        "default": "8"
+      },
+      {
+        "name": "gutter_px",
+        "type": "number",
+        "description": "Gutter spacing in pixels between cells",
+        "required": false,
+        "default": "8"
+      },
+      {
+        "name": "snap_enabled",
+        "type": "boolean",
+        "description": "Enable snap-to-grid for placed widgets",
+        "required": false,
+        "default": "true"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "hp_create_responsive_rule",
+    "category": "HudPlanning",
+    "description": "Define a responsive breakpoint rule for HUD adaptation across resolutions",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Session identifier",
+        "required": false
+      },
+      {
+        "name": "rule_name",
+        "type": "string",
+        "description": "Name for this responsive rule",
+        "required": true
+      },
+      {
+        "name": "min_width",
+        "type": "number",
+        "description": "Minimum viewport width in pixels",
+        "required": true
+      },
+      {
+        "name": "max_width",
+        "type": "number",
+        "description": "Maximum viewport width in pixels (0=unlimited)",
+        "required": false,
+        "default": "0"
+      },
+      {
+        "name": "scale_factor",
+        "type": "number",
+        "description": "UI scale factor at this breakpoint (0.5-2.0)",
+        "required": false,
+        "default": "1.0"
+      },
+      {
+        "name": "hide_elements",
+        "type": "string",
+        "description": "Comma-separated list of element names to hide at this breakpoint",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "hp_layout_validate",
+    "category": "HudPlanning",
+    "description": "Validate the overall HUD layout structure: anchor coverage, overlap detection, safe zone compliance",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Session identifier",
+        "required": true
+      }
+    ],
+    "annotations": {
+      "readOnly": true,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "hp_performance_audit",
+    "category": "HudPlanning",
+    "description": "Audit HUD performance impact: draw call count, texture memory, update frequency, overdraw estimation",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Session identifier",
+        "required": true
+      },
+      {
+        "name": "target_fps",
+        "type": "number",
+        "description": "Target frame rate budget in FPS",
+        "required": false,
+        "default": "60"
+      },
+      {
+        "name": "max_draw_calls",
+        "type": "number",
+        "description": "Maximum acceptable HUD draw calls",
+        "required": false,
+        "default": "50"
+      }
+    ],
+    "annotations": {
+      "readOnly": true,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "hp_session_create",
+    "category": "HudPlanning",
+    "description": "Create a new HUD planning session to track layout, widgets, bindings, and themes",
+    "parameters": [
+      {
+        "name": "project_name",
+        "type": "string",
+        "description": "Name of the project this HUD is for",
+        "required": true
+      },
+      {
+        "name": "game_genre",
+        "type": "string",
+        "description": "Game genre: racing, flight, fps, rpg, strategy, sports, general",
+        "required": false,
+        "default": "general"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "hp_session_export",
+    "category": "HudPlanning",
+    "description": "Export the HUD design as a UMG Widget Blueprint, UIToolkit UXML, or JSON specification",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Session identifier",
+        "required": true
+      },
+      {
+        "name": "export_format",
+        "type": "string",
+        "description": "Export format: umg-blueprint, uitoolkit-uxml, json-spec, png-mockup",
+        "required": false,
+        "default": "json-spec"
+      },
+      {
+        "name": "output_path",
+        "type": "string",
+        "description": "Output directory path",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "hp_session_status",
+    "category": "HudPlanning",
+    "description": "Get the current status and progress of a HUD planning session",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Session identifier",
+        "required": true
+      }
+    ],
+    "annotations": {
+      "readOnly": true,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "hp_apply_animation",
+    "category": "HudPlanning",
+    "description": "Apply an animation preset to a HUD widget (fade-in, slide, pulse, shake, glow)",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Session identifier",
+        "required": false
+      },
+      {
+        "name": "widget_name",
+        "type": "string",
+        "description": "Name of the widget to animate",
+        "required": true
+      },
+      {
+        "name": "animation_type",
+        "type": "string",
+        "description": "Animation: fade-in, fade-out, slide-in, pulse, shake, glow, bounce, scale",
+        "required": true
+      },
+      {
+        "name": "trigger",
+        "type": "string",
+        "description": "Trigger: on-show, on-change, on-critical, always, on-hover",
+        "required": false,
+        "default": "on-show"
+      },
+      {
+        "name": "duration_ms",
+        "type": "number",
+        "description": "Animation duration in milliseconds",
+        "required": false,
+        "default": "300"
+      },
+      {
+        "name": "easing",
+        "type": "string",
+        "description": "Easing curve: linear, ease-in, ease-out, ease-in-out, spring",
+        "required": false,
+        "default": "ease-out"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "hp_create_theme",
+    "category": "HudPlanning",
+    "description": "Create a HUD theme preset with color scheme, font family, and opacity settings",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Session identifier",
+        "required": false
+      },
+      {
+        "name": "theme_name",
+        "type": "string",
+        "description": "Name for this theme",
+        "required": true
+      },
+      {
+        "name": "style",
+        "type": "string",
+        "description": "Theme style: modern, retro, military, sci-fi, minimal, glass",
+        "required": false,
+        "default": "modern"
+      },
+      {
+        "name": "opacity",
+        "type": "number",
+        "description": "Base opacity for HUD elements (0.0-1.0)",
+        "required": false,
+        "default": "0.85"
+      },
+      {
+        "name": "blur_background",
+        "type": "boolean",
+        "description": "Enable background blur behind HUD elements",
+        "required": false,
+        "default": "false"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "hp_set_color_scheme",
+    "category": "HudPlanning",
+    "description": "Set the color scheme for the active HUD theme (primary, secondary, accent, warning, danger colors)",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Session identifier",
+        "required": false
+      },
+      {
+        "name": "primary",
+        "type": "string",
+        "description": "Primary color hex (e.g. '#2196F3')",
+        "required": true
+      },
+      {
+        "name": "secondary",
+        "type": "string",
+        "description": "Secondary color hex",
+        "required": false,
+        "default": "#424242"
+      },
+      {
+        "name": "accent",
+        "type": "string",
+        "description": "Accent/highlight color hex",
+        "required": false,
+        "default": "#FF9800"
+      },
+      {
+        "name": "warning",
+        "type": "string",
+        "description": "Warning color hex",
+        "required": false,
+        "default": "#FFC107"
+      },
+      {
+        "name": "danger",
+        "type": "string",
+        "description": "Danger/critical color hex",
+        "required": false,
+        "default": "#F44336"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "hp_set_typography",
+    "category": "HudPlanning",
+    "description": "Configure typography settings: font family, sizes for headings/body/values",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Session identifier",
+        "required": false
+      },
+      {
+        "name": "font_family",
+        "type": "string",
+        "description": "Primary font family name",
+        "required": false,
+        "default": "Roboto"
+      },
+      {
+        "name": "heading_size",
+        "type": "number",
+        "description": "Heading font size in points",
+        "required": false,
+        "default": "24"
+      },
+      {
+        "name": "body_size",
+        "type": "number",
+        "description": "Body text font size in points",
+        "required": false,
+        "default": "14"
+      },
+      {
+        "name": "value_size",
+        "type": "number",
+        "description": "Numeric value display font size",
+        "required": false,
+        "default": "32"
+      },
+      {
+        "name": "monospace",
+        "type": "boolean",
+        "description": "Use monospace font for numeric values",
+        "required": false,
+        "default": "true"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "hp_validate_readability",
+    "category": "HudPlanning",
+    "description": "Check HUD readability: contrast ratios, font sizes, color-blind safety, minimum touch targets",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Session identifier",
+        "required": true
+      },
+      {
+        "name": "check_colorblind",
+        "type": "boolean",
+        "description": "Check for color-blind safe design",
+        "required": false,
+        "default": "true"
+      },
+      {
+        "name": "min_font_size",
+        "type": "number",
+        "description": "Minimum acceptable font size in points",
+        "required": false,
+        "default": "12"
+      }
+    ],
+    "annotations": {
+      "readOnly": true,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "hp_add_bar",
+    "category": "HudPlanning",
+    "description": "Add a bar widget (health bar, progress bar, fuel bar, boost meter, etc.)",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Session identifier",
+        "required": false
+      },
+      {
+        "name": "widget_name",
+        "type": "string",
+        "description": "Unique name for this bar widget",
+        "required": true
+      },
+      {
+        "name": "orientation",
+        "type": "string",
+        "description": "Bar orientation: horizontal, vertical",
+        "required": false,
+        "default": "horizontal"
+      },
+      {
+        "name": "min_value",
+        "type": "number",
+        "description": "Minimum value",
+        "required": false,
+        "default": "0"
+      },
+      {
+        "name": "max_value",
+        "type": "number",
+        "description": "Maximum value",
+        "required": true
+      },
+      {
+        "name": "color_gradient",
+        "type": "string",
+        "description": "Color gradient: green-red, blue-orange, custom",
+        "required": false,
+        "default": "green-red"
+      },
+      {
+        "name": "show_label",
+        "type": "boolean",
+        "description": "Show numeric value label",
+        "required": false,
+        "default": "true"
+      },
+      {
+        "name": "width_px",
+        "type": "number",
+        "description": "Bar width in pixels",
+        "required": false,
+        "default": "300"
+      },
+      {
+        "name": "height_px",
+        "type": "number",
+        "description": "Bar height in pixels",
+        "required": false,
+        "default": "24"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "hp_add_gauge",
+    "category": "HudPlanning",
+    "description": "Add a circular or radial gauge widget (speedometer, RPM, altimeter, fuel, etc.)",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Session identifier",
+        "required": false
+      },
+      {
+        "name": "widget_name",
+        "type": "string",
+        "description": "Unique name for this gauge widget",
+        "required": true
+      },
+      {
+        "name": "gauge_type",
+        "type": "string",
+        "description": "Gauge style: circular, semicircle, arc, linear",
+        "required": false,
+        "default": "circular"
+      },
+      {
+        "name": "min_value",
+        "type": "number",
+        "description": "Minimum value on the gauge scale",
+        "required": false,
+        "default": "0"
+      },
+      {
+        "name": "max_value",
+        "type": "number",
+        "description": "Maximum value on the gauge scale",
+        "required": true
+      },
+      {
+        "name": "unit",
+        "type": "string",
+        "description": "Display unit label (km/h, RPM, ft, etc.)",
+        "required": false
+      },
+      {
+        "name": "anchor_zone",
+        "type": "string",
+        "description": "Name of the anchor zone to place this widget in",
+        "required": false
+      },
+      {
+        "name": "size_px",
+        "type": "number",
+        "description": "Diameter of the gauge in pixels",
+        "required": false,
+        "default": "200"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "hp_add_indicator",
+    "category": "HudPlanning",
+    "description": "Add a status indicator widget (warning light, compass, crosshair, ammo counter, notification badge)",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Session identifier",
+        "required": false
+      },
+      {
+        "name": "widget_name",
+        "type": "string",
+        "description": "Unique name for this indicator",
+        "required": true
+      },
+      {
+        "name": "indicator_type",
+        "type": "string",
+        "description": "Type: warning-light, compass, crosshair, counter, badge, icon",
+        "required": true
+      },
+      {
+        "name": "size_px",
+        "type": "number",
+        "description": "Size in pixels",
+        "required": false,
+        "default": "48"
+      },
+      {
+        "name": "anchor_zone",
+        "type": "string",
+        "description": "Anchor zone to place in",
+        "required": false
+      },
+      {
+        "name": "flash_on_change",
+        "type": "boolean",
+        "description": "Flash animation when value changes",
+        "required": false,
+        "default": "false"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "hp_add_minimap",
+    "category": "HudPlanning",
+    "description": "Add a minimap or radar widget showing player position, waypoints, and nearby entities",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Session identifier",
+        "required": false
+      },
+      {
+        "name": "widget_name",
+        "type": "string",
+        "description": "Unique name for this minimap widget",
+        "required": true
+      },
+      {
+        "name": "shape",
+        "type": "string",
+        "description": "Minimap shape: square, circle, rounded",
+        "required": false,
+        "default": "circle"
+      },
+      {
+        "name": "size_px",
+        "type": "number",
+        "description": "Size in pixels (width=height)",
+        "required": false,
+        "default": "200"
+      },
+      {
+        "name": "zoom_level",
+        "type": "number",
+        "description": "Default zoom level (1-10)",
+        "required": false,
+        "default": "5"
+      },
+      {
+        "name": "rotate_with_player",
+        "type": "boolean",
+        "description": "Rotate map with player orientation",
+        "required": false,
+        "default": "true"
+      },
+      {
+        "name": "show_waypoints",
+        "type": "boolean",
+        "description": "Show waypoint markers",
+        "required": false,
+        "default": "true"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "hp_add_text_display",
+    "category": "HudPlanning",
+    "description": "Add a text display widget (timer, score, lap counter, status message, subtitle overlay)",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Session identifier",
+        "required": false
+      },
+      {
+        "name": "widget_name",
+        "type": "string",
+        "description": "Unique name for this text display",
+        "required": true
+      },
+      {
+        "name": "text_type",
+        "type": "string",
+        "description": "Type: timer, score, label, subtitle, notification",
+        "required": false,
+        "default": "label"
+      },
+      {
+        "name": "format_string",
+        "type": "string",
+        "description": "Display format (e.g. 'Lap {lap}/{total}', '{time:mm:ss}')",
+        "required": false
+      },
+      {
+        "name": "font_size",
+        "type": "number",
+        "description": "Font size in points",
+        "required": false,
+        "default": "18"
+      },
+      {
+        "name": "alignment",
+        "type": "string",
+        "description": "Text alignment: left, center, right",
+        "required": false,
+        "default": "center"
+      },
+      {
+        "name": "anchor_zone",
+        "type": "string",
+        "description": "Anchor zone to place in",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  }
+]

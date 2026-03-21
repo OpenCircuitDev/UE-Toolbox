@@ -1,0 +1,398 @@
+[
+  {
+    "name": "md_adaptive_music",
+    "category": "MediaForge",
+    "description": "Configure an adaptive/dynamic music system with intensity layers that respond to gameplay states like combat, exploration, stealth, and menus. Define crossfade rules, beat-synced transitions, and minimum play times.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Active MediaForge session ID", "required": true },
+      { "name": "system_name", "type": "string", "description": "Name for this adaptive music system", "required": true },
+      { "name": "layers", "type": "array", "description": "JSON array of layer objects: [{name, intensity_range:[min,max], crossfade_ms}]", "required": false },
+      { "name": "intensity_parameter", "type": "string", "description": "Gameplay parameter driving intensity (default: combat_intensity)", "required": false },
+      { "name": "transition_mode", "type": "string", "description": "Transition mode: crossfade, stinger, beat_sync (default: crossfade)", "required": false },
+      { "name": "beat_sync_bpm", "type": "number", "description": "BPM for beat-synced transitions (default: 120)", "required": false },
+      { "name": "min_play_time_ms", "type": "number", "description": "Minimum time a layer plays before transitioning in ms (default: 3000)", "required": false }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "md_ambient_soundscape",
+    "category": "MediaForge",
+    "description": "Generate layered ambient soundscapes for game environments. Combines base atmosphere, weather, wildlife, and detail layers into seamless looping audio beds for forests, cities, dungeons, and more.",
+    "parameters": [
+      { "name": "prompt", "type": "string", "description": "Description of the soundscape to generate", "required": true },
+      { "name": "environment", "type": "string", "description": "Environment preset: forest, city, dungeon, space, underwater, desert, cave, custom (default: forest)", "required": false },
+      { "name": "layer_count", "type": "number", "description": "Number of audio layers to generate (1-8, default: 4)", "required": false },
+      { "name": "include_weather", "type": "boolean", "description": "Include weather sounds like rain, wind, thunder (default: true)", "required": false },
+      { "name": "include_wildlife", "type": "boolean", "description": "Include wildlife sounds like birds, insects, animals (default: true)", "required": false },
+      { "name": "loop_duration_seconds", "type": "number", "description": "Loop duration in seconds (10-300, default: 60)", "required": false },
+      { "name": "randomize_timing", "type": "boolean", "description": "Randomize layer timing for natural variation (default: true)", "required": false }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "md_animated_texture",
+    "category": "MediaForge",
+    "description": "One-step text-to-animated-texture pipeline. Combines AI video generation with flipbook conversion to produce a ready-to-use animated texture from a text prompt. Supports fire, water, smoke, magic, electric, portal, screen, and hologram texture types.",
+    "parameters": [
+      { "name": "prompt", "type": "string", "description": "Description of the animated texture to generate", "required": true },
+      { "name": "texture_type", "type": "string", "description": "Texture category: fire, water, smoke, magic, electric, portal, screen, hologram (default: fire)", "required": false },
+      { "name": "resolution", "type": "string", "description": "Per-frame resolution: 128, 256, 512, 1024 (default: 256)", "required": false },
+      { "name": "loop", "type": "boolean", "description": "Whether the animation should loop seamlessly (default: true)", "required": false },
+      { "name": "fps", "type": "number", "description": "Frames per second: 8, 15, 24 (default: 15)", "required": false }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "md_audio_enhance",
+    "category": "MediaForge",
+    "description": "Enhance and clean up audio files. Apply denoising, normalization, silence removal, EQ boost, and dynamic range compression. Reports before/after statistics for quality comparison.",
+    "parameters": [
+      { "name": "audio_path", "type": "string", "description": "Path to the audio file to enhance", "required": true },
+      { "name": "operations", "type": "array", "description": "Operations to apply: denoise, normalize, remove_silence, eq_boost, compress (default: [denoise, normalize])", "required": false },
+      { "name": "target_loudness_lufs", "type": "number", "description": "Target loudness in LUFS (-24 to -6, default: -16)", "required": false }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "md_audio_import",
+    "category": "MediaForge",
+    "description": "Import and auto-configure generated audio as engine-ready sound assets (SoundWave for UE5, AudioClip for Unity). Set compression, sample rate, looping, attenuation presets, and auto-cue generation.",
+    "parameters": [
+      { "name": "source_path", "type": "string", "description": "Path to the source audio file to import", "required": true },
+      { "name": "asset_name", "type": "string", "description": "Name for the imported sound asset", "required": true },
+      { "name": "category", "type": "string", "description": "Audio category: music, sfx, dialogue, ambient (default: sfx)", "required": false },
+      { "name": "loop", "type": "boolean", "description": "Enable looping on the imported asset (default: false)", "required": false },
+      { "name": "compression", "type": "string", "description": "Compression format: ogg, adpcm, pcm (default: ogg)", "required": false },
+      { "name": "sample_rate", "type": "number", "description": "Target sample rate in Hz (8000-96000, default: 44100)", "required": false },
+      { "name": "auto_cue", "type": "boolean", "description": "Auto-generate a SoundCue/AudioSource wrapper (default: false)", "required": false },
+      { "name": "attenuation_preset", "type": "string", "description": "Attenuation preset: none, close, medium, far (default: none)", "required": false }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "md_audio_mixer",
+    "category": "MediaForge",
+    "description": "Configure a game audio mixer with buses, volume ducking, priority systems, and real-time parameter control. Define master/music/SFX/dialogue/ambient volume levels and ducking rules between buses.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Active MediaForge session ID", "required": true },
+      { "name": "mixer_name", "type": "string", "description": "Name for this audio mixer configuration", "required": true },
+      { "name": "buses", "type": "array", "description": "JSON array of bus objects: [{name, volume, priority}]", "required": false },
+      { "name": "ducking_rules", "type": "array", "description": "JSON array of ducking rules: [{trigger_bus, duck_bus, amount_db, attack_ms, release_ms}]", "required": false },
+      { "name": "master_volume", "type": "number", "description": "Master bus volume 0.0-1.0 (default: 1.0)", "required": false },
+      { "name": "music_volume", "type": "number", "description": "Music bus volume 0.0-1.0 (default: 0.8)", "required": false },
+      { "name": "sfx_volume", "type": "number", "description": "SFX bus volume 0.0-1.0 (default: 1.0)", "required": false },
+      { "name": "dialogue_volume", "type": "number", "description": "Dialogue bus volume 0.0-1.0 (default: 1.0)", "required": false },
+      { "name": "ambient_volume", "type": "number", "description": "Ambient bus volume 0.0-1.0 (default: 0.6)", "required": false }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "md_audio_spatial",
+    "category": "MediaForge",
+    "description": "Configure spatial audio properties for generated or imported audio. Set spatialization mode, attenuation model, distance ranges, and occlusion for 3D sound in game worlds.",
+    "parameters": [
+      { "name": "audio_path", "type": "string", "description": "Path to the audio file to spatialize", "required": true },
+      { "name": "spatialization", "type": "string", "description": "Spatialization mode: stereo, ambisonics, hrtf, atmos (default: hrtf)", "required": false },
+      { "name": "attenuation_model", "type": "string", "description": "Attenuation model: linear, logarithmic, inverse, custom (default: logarithmic)", "required": false },
+      { "name": "min_distance", "type": "number", "description": "Minimum audible distance in cm (default: 100)", "required": false },
+      { "name": "max_distance", "type": "number", "description": "Maximum audible distance in cm (default: 10000)", "required": false },
+      { "name": "occlusion_enabled", "type": "boolean", "description": "Enable audio occlusion by geometry (default: true)", "required": false }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "md_batch_texture_animate",
+    "category": "MediaForge",
+    "description": "Batch animate multiple static textures into flipbook atlases. Provide an array of texture paths and a prompt template to apply consistent motion across all inputs.",
+    "parameters": [
+      { "name": "texture_paths", "type": "array", "description": "Array of texture asset paths to animate", "required": true },
+      { "name": "prompt_template", "type": "string", "description": "Motion prompt applied to all textures (e.g., 'gentle flowing motion')", "required": false },
+      { "name": "motion_strength", "type": "number", "description": "Motion intensity from 0.0 to 1.0 (default: 0.5)", "required": false },
+      { "name": "output_directory", "type": "string", "description": "Output directory for generated flipbooks", "required": false }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "md_image_to_video",
+    "category": "MediaForge",
+    "description": "Animate a static image or texture into a short video clip. Control motion strength, duration, and resolution for texture animation or cinematic effects.",
+    "parameters": [
+      { "name": "source_image_path", "type": "string", "description": "Path to the source image or texture asset", "required": true },
+      { "name": "prompt", "type": "string", "description": "Motion description (e.g., 'gentle wind blowing through grass')", "required": false },
+      { "name": "duration_seconds", "type": "number", "description": "Video duration in seconds (1-15, default: 4)", "required": false },
+      { "name": "motion_strength", "type": "number", "description": "Motion intensity from 0.0 (subtle) to 1.0 (dramatic), default: 0.5", "required": false },
+      { "name": "fps", "type": "number", "description": "Frames per second: 8, 15, 24, or 30 (default: 24)", "required": false },
+      { "name": "resolution", "type": "string", "description": "Output resolution: 512x512, 768x768, 1024x576 (default: 1024x576)", "required": false }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "md_music_generate",
+    "category": "MediaForge",
+    "description": "Generate background music from a text description. Specify genre, mood, BPM, key, and duration for AI-composed tracks suitable for game levels, menus, cutscenes, and trailers.",
+    "parameters": [
+      { "name": "prompt", "type": "string", "description": "Description of the music to generate", "required": true },
+      { "name": "genre", "type": "string", "description": "Music genre: ambient, action, horror, fantasy, sci_fi, romantic, epic, chiptune (default: ambient)", "required": false },
+      { "name": "duration_seconds", "type": "number", "description": "Track duration in seconds (5-300, default: 30)", "required": false },
+      { "name": "bpm", "type": "number", "description": "Beats per minute (60-200, omit for auto)", "required": false },
+      { "name": "key", "type": "string", "description": "Musical key (e.g., C_major, A_minor, F#_minor). Omit for auto.", "required": false },
+      { "name": "mood", "type": "string", "description": "Mood: tense, relaxed, energetic, melancholic, triumphant (default: relaxed)", "required": false }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "md_music_loop",
+    "category": "MediaForge",
+    "description": "Create seamless music loops with stems, variations, and configurable loop points for game levels. Generate multi-stem tracks that can be layered and swapped for dynamic music systems.",
+    "parameters": [
+      { "name": "prompt", "type": "string", "description": "Description of the music loop to create", "required": true },
+      { "name": "loop_bars", "type": "number", "description": "Loop length in bars (2-32, default: 8)", "required": false },
+      { "name": "stem_count", "type": "number", "description": "Number of stems to generate (1-8, default: 4)", "required": false },
+      { "name": "variation_count", "type": "number", "description": "Number of loop variations (1-5, default: 3)", "required": false },
+      { "name": "bpm", "type": "number", "description": "Beats per minute (60-200, default: 120)", "required": false },
+      { "name": "key", "type": "string", "description": "Musical key (e.g., C_major, A_minor, F#_minor). Omit for auto.", "required": false },
+      { "name": "seamless", "type": "boolean", "description": "Ensure seamless loop points (default: true)", "required": false },
+      { "name": "output_format", "type": "string", "description": "Output format: wav, ogg, mp3 (default: wav)", "required": false }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "md_music_transition",
+    "category": "MediaForge",
+    "description": "Define music transition rules between game states such as menu to gameplay, exploration to combat, and combat to victory. Configure crossfade, cut, stinger, and beat-matched transitions with custom fade curves.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Active MediaForge session ID", "required": true },
+      { "name": "from_state", "type": "string", "description": "Source game state name (e.g., menu, exploration, combat)", "required": true },
+      { "name": "to_state", "type": "string", "description": "Target game state name (e.g., gameplay, combat, victory)", "required": true },
+      { "name": "transition_type", "type": "string", "description": "Transition type: crossfade, cut, stinger, beat_matched (default: crossfade)", "required": false },
+      { "name": "duration_ms", "type": "number", "description": "Transition duration in milliseconds (100-10000, default: 2000)", "required": false },
+      { "name": "stinger_sound", "type": "string", "description": "Path to stinger sound asset for stinger transitions", "required": false },
+      { "name": "fade_curve", "type": "string", "description": "Fade curve: linear, ease_in, ease_out, s_curve (default: linear)", "required": false }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "md_sfx_generate",
+    "category": "MediaForge",
+    "description": "Generate sound effects from a text description. Create weapon sounds, footsteps, ambient loops, UI feedback, creature vocalizations, vehicle engines, magic spells, and impact sounds with multiple variations.",
+    "parameters": [
+      { "name": "prompt", "type": "string", "description": "Description of the sound effect to generate", "required": true },
+      { "name": "sfx_category", "type": "string", "description": "SFX category: weapon, footstep, ambient, ui, creature, vehicle, magic, impact, nature (default: impact)", "required": false },
+      { "name": "duration_seconds", "type": "number", "description": "Duration per variation in seconds (0.1-10, default: 1.0)", "required": false },
+      { "name": "variations", "type": "number", "description": "Number of variations to generate (1-5, default: 1)", "required": false }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "md_stt_download_model",
+    "category": "MediaForge",
+    "description": "Download a speech-to-text model for offline transcription. Models range from tiny (~75MB) for fast real-time use to large (~3GB) for maximum accuracy.",
+    "parameters": [
+      { "name": "model_id", "type": "string", "description": "Model identifier from md_stt_list_models", "required": true }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "md_stt_list_models",
+    "category": "MediaForge",
+    "description": "List all installed and downloadable speech-to-text models. Shows model size, supported languages, accuracy rating, and installation status. Filter by language for relevant results.",
+    "parameters": [
+      { "name": "language", "type": "string", "description": "Filter by language code (e.g., en, fr, de). Omit for all.", "required": false }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "md_stt_realtime_start",
+    "category": "MediaForge",
+    "description": "Start real-time speech-to-text transcription from microphone input. Uses voice activity detection (VAD) to ignore silence and streams partial transcripts as speech is detected.",
+    "parameters": [
+      { "name": "language", "type": "string", "description": "Language code or 'auto' (default: auto)", "required": false },
+      { "name": "model_size", "type": "string", "description": "Model size: tiny, base, small (default: tiny for real-time)", "required": false },
+      { "name": "silence_threshold_ms", "type": "number", "description": "Silence duration in ms before finalizing a segment (default: 1000)", "required": false },
+      { "name": "vad_enabled", "type": "boolean", "description": "Enable voice activity detection (default: true)", "required": false }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "md_stt_realtime_stop",
+    "category": "MediaForge",
+    "description": "Stop an active real-time speech-to-text session and retrieve the complete transcription with all segments and timestamps.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Session ID returned by md_stt_realtime_start", "required": true }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "md_stt_transcribe",
+    "category": "MediaForge",
+    "description": "Transcribe an audio file to text using a local Whisper-like STT model. Supports automatic language detection, word-level timestamps, and multiple model sizes from tiny (fast) to large (accurate).",
+    "parameters": [
+      { "name": "audio_path", "type": "string", "description": "Path to the audio file to transcribe (WAV, MP3, OGG, FLAC)", "required": true },
+      { "name": "language", "type": "string", "description": "Language code or 'auto' for detection (default: auto)", "required": false },
+      { "name": "model_size", "type": "string", "description": "Model size: tiny, base, small, medium, large (default: base)", "required": false },
+      { "name": "timestamps", "type": "boolean", "description": "Include segment-level timestamps (default: true)", "required": false },
+      { "name": "word_level", "type": "boolean", "description": "Include word-level timestamps (default: false)", "required": false }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "md_text_to_video",
+    "category": "MediaForge",
+    "description": "Generate video from a text prompt using AI video generation models (LTX-Video, Stable Video, AnimateDiff). Specify resolution, duration, FPS, and seed for reproducible results.",
+    "parameters": [
+      { "name": "prompt", "type": "string", "description": "Text description of the video to generate", "required": true },
+      { "name": "negative_prompt", "type": "string", "description": "What to avoid in generation (e.g., 'blurry, low quality')", "required": false },
+      { "name": "duration_seconds", "type": "number", "description": "Video duration in seconds (1-30, default: 4)", "required": false },
+      { "name": "resolution", "type": "string", "description": "Output resolution: 512x512, 768x768, 1024x576, 1920x1080 (default: 1024x576)", "required": false },
+      { "name": "fps", "type": "number", "description": "Frames per second: 8, 15, 24, or 30 (default: 24)", "required": false },
+      { "name": "model", "type": "string", "description": "Generation model: ltx2, stable_video, animatediff (default: ltx2)", "required": false },
+      { "name": "seed", "type": "number", "description": "Random seed for reproducible results (-1 for random)", "required": false }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "md_tts_batch",
+    "category": "MediaForge",
+    "description": "Batch generate multiple voice lines from an array of text entries. Each line can specify its own voice and emotion. Perfect for dialogue trees, barks, and cutscene voiceover.",
+    "parameters": [
+      { "name": "lines", "type": "array", "description": "Array of objects with text, voice_id (optional), and emotion (optional)", "required": true },
+      { "name": "output_directory", "type": "string", "description": "Directory for generated audio files", "required": false },
+      { "name": "naming_pattern", "type": "string", "description": "File naming pattern, e.g., 'line_{index}' or '{voice}_{index}' (default: line_{index})", "required": false }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "md_tts_download_model",
+    "category": "MediaForge",
+    "description": "Download a TTS voice model pack for offline speech generation. Models include language-specific voices at different quality levels. Tracks download progress and verifies integrity.",
+    "parameters": [
+      { "name": "model_id", "type": "string", "description": "Model identifier from md_tts_list_voices", "required": true },
+      { "name": "quality", "type": "string", "description": "Quality tier to download: x_low, low, medium, high (default: medium)", "required": false }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "md_tts_emotion_blend",
+    "category": "MediaForge",
+    "description": "Generate speech with blended emotions for expressive voice acting. Mix multiple emotions with intensity values (e.g., happy:0.7 + excited:0.3) and control prosody rate and pitch.",
+    "parameters": [
+      { "name": "text", "type": "string", "description": "Text to speak with emotion", "required": true },
+      { "name": "voice_id", "type": "string", "description": "Voice model identifier (default: en_us_male_1)", "required": false },
+      { "name": "emotions", "type": "object", "description": "Emotion blend map, e.g., {\"happy\": 0.7, \"excited\": 0.3}. Valid: happy, sad, angry, fearful, surprised, disgusted, neutral, excited, tender", "required": true },
+      { "name": "prosody_rate", "type": "string", "description": "Speech rate: x-slow, slow, medium, fast, x-fast (default: medium)", "required": false },
+      { "name": "prosody_pitch", "type": "string", "description": "Pitch: x-low, low, medium, high, x-high (default: medium)", "required": false }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "md_tts_generate",
+    "category": "MediaForge",
+    "description": "Generate speech audio from text using local AI TTS models. Supports 34 languages, multiple quality levels, speed/pitch control, and WAV/OGG/MP3 output. Ships with 2 small English models; downloads others on demand.",
+    "parameters": [
+      { "name": "text", "type": "string", "description": "Text to convert to speech", "required": true },
+      { "name": "voice_id", "type": "string", "description": "Voice model identifier (default: en_us_male_1)", "required": false },
+      { "name": "language", "type": "string", "description": "Language code, e.g., en, fr, de, ja, zh, es (default: en)", "required": false },
+      { "name": "quality", "type": "string", "description": "Audio quality: x_low, low, medium, high (default: medium)", "required": false },
+      { "name": "speed", "type": "number", "description": "Playback speed multiplier 0.5-2.0 (default: 1.0)", "required": false },
+      { "name": "pitch_shift", "type": "number", "description": "Pitch shift in semitones, -12 to +12 (default: 0)", "required": false },
+      { "name": "output_format", "type": "string", "description": "Output format: wav, ogg, mp3 (default: wav)", "required": false }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "md_tts_lip_sync_data",
+    "category": "MediaForge",
+    "description": "Generate lip sync phoneme/viseme data alongside TTS audio. Outputs timestamped viseme events, phoneme timelines, or blend shape keys compatible with MetaHuman, Live Link, and custom rigs.",
+    "parameters": [
+      { "name": "text", "type": "string", "description": "Text to generate speech and lip sync data for", "required": true },
+      { "name": "voice_id", "type": "string", "description": "Voice model identifier (default: en_us_male_1)", "required": false },
+      { "name": "format", "type": "string", "description": "Lip sync format: viseme_events, phoneme_timeline, blend_shape_keys (default: viseme_events)", "required": false }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "md_tts_list_voices",
+    "category": "MediaForge",
+    "description": "List all available TTS voice models including installed and downloadable voices. Filter by language, quality, or gender. Shows model size, sample URL, and installation status.",
+    "parameters": [
+      { "name": "language", "type": "string", "description": "Filter by language code (e.g., en, fr, de). Omit for all.", "required": false },
+      { "name": "quality", "type": "string", "description": "Filter by quality: x_low, low, medium, high. Omit for all.", "required": false },
+      { "name": "gender", "type": "string", "description": "Filter by gender: male, female, neutral. Omit for all.", "required": false }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "md_tts_ssml",
+    "category": "MediaForge",
+    "description": "Generate speech with SSML (Speech Synthesis Markup Language) support for fine-grained control over pauses, emphasis, pronunciation, and prosody. Ideal for polished voiceover and narration.",
+    "parameters": [
+      { "name": "ssml_text", "type": "string", "description": "SSML-formatted text (e.g., '<speak><emphasis>Hello</emphasis> <break time=\"500ms\"/> world.</speak>')", "required": true },
+      { "name": "voice_id", "type": "string", "description": "Voice model identifier (default: en_us_male_1)", "required": false },
+      { "name": "output_format", "type": "string", "description": "Output format: wav, ogg, mp3 (default: wav)", "required": false }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "md_tts_voice_clone",
+    "category": "MediaForge",
+    "description": "Clone a voice from an audio sample recording. Analyzes vocal characteristics and creates a custom voice model for TTS generation. Returns a quality score and estimated similarity rating.",
+    "parameters": [
+      { "name": "sample_audio_path", "type": "string", "description": "Path to the voice sample audio file (WAV or MP3, 10-60 seconds recommended)", "required": true },
+      { "name": "voice_name", "type": "string", "description": "Display name for the cloned voice", "required": true },
+      { "name": "language", "type": "string", "description": "Primary language of the voice sample (default: en)", "required": false }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "md_vfx_generator",
+    "category": "MediaForge",
+    "description": "Generate a complete VFX asset from a text description. Creates particle systems, animated textures, and material instances for fire, explosion, magic, weather, sci-fi, nature, impact, or ambient effects.",
+    "parameters": [
+      { "name": "description", "type": "string", "description": "Description of the VFX effect to generate", "required": true },
+      { "name": "vfx_category", "type": "string", "description": "VFX category: fire, explosion, magic, weather, sci_fi, nature, impact, ambient (default: magic)", "required": false },
+      { "name": "quality", "type": "string", "description": "Quality preset: draft, standard, high (default: standard)", "required": false },
+      { "name": "target_system", "type": "string", "description": "Target particle system: niagara, cascade, sprite (default: niagara)", "required": false }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "md_video_to_flipbook",
+    "category": "MediaForge",
+    "description": "Convert a video file into a UE5 flipbook or SubUV texture atlas. Extracts frames into a grid layout suitable for particle systems, animated materials, or flipbook components.",
+    "parameters": [
+      { "name": "video_path", "type": "string", "description": "Path to the source video file", "required": true },
+      { "name": "columns", "type": "number", "description": "Number of columns in the atlas grid (default: 4)", "required": false },
+      { "name": "rows", "type": "number", "description": "Number of rows in the atlas grid (default: 4)", "required": false },
+      { "name": "frame_count", "type": "number", "description": "Total frames to extract (default: columns * rows)", "required": false },
+      { "name": "output_resolution", "type": "string", "description": "Per-frame resolution: 128, 256, 512, 1024 (default: 256)", "required": false },
+      { "name": "loop", "type": "boolean", "description": "Whether the flipbook should loop seamlessly (default: true)", "required": false },
+      { "name": "output_path", "type": "string", "description": "Output path for the generated atlas texture", "required": false }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "md_video_to_niagara",
+    "category": "MediaForge",
+    "description": "Convert a video into a Niagara particle system with media-driven playback. Creates sprite, mesh, or ribbon emitters that play video frames as particle textures.",
+    "parameters": [
+      { "name": "video_path", "type": "string", "description": "Path to the source video file", "required": true },
+      { "name": "emitter_template", "type": "string", "description": "Emitter type: sprite, mesh, ribbon (default: sprite)", "required": false },
+      { "name": "playback_mode", "type": "string", "description": "Playback mode: loop, once, pingpong (default: loop)", "required": false },
+      { "name": "particle_count", "type": "number", "description": "Maximum particle count (default: 100)", "required": false },
+      { "name": "spawn_rate", "type": "number", "description": "Particles per second (default: 30)", "required": false }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "md_video_upscale",
+    "category": "MediaForge",
+    "description": "AI-upscale a generated or imported video to a higher resolution. Supports Real-ESRGAN and Topaz-like upscaling models with configurable denoise strength.",
+    "parameters": [
+      { "name": "video_path", "type": "string", "description": "Path to the source video file", "required": true },
+      { "name": "target_resolution", "type": "string", "description": "Target resolution: 1080p, 1440p, 2160p, 4320p (default: 1080p)", "required": false },
+      { "name": "model", "type": "string", "description": "Upscale model: realesrgan, topaz_like (default: realesrgan)", "required": false },
+      { "name": "denoise_strength", "type": "number", "description": "Denoise strength from 0.0 to 1.0 (default: 0.3)", "required": false }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": false, "openWorld": false }
+  }
+]

@@ -1,0 +1,728 @@
+[
+  {
+    "name": "cf_ai_behavior_edit",
+    "category": "AI",
+    "description": "Edit behavior tree nodes - add, remove, reorder, or modify task and decorator nodes in an existing behavior tree.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Active CharacterForge session ID", "required": true },
+      { "name": "character_name", "type": "string", "description": "Name of the character whose behavior tree to edit", "required": true },
+      { "name": "action", "type": "string", "description": "Edit action: add_task, add_decorator, remove_node, move_node, or set_blackboard", "required": true },
+      { "name": "node_id", "type": "string", "description": "Target node ID to edit, remove, or move", "required": false },
+      { "name": "node_type", "type": "string", "description": "Behavior tree node class name for new nodes", "required": false },
+      { "name": "parent_id", "type": "string", "description": "Parent node ID for placement of new or moved nodes", "required": false },
+      { "name": "blackboard_key", "type": "string", "description": "Blackboard key name for set_blackboard action", "required": false },
+      { "name": "blackboard_value", "type": "string", "description": "Blackboard value to set for the specified key", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_ai_behavior_state",
+    "category": "AI",
+    "description": "Define AI state machine with named states, transitions, and trigger conditions. Complements behavior trees for high-level AI control.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Active CharacterForge session ID", "required": true },
+      { "name": "character_name", "type": "string", "description": "Name of the character to define state for", "required": true },
+      { "name": "state_name", "type": "string", "description": "Unique name for this AI state", "required": true },
+      { "name": "state_type", "type": "string", "description": "State type: idle, alert, combat, flee, patrol, interact, dead, stunned, or custom", "required": true },
+      { "name": "transitions", "type": "string", "description": "JSON array of transition objects with to_state and condition fields", "required": false },
+      { "name": "entry_action", "type": "string", "description": "Action to execute when entering this state", "required": false },
+      { "name": "exit_action", "type": "string", "description": "Action to execute when leaving this state", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_ai_behavior_tree",
+    "category": "AI",
+    "description": "Create an NPC behavior tree with selector, sequence, and decorator nodes. Defines decision-making logic for AI characters.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Active CharacterForge session ID", "required": true },
+      { "name": "character_name", "type": "string", "description": "Name of the character to create a behavior tree for", "required": true },
+      { "name": "tree_type", "type": "string", "description": "Behavior tree template: combat, patrol, social, vendor, guard, companion, or boss", "required": true },
+      { "name": "complexity", "type": "string", "description": "Tree complexity: simple, moderate, or complex (default moderate)", "required": false },
+      { "name": "include_subtrees", "type": "boolean", "description": "Include reusable subtree references (default true)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_ai_context_behavior",
+    "category": "AI",
+    "description": "Configure environment-aware behavior switching. Define different AI behaviors per context zone (town, wilderness, dungeon, etc.) with automatic transitions and priority rules.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Active CharacterForge session ID", "required": true },
+      { "name": "character_name", "type": "string", "description": "Name of the NPC", "required": true },
+      { "name": "context", "type": "string", "description": "Environment context: town, wilderness, dungeon, underwater, space, interior, combat_zone, safe_zone", "required": true },
+      { "name": "behavior_tree_id", "type": "string", "description": "ID of behavior tree to activate in this context", "required": false },
+      { "name": "priority", "type": "number", "description": "Context priority (higher overrides lower, default 50)", "required": false },
+      { "name": "transition_time", "type": "number", "description": "Seconds to blend between behaviors when entering zone (default 1.0)", "required": false },
+      { "name": "detection_method", "type": "string", "description": "How context is detected: volume_overlap, tag_query, world_partition, manual (default volume_overlap)", "required": false },
+      { "name": "fallback_context", "type": "string", "description": "Context to fall back to if current context is lost (default wilderness)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_ai_crowd_behavior",
+    "category": "AI",
+    "description": "Define crowd AI patterns and formations. Configure group behaviors like flocking, queuing, panicking, cheering, and marching.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Active CharacterForge session ID", "required": true },
+      { "name": "crowd_name", "type": "string", "description": "Name identifier for this crowd group", "required": true },
+      { "name": "behavior_pattern", "type": "string", "description": "Crowd behavior pattern: flock, queue, panic, cheer, march, scatter, gather, patrol, protest, celebrate", "required": true },
+      { "name": "crowd_size", "type": "number", "description": "Number of NPCs in the crowd (default 20)", "required": false },
+      { "name": "density", "type": "number", "description": "How tightly packed the crowd is 0-100 (default 50)", "required": false },
+      { "name": "reaction_to_player", "type": "string", "description": "How the crowd reacts to the player: ignore, acknowledge, avoid, follow, flee", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_ai_crowd_spawn",
+    "category": "AI",
+    "description": "Spawn crowd NPCs with visual and behavioral variety. Randomize appearance, clothing, idle animations, and movement paths.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Active CharacterForge session ID", "required": true },
+      { "name": "crowd_name", "type": "string", "description": "Name of the crowd group to spawn into", "required": true },
+      { "name": "spawn_location", "type": "string", "description": "World location or area name where crowd spawns", "required": true },
+      { "name": "count", "type": "number", "description": "Number of NPCs to spawn (default 10)", "required": false },
+      { "name": "variety_level", "type": "number", "description": "Visual diversity level 0-100 (default 70). Higher means more randomized appearances", "required": false },
+      { "name": "archetype", "type": "string", "description": "NPC archetype: civilian, soldier, merchant, noble, peasant, worker, scholar, entertainer", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_ai_formation",
+    "category": "AI",
+    "description": "Configure NPC formation system with 12 formation types. Define slots, leader position, spacing, movement speed sync, and break/reform conditions for squads and groups.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Active CharacterForge session ID", "required": true },
+      { "name": "group_name", "type": "string", "description": "Name of the group or squad", "required": true },
+      { "name": "formation_type", "type": "string", "description": "Formation: line, column, wedge, circle, diamond, phalanx, skirmish, escort, pincer, ambush, turtle, spread", "required": true },
+      { "name": "member_count", "type": "number", "description": "Number of members in the formation (default 6)", "required": false },
+      { "name": "leader_position", "type": "string", "description": "Leader's position: front, center, rear (default front)", "required": false },
+      { "name": "spacing", "type": "number", "description": "Distance between formation members in units (default 200)", "required": false },
+      { "name": "sync_movement_speed", "type": "boolean", "description": "Synchronize movement speed to slowest member (default true)", "required": false },
+      { "name": "break_on_combat", "type": "boolean", "description": "Whether formation breaks when combat starts (default false)", "required": false },
+      { "name": "reform_after_combat", "type": "boolean", "description": "Whether formation reforms after combat ends (default true)", "required": false },
+      { "name": "break_distance", "type": "number", "description": "Distance from slot at which member is considered broken from formation (default 500)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_ai_goal_system",
+    "category": "AI",
+    "description": "Set AI goals and priority queue. Define what an NPC wants to achieve with weighted priorities and completion conditions.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Active CharacterForge session ID", "required": true },
+      { "name": "character_name", "type": "string", "description": "Name of the character to set goals for", "required": true },
+      { "name": "goal_name", "type": "string", "description": "Name or label for this goal", "required": true },
+      { "name": "goal_type", "type": "string", "description": "Type of goal: survive, acquire, protect, destroy, explore, socialize, trade, quest", "required": true },
+      { "name": "priority", "type": "number", "description": "Goal priority weight 0-100 (default 50)", "required": false },
+      { "name": "completion_condition", "type": "string", "description": "Condition expression that marks goal as complete", "required": false },
+      { "name": "timeout_seconds", "type": "number", "description": "Seconds before goal expires and is removed from queue", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_ai_memory_system",
+    "category": "AI",
+    "description": "Configure NPC memory of player actions and world events. NPCs remember interactions, gifts, crimes, and reputation changes.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Active CharacterForge session ID", "required": true },
+      { "name": "character_name", "type": "string", "description": "Name of the NPC to configure memory for", "required": true },
+      { "name": "memory_type", "type": "string", "description": "Type of memory: interaction, crime, gift, quest, combat, dialogue, location", "required": true },
+      { "name": "event_description", "type": "string", "description": "Description of the event to remember", "required": true },
+      { "name": "importance", "type": "number", "description": "Memory importance 0-100 (default 50). Higher values resist decay longer", "required": false },
+      { "name": "decay_hours", "type": "number", "description": "Game hours until memory is forgotten. 0 means permanent memory", "required": false },
+      { "name": "affects_disposition", "type": "boolean", "description": "Whether this memory affects NPC disposition toward player (default true)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_ai_mood_system",
+    "category": "AI",
+    "description": "Configure persistent mood states with decay rates, event triggers, and mood-to-behavior mappings. Supports Plutchik's eight emotions with cross-session persistence.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Active CharacterForge session ID", "required": true },
+      { "name": "character_name", "type": "string", "description": "Name of the NPC", "required": true },
+      { "name": "mood", "type": "string", "description": "Current mood state: joy, sadness, anger, fear, disgust, surprise, trust, anticipation", "required": true },
+      { "name": "intensity", "type": "number", "description": "Mood intensity 0-100 (default 50)", "required": false },
+      { "name": "decay_rate", "type": "number", "description": "Points of mood decay per game hour (default 5)", "required": false },
+      { "name": "trigger_event", "type": "string", "description": "Event that triggers this mood change (e.g. player_gift, ally_death, combat_victory)", "required": false },
+      { "name": "behavior_mapping", "type": "string", "description": "Behavior activated by this mood: aggressive, flee, generous, cautious, reckless, withdraw, helpful, alert", "required": false },
+      { "name": "persist_across_sessions", "type": "boolean", "description": "Whether mood persists across save/load cycles (default true)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_ai_perception",
+    "category": "AI",
+    "description": "Configure NPC perception senses including sight, hearing, touch, and sixth sense. Apply presets for common archetypes like guards, snipers, and blind creatures.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Active CharacterForge session ID", "required": true },
+      { "name": "character_name", "type": "string", "description": "Name of the NPC to configure perception for", "required": true },
+      { "name": "preset", "type": "string", "description": "Perception preset: human_guard, sniper, blind_creature, robot_patrol, animal_predator, undead, or custom", "required": false },
+      { "name": "sight_cone_angle", "type": "number", "description": "Sight cone half-angle in degrees (default 60)", "required": false },
+      { "name": "sight_max_range", "type": "number", "description": "Maximum sight range in units (default 2000)", "required": false },
+      { "name": "sight_peripheral_range", "type": "number", "description": "Peripheral vision range in units (default 800)", "required": false },
+      { "name": "hearing_max_range", "type": "number", "description": "Maximum hearing range in units (default 1500)", "required": false },
+      { "name": "hearing_attenuation", "type": "string", "description": "Hearing attenuation curve: linear, logarithmic, inverse_square (default logarithmic)", "required": false },
+      { "name": "touch_melee_range", "type": "number", "description": "Melee/touch detection range in units (default 150)", "required": false },
+      { "name": "sixth_sense_enabled", "type": "boolean", "description": "Enable danger detection sixth sense for bosses (default false)", "required": false },
+      { "name": "sixth_sense_range", "type": "number", "description": "Sixth sense danger detection range in units (default 500)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_ai_personality_profile",
+    "category": "AI",
+    "description": "Link personality traits to AI decision weights. Maps Big Five scores to behavior priorities, aggression levels, and social preferences.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Active CharacterForge session ID", "required": true },
+      { "name": "character_name", "type": "string", "description": "Name of the character to create an AI personality profile for", "required": true },
+      { "name": "aggression", "type": "number", "description": "Aggression level 0-100, affects combat initiation and threat response", "required": false },
+      { "name": "sociability", "type": "number", "description": "Sociability level 0-100, affects dialogue frequency and group behavior", "required": false },
+      { "name": "curiosity", "type": "number", "description": "Curiosity level 0-100, affects exploration and investigation behavior", "required": false },
+      { "name": "loyalty", "type": "number", "description": "Loyalty level 0-100, affects faction allegiance and betrayal thresholds", "required": false },
+      { "name": "self_preservation", "type": "number", "description": "Self-preservation level 0-100, affects flee thresholds and risk-taking", "required": false },
+      { "name": "auto_derive", "type": "boolean", "description": "Derive AI weights from existing personality system traits (default true)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_ai_reaction_system",
+    "category": "AI",
+    "description": "Define NPC reactions to world events. Configure how characters respond to combat, weather, crimes, celebrations, and player actions.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Active CharacterForge session ID", "required": true },
+      { "name": "character_name", "type": "string", "description": "Name of the NPC to configure reactions for", "required": true },
+      { "name": "event_type", "type": "string", "description": "Event to react to: combat_nearby, crime_witnessed, weather_change, explosion, player_approach, npc_death, alarm, celebration", "required": true },
+      { "name": "reaction", "type": "string", "description": "Reaction behavior: flee, investigate, attack, cower, ignore, alert_guards, help, join, comment", "required": true },
+      { "name": "intensity", "type": "number", "description": "Reaction intensity 0-100 (default 50). Higher values produce more dramatic responses", "required": false },
+      { "name": "delay_seconds", "type": "number", "description": "Delay in seconds before reaction triggers (default 0)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_ai_schedule_system",
+    "category": "AI",
+    "description": "Create NPC daily schedules and routines. Define time-based activities, locations, and behaviors for living-world NPCs.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Active CharacterForge session ID", "required": true },
+      { "name": "character_name", "type": "string", "description": "Name of the NPC to assign schedule to", "required": true },
+      { "name": "schedule_name", "type": "string", "description": "Name for this schedule (default: daily)", "required": false },
+      { "name": "time_slot", "type": "string", "description": "Time range for this activity, e.g. 06:00-08:00", "required": true },
+      { "name": "activity", "type": "string", "description": "Activity type: sleep, eat, work, shop, patrol, pray, socialize, train, craft, wander", "required": true },
+      { "name": "location", "type": "string", "description": "Location where the activity takes place", "required": false },
+      { "name": "interruptible", "type": "boolean", "description": "Whether the activity can be interrupted by events (default true)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_backstory_generate",
+    "category": "Character",
+    "description": "AI-generate a detailed backstory/history for a character based on their profile, world setting, and narrative role.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Session identifier", "required": true },
+      { "name": "character_name", "type": "string", "description": "Name of the character", "required": true },
+      { "name": "world_context", "type": "string", "description": "World setting description", "required": false },
+      { "name": "key_events", "type": "string", "description": "Comma-separated life events to incorporate", "required": false },
+      { "name": "length", "type": "string", "description": "Output length: brief, standard, detailed (default standard)", "required": false },
+      { "name": "tone", "type": "string", "description": "Narrative tone: heroic, tragic, mysterious, comedic, dark", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_bark_generate",
+    "category": "Dialogue",
+    "description": "Generate ambient barks, callouts, and incidental dialogue for NPCs. Context-aware short phrases for combat, idle, greeting, and reaction.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Active CharacterForge session ID", "required": true },
+      { "name": "character_name", "type": "string", "description": "Name of the character to generate barks for", "required": true },
+      { "name": "bark_type", "type": "string", "description": "Bark category: combat, idle, greeting, alarm, pain, death, taunt, ambient, or trade", "required": true },
+      { "name": "count", "type": "number", "description": "Number of bark variants to generate (default 5)", "required": false },
+      { "name": "max_words", "type": "number", "description": "Maximum words per bark line (default 8)", "required": false },
+      { "name": "personality_weight", "type": "number", "description": "How much personality affects bark style, 0-100 (default 70)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_boss_ai_pattern",
+    "category": "AI",
+    "description": "Design boss fight AI with multi-phase patterns, enrage timers, mechanic sequences, and adds spawning.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Active CharacterForge session ID", "required": true },
+      { "name": "boss_name", "type": "string", "description": "Name of the boss character", "required": true },
+      { "name": "phase_count", "type": "number", "description": "Number of boss phases (default 3)", "required": false },
+      { "name": "phase_thresholds", "type": "string", "description": "Comma-separated HP percentages for phase transitions e.g. 75,50,25", "required": false },
+      { "name": "enrage_timer", "type": "number", "description": "Seconds before boss enrages, 0 for no enrage", "required": false },
+      { "name": "mechanic_type", "type": "string", "description": "Primary mechanic type: aoe, adds, shield, transformation, arena_hazard", "required": false },
+      { "name": "add_spawn_count", "type": "number", "description": "Number of adds to spawn per wave (default 0)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_character_animation",
+    "category": "Character",
+    "description": "Assign animation montages and blend spaces to character actions. Map behaviors to animation assets for consistent character movement.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Active CharacterForge session ID", "required": true },
+      { "name": "character_name", "type": "string", "description": "Name of the character to assign animations to", "required": true },
+      { "name": "action", "type": "string", "description": "Action to map animation to: idle, walk, run, attack, hit, death, emote, interact, sit, crouch", "required": true },
+      { "name": "animation_asset", "type": "string", "description": "Asset path to the animation montage", "required": false },
+      { "name": "blend_space", "type": "string", "description": "Asset path to the blend space", "required": false },
+      { "name": "play_rate", "type": "number", "description": "Animation playback rate multiplier (default 1.0)", "required": false },
+      { "name": "loop", "type": "boolean", "description": "Whether the animation should loop (default false)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_character_appearance",
+    "category": "Character",
+    "description": "Define visual appearance parameters for a character. Specify body type, clothing, accessories, and distinguishing features.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Active CharacterForge session ID", "required": true },
+      { "name": "character_name", "type": "string", "description": "Name of the character to define appearance for", "required": true },
+      { "name": "body_type", "type": "string", "description": "Body type: slim, average, muscular, heavy, tall, short", "required": false },
+      { "name": "clothing_style", "type": "string", "description": "General clothing style description", "required": false },
+      { "name": "hair_style", "type": "string", "description": "Hair style description", "required": false },
+      { "name": "hair_color", "type": "string", "description": "Hair color", "required": false },
+      { "name": "skin_tone", "type": "string", "description": "Skin tone description", "required": false },
+      { "name": "distinguishing_features", "type": "string", "description": "Notable features like scars, tattoos, birthmarks, etc.", "required": false },
+      { "name": "equipment", "type": "string", "description": "Comma-separated list of equipped items", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_character_class_system",
+    "category": "Character",
+    "description": "Define RPG character classes and archetypes. Set base stats, abilities, equipment restrictions, and progression paths.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Active CharacterForge session ID", "required": true },
+      { "name": "class_name", "type": "string", "description": "Name of the character class to define", "required": true },
+      { "name": "archetype", "type": "string", "description": "Class archetype: warrior, mage, rogue, ranger, healer, tank, support, hybrid", "required": true },
+      { "name": "base_health", "type": "number", "description": "Base health points for this class (default 100)", "required": false },
+      { "name": "base_mana", "type": "number", "description": "Base mana points for this class (default 50)", "required": false },
+      { "name": "primary_stat", "type": "string", "description": "Primary attribute: strength, dexterity, intelligence, wisdom, charisma, constitution", "required": false },
+      { "name": "abilities", "type": "string", "description": "Comma-separated list of starting abilities", "required": false },
+      { "name": "equipment_types", "type": "string", "description": "Comma-separated list of allowed equipment types", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_character_export",
+    "category": "Character",
+    "description": "Export complete character data as JSON, Blueprint, or DataTable format. Includes personality, relationships, dialogue refs, and AI config.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Active CharacterForge session ID", "required": true },
+      { "name": "character_name", "type": "string", "description": "Name of the character to export", "required": true },
+      { "name": "format", "type": "string", "description": "Export format: json, blueprint, datatable, csv", "required": true },
+      { "name": "output_path", "type": "string", "description": "Output file or asset path", "required": false },
+      { "name": "include_dialogue", "type": "boolean", "description": "Include dialogue tree references in export (default true)", "required": false },
+      { "name": "include_ai", "type": "boolean", "description": "Include AI configuration in export (default true)", "required": false },
+      { "name": "include_relationships", "type": "boolean", "description": "Include relationship data in export (default true)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_character_generate",
+    "category": "Character",
+    "description": "AI-generate a complete character from a text description. Returns full profile with personality, backstory, appearance, and suggested voice.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Session identifier", "required": true },
+      { "name": "description", "type": "string", "description": "Natural language character concept", "required": true },
+      { "name": "genre", "type": "string", "description": "Genre: fantasy, scifi, modern, horror, western, cyberpunk", "required": false },
+      { "name": "complexity", "type": "string", "description": "Complexity level: simple, moderate, detailed", "required": false },
+      { "name": "count", "type": "number", "description": "Number of variants to generate (default 1)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_character_import",
+    "category": "Character",
+    "description": "Import character data from JSON, Blueprint, or external format. Validates and merges into active session.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Active CharacterForge session ID", "required": true },
+      { "name": "source_path", "type": "string", "description": "File path or asset path to import from", "required": true },
+      { "name": "format", "type": "string", "description": "Import format: json, blueprint, auto (default auto)", "required": false },
+      { "name": "merge_mode", "type": "string", "description": "How to handle conflicts: replace, merge, skip_existing (default replace)", "required": false },
+      { "name": "validate", "type": "boolean", "description": "Run validation after import (default true)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_character_preview",
+    "category": "Character",
+    "description": "Generate a preview summary of a character showing all configured systems -- personality, emotions, relationships, AI, dialogue trees, and progression.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Active CharacterForge session ID", "required": true },
+      { "name": "character_name", "type": "string", "description": "Name of the character to preview", "required": true },
+      { "name": "include_sections", "type": "string", "description": "Comma-separated sections to include: personality,emotions,relationships,ai,dialogue,progression,appearance,voice (default all)", "required": false },
+      { "name": "format", "type": "string", "description": "Output format: text, json, markdown (default text)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_character_progression",
+    "category": "Character",
+    "description": "Configure level-up systems, skill trees, and growth curves. Define XP requirements, stat gains per level, and unlock milestones.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Active CharacterForge session ID", "required": true },
+      { "name": "character_name", "type": "string", "description": "Name of the character to configure progression for", "required": true },
+      { "name": "max_level", "type": "number", "description": "Maximum achievable level (default 50)", "required": false },
+      { "name": "xp_curve", "type": "string", "description": "XP scaling curve: linear, exponential, logarithmic (default exponential)", "required": false },
+      { "name": "stat_growth", "type": "string", "description": "JSON object mapping stat names to growth-per-level values", "required": false },
+      { "name": "skill_points_per_level", "type": "number", "description": "Skill points awarded per level up (default 1)", "required": false },
+      { "name": "milestone_levels", "type": "string", "description": "Comma-separated levels with special unlocks, e.g. 10,25,50", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_character_sheet",
+    "category": "Character",
+    "description": "Create or edit a character profile with name, role, backstory summary, traits, and visual description.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Session identifier", "required": true },
+      { "name": "character_name", "type": "string", "description": "Name of the character", "required": true },
+      { "name": "role", "type": "string", "description": "Character role: protagonist, antagonist, npc, companion, boss, merchant, quest_giver", "required": true },
+      { "name": "backstory", "type": "string", "description": "Brief backstory summary", "required": false },
+      { "name": "traits", "type": "string", "description": "Comma-separated personality traits", "required": false },
+      { "name": "visual_description", "type": "string", "description": "Visual appearance description", "required": false },
+      { "name": "age", "type": "number", "description": "Character age", "required": false },
+      { "name": "gender", "type": "string", "description": "Character gender", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_character_validate",
+    "category": "Character",
+    "description": "Validate character data completeness. Check for missing fields, orphaned relationships, unlinked dialogue trees, and inconsistent stats.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Active CharacterForge session ID", "required": true },
+      { "name": "character_name", "type": "string", "description": "Name of the character to validate", "required": true },
+      { "name": "check_relationships", "type": "boolean", "description": "Validate relationship references and reciprocity (default true)", "required": false },
+      { "name": "check_dialogue", "type": "boolean", "description": "Validate dialogue tree links and completeness (default true)", "required": false },
+      { "name": "check_ai", "type": "boolean", "description": "Validate AI configuration consistency (default true)", "required": false },
+      { "name": "fix_issues", "type": "boolean", "description": "Attempt to auto-fix detected issues (default false)", "required": false },
+      { "name": "report_format", "type": "string", "description": "Report detail level: summary, detailed (default summary)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_companion_ai",
+    "category": "AI",
+    "description": "Configure companion/follower AI behaviors including follow distance, combat support, inventory sharing, and conversation availability.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Active CharacterForge session ID", "required": true },
+      { "name": "character_name", "type": "string", "description": "Name of the companion character", "required": true },
+      { "name": "follow_distance", "type": "number", "description": "Distance in units to follow the player (default 300)", "required": false },
+      { "name": "combat_style", "type": "string", "description": "Combat behavior style: aggressive, defensive, support, pacifist (default defensive)", "required": false },
+      { "name": "share_inventory", "type": "boolean", "description": "Whether companion shares inventory with player (default false)", "required": false },
+      { "name": "can_die", "type": "boolean", "description": "Whether companion can be permanently killed (default false)", "required": false },
+      { "name": "teleport_distance", "type": "number", "description": "Max distance before companion teleports to player (default 2000)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_companion_loyalty",
+    "category": "Character",
+    "description": "Configure companion loyalty system with a 0-100 meter, loyalty events (gifts, betrayals), threshold-triggered behaviors (leaving, rebellion, sacrifice), and loyalty-gated dialogue/abilities.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Active CharacterForge session ID", "required": true },
+      { "name": "character_name", "type": "string", "description": "Name of the companion character", "required": true },
+      { "name": "initial_loyalty", "type": "number", "description": "Starting loyalty value 0-100 (default 50)", "required": false },
+      { "name": "event_type", "type": "string", "description": "Loyalty event: saved_life, gift, quest_complete, friendly_fire, theft, betrayal, shared_meal, compliment, insult", "required": false },
+      { "name": "event_value", "type": "number", "description": "Points to add/subtract for the event (positive=gain, negative=loss)", "required": false },
+      { "name": "leave_threshold", "type": "number", "description": "Loyalty below which companion leaves (default 15)", "required": false },
+      { "name": "rebellion_threshold", "type": "number", "description": "Loyalty below which companion may rebel/betray (default 5)", "required": false },
+      { "name": "sacrifice_threshold", "type": "number", "description": "Loyalty above which companion will sacrifice for player (default 90)", "required": false },
+      { "name": "loyalty_gated_abilities", "type": "string", "description": "Comma-separated ability IDs unlocked at high loyalty", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_concept_art_generate",
+    "category": "Character",
+    "description": "AI-generate character concept art, portraits, or reference sheets based on character appearance data. Uses Stable Diffusion or DALL-E.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Active CharacterForge session ID", "required": true },
+      { "name": "character_name", "type": "string", "description": "Name of the character to generate art for", "required": true },
+      { "name": "art_type", "type": "string", "description": "Art type: portrait, full_body, reference_sheet, action_pose, expression_sheet", "required": true },
+      { "name": "style", "type": "string", "description": "Art style: realistic, anime, painterly, pixel_art, comic (default realistic)", "required": false },
+      { "name": "provider", "type": "string", "description": "Image generation provider: stable-diffusion, dalle (default stable-diffusion)", "required": false },
+      { "name": "resolution", "type": "string", "description": "Image resolution: 512x512, 1024x1024, 1792x1024 (default 1024x1024)", "required": false },
+      { "name": "save_path", "type": "string", "description": "Path to save generated image", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_dialogue_generate",
+    "category": "Dialogue",
+    "description": "AI-generate dialogue lines or full conversations based on character personalities, relationship context, and scene setting.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Active CharacterForge session ID", "required": true },
+      { "name": "speakers", "type": "string", "description": "Comma-separated character names participating in the conversation", "required": true },
+      { "name": "scene_context", "type": "string", "description": "Description of the situation or scene setting", "required": true },
+      { "name": "mood", "type": "string", "description": "Conversation mood: tense, casual, romantic, hostile, humorous, or formal", "required": false },
+      { "name": "line_count", "type": "number", "description": "Number of dialogue lines to generate (default 6)", "required": false },
+      { "name": "style", "type": "string", "description": "Writing style: naturalistic, stylized, noir, or shakespearean", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_dialogue_localize_prep",
+    "category": "Dialogue",
+    "description": "Prepare dialogue strings for localization. Extract all text, generate string table keys, and create PO/CSV templates.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Active CharacterForge session ID", "required": true },
+      { "name": "tree_name", "type": "string", "description": "Name of the dialogue tree to prepare for localization", "required": true },
+      { "name": "target_languages", "type": "string", "description": "Comma-separated ISO language codes (e.g. fr,de,ja,es)", "required": false },
+      { "name": "key_prefix", "type": "string", "description": "Namespace prefix for generated string table keys", "required": false },
+      { "name": "output_format", "type": "string", "description": "Output template format: csv, po, or json (default csv)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_dialogue_tree_create",
+    "category": "Dialogue",
+    "description": "Create a new branching dialogue tree structure with root node, speaker assignment, and initial branches.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Session identifier", "required": true },
+      { "name": "tree_name", "type": "string", "description": "Name for the dialogue tree", "required": true },
+      { "name": "speaker", "type": "string", "description": "Character who initiates the dialogue", "required": true },
+      { "name": "listener", "type": "string", "description": "Default character or player who responds", "required": false },
+      { "name": "root_text", "type": "string", "description": "Opening dialogue line", "required": true },
+      { "name": "response_count", "type": "number", "description": "Number of initial player responses (default 3)", "required": false },
+      { "name": "context", "type": "string", "description": "Scene or situation context", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_dialogue_tree_edit",
+    "category": "Dialogue",
+    "description": "Add, remove, or modify nodes in an existing dialogue tree. Supports branching, conditions, and variable checks.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Active CharacterForge session ID", "required": true },
+      { "name": "tree_name", "type": "string", "description": "Name of the dialogue tree to edit", "required": true },
+      { "name": "action", "type": "string", "description": "Edit action: add_node, remove_node, edit_node, add_branch, set_condition. NOTE: edit_node and remove_node REQUIRE node_id. add_node REQUIRES parent_id. Use cf_dialogue_tree_create first to create the tree, then use this tool to edit it.", "required": true },
+      { "name": "node_id", "type": "string", "description": "Target node ID to edit or remove. REQUIRED for edit_node and remove_node actions. Node IDs are returned in the response of cf_dialogue_tree_create (e.g., 'node_0', 'node_1', etc.).", "required": false },
+      { "name": "text", "type": "string", "description": "New dialogue text for the node", "required": false },
+      { "name": "condition", "type": "string", "description": "Branch condition expression", "required": false },
+      { "name": "parent_id", "type": "string", "description": "Parent node ID for new nodes", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_dialogue_tree_export",
+    "category": "Dialogue",
+    "description": "Export dialogue tree to JSON, YARN (Yarn Spinner), or Ink format for integration with dialogue systems.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Active CharacterForge session ID", "required": true },
+      { "name": "tree_name", "type": "string", "description": "Name of the dialogue tree to export", "required": true },
+      { "name": "format", "type": "string", "description": "Export format: json, yarn, ink, or csv", "required": true },
+      { "name": "output_path", "type": "string", "description": "Output file path (auto-generated if omitted)", "required": false },
+      { "name": "include_audio_refs", "type": "boolean", "description": "Include audio asset references in export (default false)", "required": false },
+      { "name": "include_localization_keys", "type": "boolean", "description": "Include localization string table keys (default true)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_dialogue_tree_validate",
+    "category": "Dialogue",
+    "description": "Validate a dialogue tree for dead ends, unreachable nodes, infinite loops, missing speakers, and orphaned branches.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Active CharacterForge session ID", "required": true },
+      { "name": "tree_name", "type": "string", "description": "Name of the dialogue tree to validate", "required": true },
+      { "name": "fix_issues", "type": "boolean", "description": "Auto-fix simple issues like dead ends and orphaned nodes (default false)", "required": false },
+      { "name": "report_format", "type": "string", "description": "Report detail level: summary or detailed (default summary)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_emote_system",
+    "category": "Character",
+    "description": "Define emote and gesture systems for characters. Map emote names to animation montages with blend-in/out and facial expression data.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Active CharacterForge session ID", "required": true },
+      { "name": "character_name", "type": "string", "description": "Name of the character", "required": true },
+      { "name": "emote_name", "type": "string", "description": "Display name for the emote", "required": true },
+      { "name": "emote_type", "type": "string", "description": "Emote type: wave, bow, laugh, cry, shrug, point, dance, sit, cheer, salute, angry, custom", "required": true },
+      { "name": "animation_asset", "type": "string", "description": "Animation montage asset path", "required": false },
+      { "name": "blend_time", "type": "number", "description": "Blend in/out time in seconds (default 0.25)", "required": false },
+      { "name": "duration", "type": "number", "description": "Emote duration in seconds (default 2.0)", "required": false },
+      { "name": "facial_expression", "type": "string", "description": "Facial expression during emote: neutral, happy, sad, angry, surprised (default neutral)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_emotion_system",
+    "category": "Character",
+    "description": "Configure emotional state machine using Plutchik's wheel. Define base emotions, blends, triggers, and decay rates for dynamic NPC moods.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Session identifier", "required": true },
+      { "name": "character_name", "type": "string", "description": "Name of the character", "required": true },
+      { "name": "base_emotion", "type": "string", "description": "Base emotion: joy, trust, fear, surprise, sadness, disgust, anger, anticipation", "required": true },
+      { "name": "intensity", "type": "number", "description": "Emotion intensity (0-100, default 50)", "required": false },
+      { "name": "trigger_event", "type": "string", "description": "Event that triggers this emotion", "required": false },
+      { "name": "decay_rate", "type": "number", "description": "Seconds to return to neutral", "required": false },
+      { "name": "blend_emotion", "type": "string", "description": "Secondary emotion for blending", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_enemy_ai_template",
+    "category": "AI",
+    "description": "Create enemy AI behavior templates with difficulty scaling, attack patterns, and weakness configurations.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Active CharacterForge session ID", "required": true },
+      { "name": "template_name", "type": "string", "description": "Name for the enemy AI template", "required": true },
+      { "name": "enemy_type", "type": "string", "description": "Enemy archetype: melee, ranged, caster, stealth, swarm, heavy, flying, boss_minion", "required": true },
+      { "name": "difficulty", "type": "string", "description": "Difficulty tier: easy, normal, hard, nightmare (default normal)", "required": false },
+      { "name": "aggro_range", "type": "number", "description": "Detection range in units before enemy engages (default 1000)", "required": false },
+      { "name": "attack_cooldown", "type": "number", "description": "Seconds between attacks (default 2.0)", "required": false },
+      { "name": "weakness", "type": "string", "description": "Comma-separated damage types the enemy is weak to", "required": false },
+      { "name": "loot_table", "type": "string", "description": "Loot table ID to assign to this enemy template", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_faction_affinity",
+    "category": "Character",
+    "description": "Set per-character faction relationship scores. Define standing, reputation thresholds, and faction-specific dialogue unlocks.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Active CharacterForge session ID", "required": true },
+      { "name": "character_name", "type": "string", "description": "Name of the character", "required": true },
+      { "name": "faction_name", "type": "string", "description": "Name of the faction", "required": true },
+      { "name": "standing", "type": "number", "description": "Faction standing score from -100 to 100", "required": true },
+      { "name": "reputation_tier", "type": "string", "description": "Reputation tier: hostile, unfriendly, neutral, friendly, honored, exalted", "required": false },
+      { "name": "locked_dialogue", "type": "string", "description": "Dialogue tree ID unlocked at this standing level", "required": false },
+      { "name": "decay_rate", "type": "number", "description": "Standing decay per game day (default 0)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_group_morale",
+    "category": "AI",
+    "description": "Configure group/squad morale system with base morale, leadership bonuses, casualty penalties, victory boosts, rout thresholds, and rally mechanics. Morale affects combat effectiveness and flee chance.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Active CharacterForge session ID", "required": true },
+      { "name": "group_name", "type": "string", "description": "Name of the group or squad", "required": true },
+      { "name": "base_morale", "type": "number", "description": "Starting morale value 0-100 (default 70)", "required": false },
+      { "name": "leadership_bonus", "type": "number", "description": "Morale bonus when leader is present (default 15)", "required": false },
+      { "name": "casualty_penalty", "type": "number", "description": "Morale loss per squad member killed (default 10)", "required": false },
+      { "name": "victory_boost", "type": "number", "description": "Morale boost per enemy killed (default 5)", "required": false },
+      { "name": "proximity_range", "type": "number", "description": "Range in units for morale proximity effect (default 1000)", "required": false },
+      { "name": "rout_threshold", "type": "number", "description": "Morale below which group routs/flees (default 20)", "required": false },
+      { "name": "rally_threshold", "type": "number", "description": "Morale at which a routed group can be rallied (default 40)", "required": false },
+      { "name": "surrender_threshold", "type": "number", "description": "Morale below which group surrenders (default 5)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_npc_interaction_rules",
+    "category": "AI",
+    "description": "Define NPC-to-NPC social interaction rules including greeting, gossiping, trading, arguing, fighting, flirting, mentoring, and bullying. Set probabilities based on personality, relationship, faction, and time of day.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Active CharacterForge session ID", "required": true },
+      { "name": "character_name", "type": "string", "description": "Name of the NPC initiating interactions", "required": true },
+      { "name": "interaction_type", "type": "string", "description": "Interaction: greeting, gossiping, trading, arguing, fighting, flirting, mentoring, bullying", "required": true },
+      { "name": "target_personality", "type": "string", "description": "Target NPC personality filter: any, friendly, hostile, neutral, shy, aggressive (default any)", "required": false },
+      { "name": "min_relationship", "type": "number", "description": "Minimum relationship score required (-100 to 100, default -100)", "required": false },
+      { "name": "same_faction_only", "type": "boolean", "description": "Restrict interaction to same-faction NPCs (default false)", "required": false },
+      { "name": "probability", "type": "number", "description": "Base probability of interaction occurring 0-100 (default 50)", "required": false },
+      { "name": "time_of_day", "type": "string", "description": "Time restriction: any, morning, afternoon, evening, night (default any)", "required": false },
+      { "name": "cooldown_seconds", "type": "number", "description": "Minimum seconds between same interaction type (default 60)", "required": false },
+      { "name": "animation_montage", "type": "string", "description": "Animation montage asset path to play during interaction", "required": false },
+      { "name": "dialogue_tree_id", "type": "string", "description": "Dialogue tree ID to trigger during interaction", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_npc_persistence",
+    "category": "Character",
+    "description": "Configure long-term NPC state tracking including relationship history, grudges with decay, favors owed, development arcs, aging, and location history. Saves/loads NPC state across sessions.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Active CharacterForge session ID", "required": true },
+      { "name": "character_name", "type": "string", "description": "Name of the NPC", "required": true },
+      { "name": "action", "type": "string", "description": "Action: configure, save, load, query, add_event, reset", "required": true },
+      { "name": "track_relationships", "type": "boolean", "description": "Enable relationship history tracking (default true)", "required": false },
+      { "name": "grudge_decay_days", "type": "number", "description": "Game days before grudges decay by one level (default 30)", "required": false },
+      { "name": "track_favors", "type": "boolean", "description": "Enable favor tracking (default true)", "required": false },
+      { "name": "development_arc", "type": "string", "description": "Character development arc: redemption, corruption, growth, stagnation, mentor, fall_from_grace", "required": false },
+      { "name": "enable_aging", "type": "boolean", "description": "Enable NPC aging over game time (default false)", "required": false },
+      { "name": "track_locations", "type": "boolean", "description": "Record NPC location history (default false)", "required": false },
+      { "name": "event_description", "type": "string", "description": "Description of a persistence event to record (used with add_event action)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_personality_system",
+    "category": "Character",
+    "description": "Define personality using Big Five (OCEAN) model or custom trait system. Sets openness, conscientiousness, extraversion, agreeableness, neuroticism scores.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Session identifier", "required": true },
+      { "name": "character_name", "type": "string", "description": "Name of the character", "required": true },
+      { "name": "openness", "type": "number", "description": "Openness score (0-100)", "required": false },
+      { "name": "conscientiousness", "type": "number", "description": "Conscientiousness score (0-100)", "required": false },
+      { "name": "extraversion", "type": "number", "description": "Extraversion score (0-100)", "required": false },
+      { "name": "agreeableness", "type": "number", "description": "Agreeableness score (0-100)", "required": false },
+      { "name": "neuroticism", "type": "number", "description": "Neuroticism score (0-100)", "required": false },
+      { "name": "custom_traits", "type": "string", "description": "JSON array of {name, value} pairs for custom traits", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_relationship_map",
+    "category": "Character",
+    "description": "Create and manage character relationship graphs. Define connections between characters with type, strength, and history.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Session identifier", "required": true },
+      { "name": "character_a", "type": "string", "description": "First character name", "required": true },
+      { "name": "character_b", "type": "string", "description": "Second character name", "required": true },
+      { "name": "relationship_type", "type": "string", "description": "Relationship type: ally, enemy, rival, lover, family, mentor, student, neutral", "required": true },
+      { "name": "strength", "type": "number", "description": "Relationship strength (0-100, default 50)", "required": false },
+      { "name": "description", "type": "string", "description": "Description of the relationship", "required": false },
+      { "name": "bidirectional", "type": "boolean", "description": "Whether relationship is bidirectional (default true)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_voice_casting",
+    "category": "Voice",
+    "description": "Match a voice profile to a character's personality and appearance. Suggests ElevenLabs voice IDs based on character traits, age, and gender.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Session identifier", "required": true },
+      { "name": "character_name", "type": "string", "description": "Name of the character", "required": true },
+      { "name": "voice_style", "type": "string", "description": "Voice style: deep, high, raspy, smooth, gentle, commanding, elderly, youthful", "required": false },
+      { "name": "accent", "type": "string", "description": "Accent: american, british, australian, irish, scottish, french, german, japanese", "required": false },
+      { "name": "provider", "type": "string", "description": "TTS provider (default elevenlabs)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_voice_emotion_blend",
+    "category": "Voice",
+    "description": "Adjust voice emotion and intensity for generated dialogue. Apply emotional coloring to existing or new dialogue audio.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Session identifier", "required": true },
+      { "name": "character_name", "type": "string", "description": "Name of the character", "required": true },
+      { "name": "text", "type": "string", "description": "Dialogue text", "required": true },
+      { "name": "primary_emotion", "type": "string", "description": "Primary emotion: neutral, happy, sad, angry, fearful, surprised, disgusted, contemptuous", "required": true },
+      { "name": "emotion_intensity", "type": "number", "description": "Emotion intensity (0-100, default 50)", "required": false },
+      { "name": "speaking_rate", "type": "number", "description": "Speaking rate multiplier (0.5-2.0, default 1.0)", "required": false },
+      { "name": "pitch_shift", "type": "number", "description": "Pitch shift in semitones (-12 to 12, default 0)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "cf_voice_generate",
+    "category": "Voice",
+    "description": "Generate dialogue audio using TTS pipeline. Converts text to speech with the character's assigned voice and emotional tone.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Session identifier", "required": true },
+      { "name": "character_name", "type": "string", "description": "Name of the character", "required": true },
+      { "name": "text", "type": "string", "description": "Dialogue text to speak", "required": true },
+      { "name": "emotion", "type": "string", "description": "Emotion: neutral, happy, sad, angry, fearful, surprised", "required": false },
+      { "name": "voice_id", "type": "string", "description": "Override ElevenLabs voice ID", "required": false },
+      { "name": "save_path", "type": "string", "description": "Asset path for generated audio", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  }
+]

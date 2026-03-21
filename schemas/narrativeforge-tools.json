@@ -1,0 +1,614 @@
+[
+  {
+    "name": "nf_bark_create",
+    "category": "NarrativeForge",
+    "description": "Create an ambient bark (short dialogue line) with optional speaker and play condition.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "NarrativeForge session identifier", "required": true },
+      { "name": "bark_name", "type": "string", "description": "Bark identifier name", "required": true },
+      { "name": "text", "type": "string", "description": "Bark dialogue text", "required": true },
+      { "name": "speaker", "type": "string", "description": "Speaker name or NPC ID", "required": false },
+      { "name": "play_condition", "type": "string", "description": "Condition: proximity, combat, idle, interact", "required": false, "default": "proximity" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "nf_bark_pool",
+    "category": "NarrativeForge",
+    "description": "Create a pool of barks with randomization and cooldown settings.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "NarrativeForge session identifier", "required": true },
+      { "name": "pool_name", "type": "string", "description": "Pool display name", "required": true },
+      { "name": "bark_ids", "type": "string", "description": "Comma-separated bark IDs", "required": true },
+      { "name": "random", "type": "boolean", "description": "Randomize selection order", "required": false, "default": "true" },
+      { "name": "cooldown", "type": "number", "description": "Seconds between bark plays", "required": false, "default": "10.0" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "nf_bark_trigger",
+    "category": "NarrativeForge",
+    "description": "Configure a trigger for playing a bark or bark pool.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "NarrativeForge session identifier", "required": true },
+      { "name": "bark_id_or_pool_id", "type": "string", "description": "Bark or pool to trigger", "required": true },
+      { "name": "trigger_type", "type": "string", "description": "Type: radius, event, time, quest", "required": true },
+      { "name": "trigger_value", "type": "string", "description": "Trigger parameter value", "required": true }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "nf_cutscene_camera",
+    "category": "NarrativeForge",
+    "description": "Add a camera track to a cutscene (static, tracking, orbit, dolly, crane, handheld).",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "NarrativeForge session identifier", "required": true },
+      { "name": "cutscene_id", "type": "string", "description": "Cutscene to add camera to", "required": true },
+      { "name": "camera_type", "type": "string", "description": "Type: static, tracking, orbit, dolly, crane, handheld", "required": true },
+      { "name": "target", "type": "string", "description": "Camera look-at target", "required": false },
+      { "name": "duration", "type": "number", "description": "Camera shot duration in seconds", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "nf_cutscene_create",
+    "category": "NarrativeForge",
+    "description": "Create a cutscene with duration, skip settings, and trigger type.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "NarrativeForge session identifier", "required": true },
+      { "name": "cutscene_name", "type": "string", "description": "Cutscene display name", "required": true },
+      { "name": "duration", "type": "number", "description": "Cutscene duration in seconds", "required": false },
+      { "name": "skippable", "type": "boolean", "description": "Whether player can skip", "required": false, "default": "true" },
+      { "name": "trigger", "type": "string", "description": "Trigger: auto, interact, quest, area", "required": false, "default": "auto" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "nf_cutscene_sequence",
+    "category": "NarrativeForge",
+    "description": "Define a sequence of timed actions within a cutscene.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "NarrativeForge session identifier", "required": true },
+      { "name": "cutscene_id", "type": "string", "description": "Cutscene to add sequence to", "required": true },
+      { "name": "sequence_actions", "type": "string", "description": "JSON array of {time, action, target} objects", "required": true }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "nf_cutscene_trigger",
+    "category": "NarrativeForge",
+    "description": "Configure a trigger for starting a cutscene (overlap, quest, flag, time, interact).",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "NarrativeForge session identifier", "required": true },
+      { "name": "cutscene_id", "type": "string", "description": "Cutscene to trigger", "required": true },
+      { "name": "trigger_type", "type": "string", "description": "Type: overlap, quest, flag, time, interact", "required": true },
+      { "name": "trigger_value", "type": "string", "description": "Trigger parameter value", "required": true }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "nf_dialogue_choice",
+    "category": "NarrativeForge",
+    "description": "Add a player choice to a dialogue node with optional skill check.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "NarrativeForge session identifier", "required": true },
+      { "name": "node_id", "type": "string", "description": "Dialogue node to add choice to", "required": true },
+      { "name": "choice_text", "type": "string", "description": "Text displayed for this choice", "required": true },
+      { "name": "target_node_id", "type": "string", "description": "Node to jump to when chosen", "required": false },
+      { "name": "skill_check", "type": "string", "description": "Skill name for check (e.g. persuasion, intimidation)", "required": false },
+      { "name": "required_value", "type": "number", "description": "Minimum skill value to pass check", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "nf_dialogue_condition",
+    "category": "NarrativeForge",
+    "description": "Add a visibility condition to a dialogue node (flag, item, stat, reputation, or quest).",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "NarrativeForge session identifier", "required": true },
+      { "name": "node_id", "type": "string", "description": "Dialogue node to add condition to", "required": true },
+      { "name": "condition_type", "type": "string", "description": "Type: flag, item, stat, reputation, quest", "required": true },
+      { "name": "value", "type": "string", "description": "Condition value to check against", "required": true }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "nf_dialogue_export",
+    "category": "NarrativeForge",
+    "description": "Export a dialogue tree to an external format (CSV, JSON, Yarn, Ink).",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "NarrativeForge session identifier", "required": true },
+      { "name": "tree_id", "type": "string", "description": "Dialogue tree to export", "required": true },
+      { "name": "format", "type": "string", "description": "Export format: csv, json, yarn, ink", "required": true },
+      { "name": "output_path", "type": "string", "description": "Output file path (auto-generated if omitted)", "required": false }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "nf_dialogue_import",
+    "category": "NarrativeForge",
+    "description": "Import dialogue data from external formats (CSV, JSON, Yarn, Ink, Articy).",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "NarrativeForge session identifier", "required": true },
+      { "name": "format", "type": "string", "description": "Import format: csv, json, yarn, ink, articy", "required": true },
+      { "name": "file_path", "type": "string", "description": "Path to the source file", "required": true }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "nf_dialogue_node",
+    "category": "NarrativeForge",
+    "description": "Add a dialogue node with speaker, text, emotion, and parent linkage.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "NarrativeForge session identifier", "required": true },
+      { "name": "tree_id", "type": "string", "description": "Dialogue tree to add node to", "required": true },
+      { "name": "speaker", "type": "string", "description": "Speaker name or NPC ID", "required": true },
+      { "name": "text", "type": "string", "description": "Dialogue line text", "required": true },
+      { "name": "parent_node_id", "type": "string", "description": "Parent node to attach under", "required": false },
+      { "name": "emotion", "type": "string", "description": "Emotion: neutral, happy, angry, sad, fearful, surprised", "required": false, "default": "neutral" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "nf_dialogue_test",
+    "category": "NarrativeForge",
+    "description": "Start a test playthrough of a dialogue tree, returning the initial node and choices.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "NarrativeForge session identifier", "required": true },
+      { "name": "tree_id", "type": "string", "description": "Dialogue tree to test", "required": true },
+      { "name": "start_node", "type": "string", "description": "Node to start from (omit for root)", "required": false },
+      { "name": "auto_play", "type": "boolean", "description": "Auto-play through random choices", "required": false }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "nf_dialogue_tree",
+    "category": "NarrativeForge",
+    "description": "Create a new dialogue tree with root node, speaker assignments, and conversation flow structure.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "NarrativeForge session identifier", "required": true },
+      { "name": "tree_name", "type": "string", "description": "Dialogue tree identifier", "required": true },
+      { "name": "root_speaker", "type": "string", "description": "Name or ID of the initial speaker", "required": true },
+      { "name": "dialogue_style", "type": "string", "description": "Style: branching, linear, hub, investigation", "required": false, "default": "branching" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "nf_dialogue_ui",
+    "category": "NarrativeForge",
+    "description": "Configure the dialogue UI style, portrait display, and typewriter text speed.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "NarrativeForge session identifier", "required": true },
+      { "name": "ui_style", "type": "string", "description": "Style: classic, modern, comic, minimal", "required": false, "default": "classic" },
+      { "name": "portrait_enabled", "type": "boolean", "description": "Show character portrait", "required": false, "default": "true" },
+      { "name": "typewriter_speed", "type": "number", "description": "Characters per second for typewriter effect", "required": false, "default": "30" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "nf_dialogue_validate",
+    "category": "NarrativeForge",
+    "description": "Validate dialogue trees for orphan nodes, dead ends, and circular references.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "NarrativeForge session identifier", "required": true },
+      { "name": "tree_id", "type": "string", "description": "Specific tree to validate (omit for all)", "required": false }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "nf_dialogue_voice",
+    "category": "NarrativeForge",
+    "description": "Configure voice-over settings for a dialogue tree including style and language.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "NarrativeForge session identifier", "required": true },
+      { "name": "tree_id", "type": "string", "description": "Dialogue tree to configure voice for", "required": true },
+      { "name": "voice_style", "type": "string", "description": "Voice assignment: auto or manual", "required": false, "default": "auto" },
+      { "name": "language", "type": "string", "description": "Language code: en, ja, es, fr, de, zh", "required": false, "default": "en" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "nf_faction_alliance",
+    "category": "NarrativeForge",
+    "description": "Define an alliance or hostility between two factions.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "NarrativeForge session identifier", "required": true },
+      { "name": "faction_a", "type": "string", "description": "First faction ID", "required": true },
+      { "name": "faction_b", "type": "string", "description": "Second faction ID", "required": true },
+      { "name": "alliance_type", "type": "string", "description": "Type: allied, hostile, neutral, trade_partner, vassal", "required": true }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "nf_faction_create",
+    "category": "NarrativeForge",
+    "description": "Create a faction with name, description, alignment, and UI color.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "NarrativeForge session identifier", "required": true },
+      { "name": "faction_name", "type": "string", "description": "Faction display name", "required": true },
+      { "name": "description", "type": "string", "description": "Faction lore description", "required": false },
+      { "name": "alignment", "type": "string", "description": "Alignment (e.g. lawful_good, neutral, chaotic_evil)", "required": false },
+      { "name": "color", "type": "string", "description": "Faction UI color hex code", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "nf_faction_event",
+    "category": "NarrativeForge",
+    "description": "Schedule a faction event (war, festival, trade, election, disaster, migration).",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "NarrativeForge session identifier", "required": true },
+      { "name": "faction_id", "type": "string", "description": "Faction hosting/affected by event", "required": true },
+      { "name": "event_type", "type": "string", "description": "Type: war, festival, trade, election, disaster, migration", "required": true },
+      { "name": "duration", "type": "number", "description": "Event duration in game-time units", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "nf_faction_reputation",
+    "category": "NarrativeForge",
+    "description": "Modify player reputation with a faction (increase, decrease, or set).",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "NarrativeForge session identifier", "required": true },
+      { "name": "faction_id", "type": "string", "description": "Target faction", "required": true },
+      { "name": "action", "type": "string", "description": "Action: increase, decrease, set", "required": true },
+      { "name": "amount", "type": "number", "description": "Reputation change amount", "required": true },
+      { "name": "reason", "type": "string", "description": "Reason for change", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "nf_faction_territory",
+    "category": "NarrativeForge",
+    "description": "Define a territory controlled by a faction with optional world bounds.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "NarrativeForge session identifier", "required": true },
+      { "name": "faction_id", "type": "string", "description": "Faction that controls territory", "required": true },
+      { "name": "territory_name", "type": "string", "description": "Territory display name", "required": true },
+      { "name": "bounds_min", "type": "string", "description": "Min bounds (x,y,z)", "required": false },
+      { "name": "bounds_max", "type": "string", "description": "Max bounds (x,y,z)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "nf_npc_behavior",
+    "category": "NarrativeForge",
+    "description": "Assign a behavior tree node to an NPC (idle, wander, patrol, etc.).",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "NarrativeForge session identifier", "required": true },
+      { "name": "npc_id", "type": "string", "description": "NPC to assign behavior to", "required": true },
+      { "name": "behavior_type", "type": "string", "description": "Type: idle, wander, patrol, guard, follow, flee, trade, combat", "required": true },
+      { "name": "priority", "type": "number", "description": "Behavior priority (higher = preferred)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "nf_npc_create",
+    "category": "NarrativeForge",
+    "description": "Create an NPC with name, class, and optional starting location.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "NarrativeForge session identifier", "required": true },
+      { "name": "npc_name", "type": "string", "description": "NPC display name", "required": true },
+      { "name": "npc_class", "type": "string", "description": "Class: merchant, guard, quest_giver, companion, enemy, civilian, boss", "required": true },
+      { "name": "location", "type": "string", "description": "Starting location or map area", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "nf_npc_follower",
+    "category": "NarrativeForge",
+    "description": "Configure an NPC as a companion/follower with AI behavior settings.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "NarrativeForge session identifier", "required": true },
+      { "name": "npc_id", "type": "string", "description": "NPC to make a follower", "required": true },
+      { "name": "follow_distance", "type": "number", "description": "Distance to maintain from player in units", "required": false, "default": "300" },
+      { "name": "combat_behavior", "type": "string", "description": "Combat: aggressive, defensive, passive, support", "required": false, "default": "defensive" },
+      { "name": "dismissible", "type": "boolean", "description": "Whether player can dismiss the follower", "required": false, "default": "true" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "nf_npc_group",
+    "category": "NarrativeForge",
+    "description": "Create a group of NPCs with shared behavior (patrol, guard, wander, formation).",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "NarrativeForge session identifier", "required": true },
+      { "name": "group_name", "type": "string", "description": "Group display name", "required": true },
+      { "name": "npc_ids", "type": "string", "description": "Comma-separated NPC IDs", "required": true },
+      { "name": "group_behavior", "type": "string", "description": "Behavior: patrol, guard, wander, formation", "required": false, "default": "patrol" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "nf_npc_interaction",
+    "category": "NarrativeForge",
+    "description": "Define an interaction type for an NPC with trigger radius.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "NarrativeForge session identifier", "required": true },
+      { "name": "npc_id", "type": "string", "description": "NPC to add interaction to", "required": true },
+      { "name": "interaction_type", "type": "string", "description": "Type: talk, trade, quest, inspect, recruit, gift", "required": true },
+      { "name": "trigger_radius", "type": "number", "description": "Interaction trigger radius in units", "required": false, "default": "200.0" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "nf_npc_patrol",
+    "category": "NarrativeForge",
+    "description": "Define a patrol route for an NPC with waypoints and timing.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "NarrativeForge session identifier", "required": true },
+      { "name": "npc_id", "type": "string", "description": "NPC to assign patrol to", "required": true },
+      { "name": "patrol_points", "type": "string", "description": "Comma-separated location names or coordinates", "required": true },
+      { "name": "loop", "type": "boolean", "description": "Whether patrol loops back to start", "required": false, "default": "true" },
+      { "name": "wait_time", "type": "number", "description": "Seconds to wait at each point", "required": false, "default": "2.0" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "nf_npc_relationship",
+    "category": "NarrativeForge",
+    "description": "Define a relationship between two NPCs.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "NarrativeForge session identifier", "required": true },
+      { "name": "npc_a", "type": "string", "description": "First NPC ID", "required": true },
+      { "name": "npc_b", "type": "string", "description": "Second NPC ID", "required": true },
+      { "name": "relationship_type", "type": "string", "description": "Type: friendly, hostile, neutral, romantic, rival, mentor", "required": true },
+      { "name": "strength", "type": "number", "description": "Relationship strength 0-100", "required": false, "default": "50" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "nf_npc_schedule",
+    "category": "NarrativeForge",
+    "description": "Set a daily schedule for an NPC with timed activities and locations.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "NarrativeForge session identifier", "required": true },
+      { "name": "npc_id", "type": "string", "description": "NPC to schedule", "required": true },
+      { "name": "schedule_entries", "type": "string", "description": "JSON array of {time, activity, location} entries", "required": true }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "nf_npc_spawn",
+    "category": "NarrativeForge",
+    "description": "Configure spawn rules for an NPC including location, conditions, and respawn timing.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "NarrativeForge session identifier", "required": true },
+      { "name": "npc_id", "type": "string", "description": "NPC to configure spawning for", "required": true },
+      { "name": "spawn_location", "type": "string", "description": "World location or area name", "required": true },
+      { "name": "spawn_condition", "type": "string", "description": "Condition: always, time, trigger, quest", "required": false, "default": "always" },
+      { "name": "respawn_time", "type": "number", "description": "Seconds until respawn (0 = no respawn)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "nf_npc_vendor",
+    "category": "NarrativeForge",
+    "description": "Configure an NPC as a vendor with shop name, inventory, and currency type.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "NarrativeForge session identifier", "required": true },
+      { "name": "npc_id", "type": "string", "description": "NPC to make a vendor", "required": true },
+      { "name": "shop_name", "type": "string", "description": "Shop display name", "required": true },
+      { "name": "items", "type": "string", "description": "JSON array of item objects", "required": false },
+      { "name": "currency_type", "type": "string", "description": "Currency: gold, credits, tokens", "required": false, "default": "gold" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "nf_quest_chain",
+    "category": "NarrativeForge",
+    "description": "Link multiple quests into a sequential or branching chain.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "NarrativeForge session identifier", "required": true },
+      { "name": "chain_name", "type": "string", "description": "Chain display name", "required": true },
+      { "name": "quest_ids", "type": "string", "description": "Comma-separated quest IDs in order", "required": true },
+      { "name": "sequential", "type": "boolean", "description": "Whether quests must be completed in order", "required": false, "default": "true" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "nf_quest_condition",
+    "category": "NarrativeForge",
+    "description": "Add a prerequisite condition to a quest that must be met before it can be accepted.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "NarrativeForge session identifier", "required": true },
+      { "name": "quest_id", "type": "string", "description": "Quest to add condition to", "required": true },
+      { "name": "condition_type", "type": "string", "description": "Type: level, item, quest_complete, faction, time, location", "required": true },
+      { "name": "value", "type": "string", "description": "Condition value (level number, item id, quest id, etc.)", "required": true }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "nf_quest_create",
+    "category": "NarrativeForge",
+    "description": "Create a new quest with type, objectives, rewards, prerequisites, and failure conditions.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "NarrativeForge session identifier", "required": true },
+      { "name": "quest_name", "type": "string", "description": "Display name of the quest", "required": true },
+      { "name": "quest_type", "type": "string", "description": "Type: main, side, repeatable, daily, chain, hidden", "required": true },
+      { "name": "description", "type": "string", "description": "Quest description shown to the player", "required": true },
+      { "name": "level_requirement", "type": "number", "description": "Minimum player level to accept", "required": false },
+      { "name": "auto_accept", "type": "boolean", "description": "Whether the quest auto-accepts on trigger", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "nf_quest_debug",
+    "category": "NarrativeForge",
+    "description": "Debug quest state: complete, fail, reset, or advance a quest for testing.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "NarrativeForge session identifier", "required": true },
+      { "name": "quest_id", "type": "string", "description": "Quest to debug (omit to list all)", "required": false },
+      { "name": "action", "type": "string", "description": "Debug action: complete, fail, reset, advance", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "nf_quest_journal",
+    "category": "NarrativeForge",
+    "description": "Configure the quest journal UI layout and display options.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "NarrativeForge session identifier", "required": true },
+      { "name": "layout", "type": "string", "description": "Layout: tabbed, scrolling, categorized", "required": false, "default": "tabbed" },
+      { "name": "show_completed", "type": "boolean", "description": "Show completed quests", "required": false, "default": "true" },
+      { "name": "show_failed", "type": "boolean", "description": "Show failed quests", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "nf_quest_modify",
+    "category": "NarrativeForge",
+    "description": "Modify an existing quest's properties such as name, description, type, or state.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "NarrativeForge session identifier", "required": true },
+      { "name": "quest_id", "type": "string", "description": "Quest to modify", "required": true },
+      { "name": "changes", "type": "object", "description": "JSON object of fields to update", "required": true }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "nf_quest_objective",
+    "category": "NarrativeForge",
+    "description": "Add an objective to a quest with type, target, count, and optional flag.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "NarrativeForge session identifier", "required": true },
+      { "name": "quest_id", "type": "string", "description": "Quest to add objective to", "required": true },
+      { "name": "objective_type", "type": "string", "description": "Type: kill, collect, interact, escort, survive, reach, defend, craft, talk, discover", "required": true },
+      { "name": "target", "type": "string", "description": "Target entity or location name", "required": true },
+      { "name": "count", "type": "number", "description": "Required count to complete", "required": false, "default": "1" },
+      { "name": "optional", "type": "boolean", "description": "Whether this objective is optional", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "nf_quest_reward",
+    "category": "NarrativeForge",
+    "description": "Add a reward to a quest: XP, gold, items, reputation, abilities, or custom currency.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "NarrativeForge session identifier", "required": true },
+      { "name": "quest_id", "type": "string", "description": "Quest to add reward to", "required": true },
+      { "name": "reward_type", "type": "string", "description": "Type: xp, gold, item, reputation, ability, currency", "required": true },
+      { "name": "amount", "type": "number", "description": "Reward amount", "required": false },
+      { "name": "item_id", "type": "string", "description": "Item identifier (for item rewards)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "nf_quest_tracker",
+    "category": "NarrativeForge",
+    "description": "Configure the quest tracker HUD widget style and display settings.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "NarrativeForge session identifier", "required": true },
+      { "name": "quest_id", "type": "string", "description": "Quest to track", "required": true },
+      { "name": "tracker_style", "type": "string", "description": "Style: minimal, detailed, compass, floating", "required": false, "default": "minimal" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "nf_quest_validate",
+    "category": "NarrativeForge",
+    "description": "Validate all quests in the session for orphan objectives, missing rewards, and broken chains.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "NarrativeForge session identifier", "required": true }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "nf_story_act",
+    "category": "NarrativeForge",
+    "description": "Define a story act with number, description, and linked quest IDs.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "NarrativeForge session identifier", "required": true },
+      { "name": "act_name", "type": "string", "description": "Act display name", "required": true },
+      { "name": "act_number", "type": "number", "description": "Act order number (1, 2, 3...)", "required": true },
+      { "name": "description", "type": "string", "description": "Act summary", "required": false },
+      { "name": "quest_ids", "type": "string", "description": "Comma-separated quest IDs in this act", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "nf_story_branch",
+    "category": "NarrativeForge",
+    "description": "Create a story branch point with optional parent linkage, condition, and weight.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "NarrativeForge session identifier", "required": true },
+      { "name": "branch_name", "type": "string", "description": "Branch display name", "required": true },
+      { "name": "parent_branch", "type": "string", "description": "Parent branch ID", "required": false },
+      { "name": "condition", "type": "string", "description": "Condition expression to enter this branch", "required": false },
+      { "name": "weight", "type": "number", "description": "Selection weight for random branching", "required": false, "default": "1.0" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "nf_story_consequence",
+    "category": "NarrativeForge",
+    "description": "Define a consequence triggered by a story flag change.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "NarrativeForge session identifier", "required": true },
+      { "name": "trigger_flag", "type": "string", "description": "Flag name that triggers this consequence", "required": true },
+      { "name": "consequence_type", "type": "string", "description": "Type: spawn, despawn, unlock, lock, modify, dialogue_change", "required": true },
+      { "name": "target", "type": "string", "description": "Target entity or system affected", "required": true }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "nf_story_ending",
+    "category": "NarrativeForge",
+    "description": "Define a story ending with type, unlock conditions, and description.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "NarrativeForge session identifier", "required": true },
+      { "name": "ending_name", "type": "string", "description": "Ending display name", "required": true },
+      { "name": "ending_type", "type": "string", "description": "Type: good, bad, neutral, secret, true", "required": true },
+      { "name": "conditions", "type": "string", "description": "Condition expression to unlock this ending", "required": true },
+      { "name": "description", "type": "string", "description": "Ending narrative description", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "nf_story_flag",
+    "category": "NarrativeForge",
+    "description": "Register a story flag (boolean, integer, or string) for tracking game state.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "NarrativeForge session identifier", "required": true },
+      { "name": "flag_name", "type": "string", "description": "Unique flag name", "required": true },
+      { "name": "flag_type", "type": "string", "description": "Type: bool, int, string", "required": false, "default": "bool" },
+      { "name": "default_value", "type": "string", "description": "Default value for this flag", "required": false },
+      { "name": "persistent", "type": "boolean", "description": "Whether flag persists across saves", "required": false, "default": "true" }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "nf_story_flowchart",
+    "category": "NarrativeForge",
+    "description": "Export the story graph as a flowchart in JSON, DOT, or Mermaid format.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "NarrativeForge session identifier", "required": true },
+      { "name": "output_format", "type": "string", "description": "Format: json, dot, mermaid", "required": false, "default": "json" },
+      { "name": "include_conditions", "type": "boolean", "description": "Include condition labels on edges", "required": false, "default": "true" }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "nf_story_recap",
+    "category": "NarrativeForge",
+    "description": "Generate a narrative summary of the current story state.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "NarrativeForge session identifier", "required": true },
+      { "name": "include_quests", "type": "boolean", "description": "Include quest status", "required": false, "default": "true" },
+      { "name": "include_factions", "type": "boolean", "description": "Include faction standings", "required": false, "default": "true" },
+      { "name": "include_npcs", "type": "boolean", "description": "Include NPC relationships", "required": false }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "nf_story_timeline",
+    "category": "NarrativeForge",
+    "description": "Create a story timeline with ordered events and descriptions.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "NarrativeForge session identifier", "required": true },
+      { "name": "timeline_name", "type": "string", "description": "Timeline display name", "required": true },
+      { "name": "events", "type": "string", "description": "JSON array of {time, event, description} objects", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  }
+]

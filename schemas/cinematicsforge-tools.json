@@ -1,0 +1,1065 @@
+[
+  {
+    "name": "cn_camera_crane",
+    "category": "CinematicsForge",
+    "description": "Create a camera crane/boom rig for sweeping vertical and horizontal camera movements. Configure arm length, pitch angle, and yaw sweep range.",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Active session identifier",
+        "required": true
+      },
+      {
+        "name": "crane_name",
+        "type": "string",
+        "description": "Name for the crane actor",
+        "required": true
+      },
+      {
+        "name": "arm_length",
+        "type": "number",
+        "description": "Crane arm length in Unreal units (cm)",
+        "required": false,
+        "default": "400"
+      },
+      {
+        "name": "arm_pitch",
+        "type": "number",
+        "description": "Initial arm pitch angle in degrees (negative = looking down)",
+        "required": false,
+        "default": "-15"
+      },
+      {
+        "name": "yaw_range",
+        "type": "number",
+        "description": "Maximum yaw sweep range in degrees",
+        "required": false,
+        "default": "180"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "cn_camera_create",
+    "category": "CinematicsForge",
+    "description": "Create a CineCameraActor with realistic lens settings. Configure focal length, aperture (f-stop), sensor size preset, and focus method for cinematic shots.",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Active session identifier",
+        "required": true
+      },
+      {
+        "name": "camera_name",
+        "type": "string",
+        "description": "Name for the camera actor",
+        "required": true
+      },
+      {
+        "name": "focal_length",
+        "type": "number",
+        "description": "Lens focal length in mm (e.g., 24, 35, 50, 85, 135)",
+        "required": false,
+        "default": "35"
+      },
+      {
+        "name": "aperture",
+        "type": "number",
+        "description": "Aperture f-stop (e.g., 1.4, 2.8, 5.6, 8.0, 16.0)",
+        "required": false,
+        "default": "2.8"
+      },
+      {
+        "name": "sensor_size",
+        "type": "string",
+        "description": "Sensor size preset: super35, full_frame, alexa, or red",
+        "required": false,
+        "default": "super35"
+      },
+      {
+        "name": "focus_method",
+        "type": "string",
+        "description": "Focus method: manual, tracking, or none",
+        "required": false,
+        "default": "manual"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "cn_camera_rail",
+    "category": "CinematicsForge",
+    "description": "Create a camera rail/dolly track for smooth camera movement. Supports linear, spline, and circular rail types with configurable length and speed.",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Active session identifier",
+        "required": true
+      },
+      {
+        "name": "rail_name",
+        "type": "string",
+        "description": "Name for the camera rail actor",
+        "required": true
+      },
+      {
+        "name": "rail_type",
+        "type": "string",
+        "description": "Rail geometry: linear, spline, or circular",
+        "required": false,
+        "default": "linear"
+      },
+      {
+        "name": "length",
+        "type": "number",
+        "description": "Rail length in Unreal units (cm)",
+        "required": false,
+        "default": "500"
+      },
+      {
+        "name": "speed",
+        "type": "number",
+        "description": "Camera travel speed in units per second",
+        "required": false,
+        "default": "100"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "cn_camera_rig",
+    "category": "CinematicsForge",
+    "description": "Create a multi-camera rig for quick angle switching. Arrange cameras in linear, arc, surround, or custom layouts. Ideal for dialogue scenes, action coverage, or live-switching setups.",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Active session identifier",
+        "required": true
+      },
+      {
+        "name": "rig_name",
+        "type": "string",
+        "description": "Name for the multi-camera rig",
+        "required": true
+      },
+      {
+        "name": "camera_count",
+        "type": "number",
+        "description": "Number of cameras in the rig (2-12)",
+        "required": false,
+        "default": "3"
+      },
+      {
+        "name": "layout",
+        "type": "string",
+        "description": "Camera arrangement: linear, arc, surround, or custom",
+        "required": false,
+        "default": "arc"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "cn_camera_shake",
+    "category": "CinematicsForge",
+    "description": "Define a camera shake preset for impact effects, explosions, footsteps, or handheld feel. Configure intensity, duration, and whether shake falls off over time.",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Active session identifier",
+        "required": true
+      },
+      {
+        "name": "shake_name",
+        "type": "string",
+        "description": "Name for the camera shake preset",
+        "required": true
+      },
+      {
+        "name": "intensity",
+        "type": "string",
+        "description": "Shake intensity: light, medium, heavy, or explosive",
+        "required": false,
+        "default": "medium"
+      },
+      {
+        "name": "duration",
+        "type": "number",
+        "description": "Shake duration in seconds",
+        "required": false,
+        "default": "0.5"
+      },
+      {
+        "name": "falloff",
+        "type": "boolean",
+        "description": "Whether shake intensity decreases over duration",
+        "required": false,
+        "default": "true"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "cn_cinematic_lighting",
+    "category": "CinematicsForge",
+    "description": "Create a dramatic cinematic lighting setup. Choose from classic film lighting patterns (three-point, Rembrandt, split, butterfly, rim, silhouette, moonlight) with configurable key light intensity and color.",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Active session identifier",
+        "required": true
+      },
+      {
+        "name": "setup_name",
+        "type": "string",
+        "description": "Name for the lighting setup",
+        "required": true
+      },
+      {
+        "name": "setup_type",
+        "type": "string",
+        "description": "Lighting pattern: three_point, rembrandt, split, butterfly, rim, silhouette, or moonlight",
+        "required": true
+      },
+      {
+        "name": "key_intensity",
+        "type": "number",
+        "description": "Key light intensity in lux (cd/m2)",
+        "required": false,
+        "default": "5"
+      },
+      {
+        "name": "key_color",
+        "type": "string",
+        "description": "Key light color as hex (e.g., #FFFFFF, #FFD700)",
+        "required": false,
+        "default": "#FFFFFF"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "cn_color_grade",
+    "category": "CinematicsForge",
+    "description": "Create a color grading preset with cinematic styles. Choose from predefined looks (cinematic, warm, cool, noir, etc.) or fine-tune temperature, tint, and saturation manually.",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Active session identifier",
+        "required": true
+      },
+      {
+        "name": "preset_name",
+        "type": "string",
+        "description": "Name for the color grading preset",
+        "required": true
+      },
+      {
+        "name": "style",
+        "type": "string",
+        "description": "Color style: cinematic, warm, cool, desaturated, noir, vintage, horror, or scifi",
+        "required": true
+      },
+      {
+        "name": "temperature",
+        "type": "number",
+        "description": "Color temperature adjustment (-1.0 cool to 1.0 warm)",
+        "required": false,
+        "default": "0.0"
+      },
+      {
+        "name": "tint",
+        "type": "number",
+        "description": "Green-magenta tint (-1.0 green to 1.0 magenta)",
+        "required": false,
+        "default": "0.0"
+      },
+      {
+        "name": "saturation",
+        "type": "number",
+        "description": "Color saturation multiplier (0.0 = grayscale, 1.0 = normal, 2.0 = vivid)",
+        "required": false,
+        "default": "1.0"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "cn_dof_setup",
+    "category": "CinematicsForge",
+    "description": "Configure depth of field for cinematic focus effects. Choose between Gaussian, Bokeh, or Cinematic DoF methods with focal distance, aperture, and bokeh shape controls.",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Active session identifier",
+        "required": true
+      },
+      {
+        "name": "method",
+        "type": "string",
+        "description": "DoF method: gaussian, bokeh, or cinematic",
+        "required": false,
+        "default": "cinematic"
+      },
+      {
+        "name": "focal_distance",
+        "type": "number",
+        "description": "Focus distance from camera in cm",
+        "required": false,
+        "default": "300"
+      },
+      {
+        "name": "aperture",
+        "type": "number",
+        "description": "Aperture f-stop (lower = shallower DoF)",
+        "required": false,
+        "default": "2.8"
+      },
+      {
+        "name": "bokeh_shape",
+        "type": "string",
+        "description": "Bokeh highlight shape: circle, hexagon, or octagon",
+        "required": false,
+        "default": "circle"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "cn_lens_effect",
+    "category": "CinematicsForge",
+    "description": "Apply lens effects to enhance cinematic realism. Supports lens flare, film grain, barrel distortion, vignette, bloom, and anamorphic streak effects with adjustable intensity.",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Active session identifier",
+        "required": true
+      },
+      {
+        "name": "effect_type",
+        "type": "string",
+        "description": "Effect type: lens_flare, film_grain, barrel_distortion, vignette, bloom, or anamorphic",
+        "required": true
+      },
+      {
+        "name": "intensity",
+        "type": "number",
+        "description": "Effect intensity (0.0 = off, 1.0 = full)",
+        "required": false,
+        "default": "0.5"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "cn_post_process_volume",
+    "category": "CinematicsForge",
+    "description": "Create or configure a Post Process Volume with cinematic visual effects. Adjust bloom, exposure compensation, color grading LUT, vignette, and chromatic aberration.",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Active session identifier",
+        "required": true
+      },
+      {
+        "name": "profile_name",
+        "type": "string",
+        "description": "Name for the post-process profile",
+        "required": true
+      },
+      {
+        "name": "bloom_intensity",
+        "type": "number",
+        "description": "Bloom effect intensity (0.0 = off, 1.0 = default, 5.0+ = extreme)",
+        "required": false,
+        "default": "1.0"
+      },
+      {
+        "name": "exposure_compensation",
+        "type": "number",
+        "description": "Exposure bias in EV stops (-4.0 to 4.0)",
+        "required": false,
+        "default": "0.0"
+      },
+      {
+        "name": "color_grading_lut",
+        "type": "string",
+        "description": "Path to a color grading LUT texture asset",
+        "required": false,
+        "default": ""
+      },
+      {
+        "name": "vignette",
+        "type": "number",
+        "description": "Vignette intensity (0.0 = off, 1.0 = strong)",
+        "required": false,
+        "default": "0.0"
+      },
+      {
+        "name": "chromatic_aberration",
+        "type": "number",
+        "description": "Chromatic aberration intensity (0.0 = off, 1.0 = strong)",
+        "required": false,
+        "default": "0.0"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "cn_render_pass",
+    "category": "CinematicsForge",
+    "description": "Add a render pass to the Movie Render Queue. Each pass produces a separate image layer for compositing: final image, depth, normals, stencil, object ID, world position, or ambient occlusion.",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Active session identifier",
+        "required": true
+      },
+      {
+        "name": "pass_type",
+        "type": "string",
+        "description": "Render pass type: final_image, depth, normal, stencil, object_id, world_position, or ambient_occlusion",
+        "required": true
+      },
+      {
+        "name": "output_name",
+        "type": "string",
+        "description": "Custom output file name prefix for this pass",
+        "required": false,
+        "default": ""
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "cn_render_queue_submit",
+    "category": "CinematicsForge",
+    "description": "Submit one or more sequences to the Movie Render Queue for offline rendering. Optionally applies a named render preset. Returns job IDs for tracking render progress.",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Active session identifier",
+        "required": true
+      },
+      {
+        "name": "sequences",
+        "type": "array",
+        "description": "Array of sequence IDs to render",
+        "required": true
+      },
+      {
+        "name": "preset_name",
+        "type": "string",
+        "description": "Name of a render settings preset to apply",
+        "required": false,
+        "default": ""
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "cn_render_settings",
+    "category": "CinematicsForge",
+    "description": "Configure Movie Render Queue output settings. Set output format, resolution, anti-aliasing method, and motion blur for high-quality offline rendering.",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Active session identifier",
+        "required": true
+      },
+      {
+        "name": "output_format",
+        "type": "string",
+        "description": "Output format: png, exr, jpeg, avi, or mov",
+        "required": false,
+        "default": "png"
+      },
+      {
+        "name": "resolution",
+        "type": "string",
+        "description": "Output resolution: 720p, 1080p, 2k, 4k, or 8k",
+        "required": false,
+        "default": "1080p"
+      },
+      {
+        "name": "anti_aliasing",
+        "type": "string",
+        "description": "Anti-aliasing method: temporal, spatial, or both",
+        "required": false,
+        "default": "temporal"
+      },
+      {
+        "name": "motion_blur",
+        "type": "boolean",
+        "description": "Enable motion blur",
+        "required": false,
+        "default": "true"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "cn_sequence_bind_actor",
+    "category": "CinematicsForge",
+    "description": "Bind an actor to a Level Sequence for animation. Possessable bindings reference existing level actors; spawnable bindings create sequence-owned instances.",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Active session identifier",
+        "required": true
+      },
+      {
+        "name": "sequence_id",
+        "type": "string",
+        "description": "ID of the sequence to bind the actor to",
+        "required": true
+      },
+      {
+        "name": "actor_name",
+        "type": "string",
+        "description": "Name of the actor in the level to bind",
+        "required": true
+      },
+      {
+        "name": "binding_type",
+        "type": "string",
+        "description": "Binding type: possessable (reference existing) or spawnable (sequence-owned)",
+        "required": false,
+        "default": "possessable"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "cn_sequence_create",
+    "category": "CinematicsForge",
+    "description": "Create a new Level Sequence asset for cinematic authoring. Configures duration, frame rate, and playback mode. Returns a sequence_id for use with other CinematicsForge tools.",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Active session identifier",
+        "required": true
+      },
+      {
+        "name": "sequence_name",
+        "type": "string",
+        "description": "Name for the new Level Sequence asset",
+        "required": true
+      },
+      {
+        "name": "duration",
+        "type": "number",
+        "description": "Sequence duration in seconds",
+        "required": false,
+        "default": "10.0"
+      },
+      {
+        "name": "frame_rate",
+        "type": "string",
+        "description": "Frame rate: 24, 30, 60, or 120",
+        "required": false,
+        "default": "30"
+      },
+      {
+        "name": "playback_mode",
+        "type": "string",
+        "description": "Playback mode: once, loop, or ping_pong",
+        "required": false,
+        "default": "once"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "cn_sequence_keyframe",
+    "category": "CinematicsForge",
+    "description": "Add a keyframe to a track at a specific time. The value format depends on the track type (e.g., 'X,Y,Z' for transform location, '0.0-1.0' for fade). Supports linear, cubic, and constant interpolation.",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Active session identifier",
+        "required": true
+      },
+      {
+        "name": "sequence_id",
+        "type": "string",
+        "description": "ID of the sequence containing the track",
+        "required": true
+      },
+      {
+        "name": "track_id",
+        "type": "string",
+        "description": "ID of the track to add the keyframe to",
+        "required": true
+      },
+      {
+        "name": "time",
+        "type": "number",
+        "description": "Time in seconds for this keyframe",
+        "required": true
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "description": "Keyframe value. Format depends on track type: 'X,Y,Z' for transform, '0.0-1.0' for fade, etc.",
+        "required": true
+      },
+      {
+        "name": "interpolation",
+        "type": "string",
+        "description": "Interpolation type: linear, cubic, or constant",
+        "required": false,
+        "default": "cubic"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "cn_sequence_master",
+    "category": "CinematicsForge",
+    "description": "Create a master sequence that orchestrates multiple sub-sequences (shots) with transitions. This is the top-level container for multi-shot cinematics.",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Active session identifier",
+        "required": true
+      },
+      {
+        "name": "master_name",
+        "type": "string",
+        "description": "Name for the master sequence",
+        "required": true
+      },
+      {
+        "name": "shots",
+        "type": "array",
+        "description": "Array of shot sequence IDs to include (in order)",
+        "required": false,
+        "default": "[]"
+      },
+      {
+        "name": "transition_type",
+        "type": "string",
+        "description": "Default transition between shots: cut, dissolve, fade_black, or fade_white",
+        "required": false,
+        "default": "cut"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "cn_sequence_track_add",
+    "category": "CinematicsForge",
+    "description": "Add a track to an existing Level Sequence. Supports transform, camera_cut, audio, event, fade, material, and particle track types. Optionally targets a specific bound actor.",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Active session identifier",
+        "required": true
+      },
+      {
+        "name": "sequence_id",
+        "type": "string",
+        "description": "ID of the sequence to add the track to",
+        "required": true
+      },
+      {
+        "name": "track_type",
+        "type": "string",
+        "description": "Track type: transform, camera_cut, audio, event, fade, material, or particle",
+        "required": true
+      },
+      {
+        "name": "target_actor",
+        "type": "string",
+        "description": "Name of the actor this track targets (required for transform/material/particle tracks)",
+        "required": false,
+        "default": ""
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "cn_shot_composition_guide",
+    "category": "CinematicsForge",
+    "description": "Get composition guidelines for cinematic framing. Returns grid overlay positions, subject placement recommendations, and visual balance tips based on the chosen composition rule.",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Active session identifier",
+        "required": true
+      },
+      {
+        "name": "guide_type",
+        "type": "string",
+        "description": "Composition guide: rule_of_thirds, golden_ratio, center, diagonal, or fibonacci",
+        "required": true
+      },
+      {
+        "name": "subject_position",
+        "type": "string",
+        "description": "Preferred subject position: left_third, center, or right_third",
+        "required": false,
+        "default": "left_third"
+      }
+    ],
+    "annotations": {
+      "readOnly": true,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "cn_shot_define",
+    "category": "CinematicsForge",
+    "description": "Define a cinematic shot with a specific framing type and duration. Returns composition guidelines, recommended focal lengths, and camera placement tips for the chosen shot type.",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Active session identifier",
+        "required": true
+      },
+      {
+        "name": "shot_name",
+        "type": "string",
+        "description": "Name/label for this shot",
+        "required": true
+      },
+      {
+        "name": "shot_type",
+        "type": "string",
+        "description": "Shot type: establishing, wide, medium, close_up, extreme_close, over_shoulder, pov, aerial, or dutch_angle",
+        "required": true
+      },
+      {
+        "name": "duration",
+        "type": "number",
+        "description": "Shot duration in seconds",
+        "required": false,
+        "default": "3"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "cn_shot_focus_pull",
+    "category": "CinematicsForge",
+    "description": "Animate a focus rack/pull between two subjects. Shifts the focal plane from one target to another, drawing the audience's attention. Requires shallow depth of field for visible effect.",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Active session identifier",
+        "required": true
+      },
+      {
+        "name": "shot_id",
+        "type": "string",
+        "description": "ID of the shot to apply focus pull to",
+        "required": true
+      },
+      {
+        "name": "from_target",
+        "type": "string",
+        "description": "Name of the initially focused actor/subject",
+        "required": true
+      },
+      {
+        "name": "to_target",
+        "type": "string",
+        "description": "Name of the actor/subject to rack focus to",
+        "required": true
+      },
+      {
+        "name": "duration",
+        "type": "number",
+        "description": "Focus pull duration in seconds",
+        "required": false,
+        "default": "1.5"
+      },
+      {
+        "name": "easing",
+        "type": "string",
+        "description": "Easing function: linear, ease_in, or ease_out",
+        "required": false,
+        "default": "ease_out"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "cn_shot_motion_path",
+    "category": "CinematicsForge",
+    "description": "Create a camera motion path for a shot. Supports dolly (forward/back), truck (side-to-side), pedestal (up/down), orbit (around subject), and flythrough movements.",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Active session identifier",
+        "required": true
+      },
+      {
+        "name": "shot_id",
+        "type": "string",
+        "description": "ID of the shot to add motion to",
+        "required": true
+      },
+      {
+        "name": "path_type",
+        "type": "string",
+        "description": "Motion type: dolly_in, dolly_out, truck, pedestal, orbit, or flythrough",
+        "required": true
+      },
+      {
+        "name": "speed",
+        "type": "number",
+        "description": "Camera movement speed in cm/s",
+        "required": false,
+        "default": "50"
+      },
+      {
+        "name": "distance",
+        "type": "number",
+        "description": "Total movement distance in cm",
+        "required": false,
+        "default": "200"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "cn_shot_transition",
+    "category": "CinematicsForge",
+    "description": "Define a transition between two shots. Supports cut, dissolve, wipe, fade, iris, and match_cut transitions with configurable duration.",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Active session identifier",
+        "required": true
+      },
+      {
+        "name": "from_shot",
+        "type": "string",
+        "description": "Shot ID of the outgoing shot",
+        "required": true
+      },
+      {
+        "name": "to_shot",
+        "type": "string",
+        "description": "Shot ID of the incoming shot",
+        "required": true
+      },
+      {
+        "name": "transition_type",
+        "type": "string",
+        "description": "Transition type: cut, dissolve, wipe, fade, iris, or match_cut",
+        "required": true
+      },
+      {
+        "name": "duration",
+        "type": "number",
+        "description": "Transition duration in seconds (0 for hard cut)",
+        "required": false,
+        "default": "0.5"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "cn_storyboard_create",
+    "category": "CinematicsForge",
+    "description": "Generate a storyboard from a sequence by capturing thumbnail frames at regular intervals. Optionally includes annotations with shot type, camera info, and timing for each panel.",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Active session identifier",
+        "required": true
+      },
+      {
+        "name": "sequence_id",
+        "type": "string",
+        "description": "ID of the sequence to generate storyboard from",
+        "required": true
+      },
+      {
+        "name": "frame_interval",
+        "type": "number",
+        "description": "Seconds between storyboard frames",
+        "required": false,
+        "default": "2.0"
+      },
+      {
+        "name": "include_annotations",
+        "type": "boolean",
+        "description": "Include shot type, camera, and timing annotations",
+        "required": false,
+        "default": "true"
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "cn_validate",
+    "category": "CinematicsForge",
+    "description": "Validate the cinematics setup for common issues. Checks for missing actor bindings, unresolved tracks, render settings problems, camera clip coverage gaps, and audio sync issues.",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Active session identifier",
+        "required": true
+      },
+      {
+        "name": "check_types",
+        "type": "array",
+        "description": "Array of check types: bindings, tracks, render_settings, camera_clips, audio_sync",
+        "required": false,
+        "default": "[]"
+      }
+    ],
+    "annotations": {
+      "readOnly": true,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  }
+]

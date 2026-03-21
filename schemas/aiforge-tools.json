@@ -1,0 +1,581 @@
+[
+  {
+    "name": "af_ai_benchmark",
+    "category": "AI Intelligence",
+    "description": "Performance benchmark: measure AI tick cost, perception query cost, pathfinding cost per agent. Budget recommendations and bottleneck identification.",
+    "parameters": [
+      { "name": "action", "type": "string", "description": "Action: run, report, set_budget, estimate", "required": true },
+      { "name": "agent_count", "type": "number", "description": "Number of AI agents to benchmark (default: current count)", "required": false },
+      { "name": "duration", "type": "number", "description": "Benchmark duration in seconds (default 10)", "required": false },
+      { "name": "target_fps", "type": "number", "description": "Target FPS for budget calculation (default 60)", "required": false },
+      { "name": "budget_ms", "type": "number", "description": "AI frame budget in milliseconds (default 4.0)", "required": false },
+      { "name": "include_pathfinding", "type": "boolean", "description": "Include pathfinding costs (default true)", "required": false },
+      { "name": "include_perception", "type": "boolean", "description": "Include perception costs (default true)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "af_ai_debugger",
+    "category": "AI Intelligence",
+    "description": "Runtime AI debug overlay: behavior tree visualization, current state, active goals, perception cones, pathfinding display. Toggle per-agent or global debug view.",
+    "parameters": [
+      { "name": "action", "type": "string", "description": "Action: enable, disable, toggle, snapshot, configure", "required": true },
+      { "name": "agent_id", "type": "string", "description": "Specific agent to debug (empty = all agents)", "required": false },
+      { "name": "show_behavior_tree", "type": "boolean", "description": "Show behavior tree overlay (default true)", "required": false },
+      { "name": "show_perception", "type": "boolean", "description": "Show perception cones/spheres (default true)", "required": false },
+      { "name": "show_pathfinding", "type": "boolean", "description": "Show navigation path (default true)", "required": false },
+      { "name": "show_state", "type": "boolean", "description": "Show current AI state label (default true)", "required": false },
+      { "name": "show_goals", "type": "boolean", "description": "Show active goal stack (default false)", "required": false },
+      { "name": "max_agents", "type": "number", "description": "Maximum agents to show debug for (default 10)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "af_ai_learning",
+    "category": "AI Intelligence",
+    "description": "AI learns from player tactics: tracks player patterns (flanking frequency, weapon preference, ability usage) and adapts with counter-behaviors. Memory persistence across sessions.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Game session identifier", "required": true },
+      { "name": "tracked_behavior", "type": "string", "description": "Behavior to track: flanking, camping, sniping, rushing, turtling, ability_spam, stealth, weapon_switching", "required": true },
+      { "name": "counter_enabled", "type": "boolean", "description": "Enable AI counter-behavior (default true)", "required": false },
+      { "name": "learning_rate", "type": "number", "description": "How fast AI adapts (0.01-1.0, default 0.1)", "required": false },
+      { "name": "memory_window", "type": "number", "description": "How many recent encounters to remember (default 20)", "required": false },
+      { "name": "persist_across_sessions", "type": "boolean", "description": "Save learning data between play sessions (default false)", "required": false },
+      { "name": "confidence_threshold", "type": "number", "description": "Min confidence before AI adapts (0-1, default 0.6)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "af_ai_replay",
+    "category": "AI Intelligence",
+    "description": "Record and replay AI decision sequences for debugging. Step-through mode allows inspecting variables at each decision point. Useful for reproducing edge cases.",
+    "parameters": [
+      { "name": "action", "type": "string", "description": "Action: start_recording, stop_recording, replay, step_forward, step_back, goto_frame, export", "required": true },
+      { "name": "agent_id", "type": "string", "description": "Agent to record/replay", "required": false },
+      { "name": "frame_number", "type": "number", "description": "Target frame for goto_frame action", "required": false },
+      { "name": "playback_speed", "type": "number", "description": "Replay speed multiplier (default 1.0)", "required": false },
+      { "name": "max_frames", "type": "number", "description": "Maximum frames to record (default 3000)", "required": false },
+      { "name": "include_perception", "type": "boolean", "description": "Record perception data per frame (default true)", "required": false },
+      { "name": "include_environment", "type": "boolean", "description": "Record environment state per frame (default false)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "af_ai_telemetry",
+    "category": "AI Intelligence",
+    "description": "Log and analyze AI decisions: decision frequency, state time distribution, common failure paths. Export as CSV/JSON for offline tuning and balancing.",
+    "parameters": [
+      { "name": "action", "type": "string", "description": "Action: start_recording, stop_recording, export, get_summary, clear", "required": true },
+      { "name": "agent_filter", "type": "string", "description": "Filter by agent type or ID (empty = all)", "required": false },
+      { "name": "export_format", "type": "string", "description": "Export format: csv, json, both (default json)", "required": false },
+      { "name": "export_path", "type": "string", "description": "Export file path (default: project saved dir)", "required": false },
+      { "name": "metrics", "type": "string", "description": "Comma-separated: decision_frequency,state_distribution,failure_paths,combat_stats,perception_hits", "required": false },
+      { "name": "sample_rate", "type": "number", "description": "Telemetry sample rate per second (default 10)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "af_action_set",
+    "category": "AI Intelligence",
+    "description": "Define constrained action sets per NPC archetype to prevent LLM hallucination. Tags available actions with priority sorting and fallback behavior. Block-listed actions are rejected at the pipeline level.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "AIForge session identifier", "required": true },
+      { "name": "set_name", "type": "string", "description": "Name for this action set", "required": true },
+      { "name": "action_tags", "type": "string", "description": "JSON array of allowed action tags (e.g. [\"speak\",\"trade\",\"walk\",\"emote\"])", "required": true },
+      { "name": "priority_sort", "type": "string", "description": "Sort actions by priority weight (true/false, default true)", "required": false },
+      { "name": "fallback_action", "type": "string", "description": "Default action when LLM suggests invalid action (default idle)", "required": false },
+      { "name": "block_list", "type": "string", "description": "JSON array of explicitly blocked actions (e.g. [\"attack_player\",\"teleport\"])", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "af_adaptive_difficulty",
+    "category": "AI Intelligence",
+    "description": "Dynamic difficulty adjustment: track player performance (deaths, time-to-kill, accuracy, damage taken) and adjust AI aggression, damage, health, spawn count. Five tuning profiles.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Game session identifier", "required": true },
+      { "name": "profile", "type": "string", "description": "Profile: rubber_band, gentle_curve, hardcore_ceiling, story_mode, custom", "required": false },
+      { "name": "min_difficulty", "type": "number", "description": "Minimum difficulty floor (0-1, default 0.2)", "required": false },
+      { "name": "max_difficulty", "type": "number", "description": "Maximum difficulty ceiling (0-1, default 0.95)", "required": false },
+      { "name": "adjustment_speed", "type": "number", "description": "How fast difficulty adapts (0.1-2.0, default 0.5)", "required": false },
+      { "name": "death_weight", "type": "number", "description": "How much deaths lower difficulty (0-1, default 0.3)", "required": false },
+      { "name": "accuracy_weight", "type": "number", "description": "How much accuracy raises difficulty (0-1, default 0.25)", "required": false },
+      { "name": "ttk_weight", "type": "number", "description": "How much fast kills raise difficulty (0-1, default 0.25)", "required": false },
+      { "name": "damage_taken_weight", "type": "number", "description": "How much damage taken lowers difficulty (0-1, default 0.2)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "af_alertness_system",
+    "category": "AI Intelligence",
+    "description": "Configure alertness state machine: unaware -> suspicious -> alert -> hostile -> searching -> returning. Set thresholds, decay rates, and visual indicators per state.",
+    "parameters": [
+      { "name": "agent_id", "type": "string", "description": "AI agent identifier", "required": true },
+      { "name": "initial_state", "type": "string", "description": "Starting state: unaware, suspicious, alert, hostile, searching, returning", "required": false },
+      { "name": "suspicion_threshold", "type": "number", "description": "Stimulus amount to reach suspicious (default 30)", "required": false },
+      { "name": "alert_threshold", "type": "number", "description": "Stimulus amount to reach alert (default 60)", "required": false },
+      { "name": "hostile_threshold", "type": "number", "description": "Stimulus amount to reach hostile (default 90)", "required": false },
+      { "name": "decay_rate", "type": "number", "description": "Alertness decay per second when unstimulated (default 5)", "required": false },
+      { "name": "search_duration", "type": "number", "description": "Seconds to search before returning (default 15)", "required": false },
+      { "name": "show_indicators", "type": "boolean", "description": "Show visual state indicators (default true)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "af_awareness_map",
+    "category": "AI Intelligence",
+    "description": "Create shared awareness between AI agents. Influence maps, heat maps, last-known-position sharing, communication radius for coordinated group behavior.",
+    "parameters": [
+      { "name": "map_id", "type": "string", "description": "Awareness map identifier (create new or update existing)", "required": false },
+      { "name": "faction", "type": "string", "description": "Faction this map belongs to", "required": true },
+      { "name": "map_type", "type": "string", "description": "Type: influence, heat, threat, lkp (last-known-position)", "required": true },
+      { "name": "grid_resolution", "type": "number", "description": "Grid cell size in units (default 200)", "required": false },
+      { "name": "communication_radius", "type": "number", "description": "Max range agents share info (default 3000)", "required": false },
+      { "name": "decay_rate", "type": "number", "description": "Map value decay per second (default 0.05)", "required": false },
+      { "name": "propagation_speed", "type": "number", "description": "How fast info spreads between agents (default 1.0)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "af_companion_banter",
+    "category": "AI Intelligence",
+    "description": "Configure contextual companion dialogue triggers: location-based, combat, discovery, rest, near-death, achievement responses. Relationship-gated conversation lines.",
+    "parameters": [
+      { "name": "companion_id", "type": "string", "description": "Companion identifier", "required": true },
+      { "name": "trigger_context", "type": "string", "description": "Context: combat_start, combat_end, near_death, discovery, rest, location, achievement, idle, companion_interact", "required": true },
+      { "name": "dialogue_pool_size", "type": "number", "description": "Number of variant lines per trigger (default 5)", "required": false },
+      { "name": "min_relationship", "type": "number", "description": "Minimum relationship level to trigger (0-1, default 0)", "required": false },
+      { "name": "cooldown", "type": "number", "description": "Seconds between banter triggers (default 30)", "required": false },
+      { "name": "interrupt_combat", "type": "boolean", "description": "Can trigger during active combat (default false)", "required": false },
+      { "name": "requires_companion", "type": "string", "description": "Only trigger when near specific other companion", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "af_companion_commands",
+    "category": "AI Intelligence",
+    "description": "Configure companion command system: follow, wait, attack, defend, heal, loot, scout, stealth, cover. Supports command queuing and radial menu mapping.",
+    "parameters": [
+      { "name": "companion_id", "type": "string", "description": "Companion identifier", "required": true },
+      { "name": "command", "type": "string", "description": "Command: follow, wait, attack, defend, heal, loot, scout, stealth, cover, regroup, hold_position, free_roam", "required": true },
+      { "name": "target", "type": "string", "description": "Target actor or location name (if applicable)", "required": false },
+      { "name": "queue", "type": "boolean", "description": "Queue command instead of replacing current (default false)", "required": false },
+      { "name": "duration", "type": "number", "description": "Command duration in seconds (0 = until cancelled, default 0)", "required": false },
+      { "name": "priority", "type": "string", "description": "Priority: low, normal, high, critical", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "af_companion_personality",
+    "category": "AI Intelligence",
+    "description": "Dynamic companion personality evolution: traits develop based on shared experiences. Loyalty, trust, disagreement, moral alignment drift over time.",
+    "parameters": [
+      { "name": "companion_id", "type": "string", "description": "Companion identifier", "required": true },
+      { "name": "base_personality", "type": "string", "description": "Base type: brave, cautious, loyal, independent, protective, reckless, analytical, empathetic", "required": false },
+      { "name": "loyalty", "type": "number", "description": "Starting loyalty (0-1, default 0.5)", "required": false },
+      { "name": "trust", "type": "number", "description": "Starting trust (0-1, default 0.5)", "required": false },
+      { "name": "moral_alignment", "type": "number", "description": "Moral alignment (-1=evil to 1=good, default 0)", "required": false },
+      { "name": "evolution_speed", "type": "number", "description": "How fast personality changes (0.1-2.0, default 0.5)", "required": false },
+      { "name": "betrayal_threshold", "type": "number", "description": "Trust below which betrayal is possible (0-0.3, default 0.1)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "af_companion_synergy",
+    "category": "AI Intelligence",
+    "description": "Define companion combo abilities, complementary tactics, and formation bonuses. Synergy scoring between companion archetypes for team composition optimization.",
+    "parameters": [
+      { "name": "companion_a", "type": "string", "description": "First companion identifier", "required": true },
+      { "name": "companion_b", "type": "string", "description": "Second companion identifier", "required": true },
+      { "name": "synergy_type", "type": "string", "description": "Type: combo_attack, formation_bonus, buff_chain, tactical_pair, rescue_protocol", "required": true },
+      { "name": "combo_name", "type": "string", "description": "Name for this synergy combo", "required": false },
+      { "name": "damage_bonus", "type": "number", "description": "Damage multiplier when synergy active (default 1.5)", "required": false },
+      { "name": "cooldown", "type": "number", "description": "Synergy cooldown in seconds (default 30)", "required": false },
+      { "name": "min_relationship", "type": "number", "description": "Minimum relationship for synergy (0-1, default 0.3)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "af_companion_training",
+    "category": "AI Intelligence",
+    "description": "Train companion AI through reward/punish feedback: teach abilities, set behavioral preferences. Training persists across sessions with configurable memory.",
+    "parameters": [
+      { "name": "companion_id", "type": "string", "description": "Companion identifier", "required": true },
+      { "name": "action", "type": "string", "description": "Training action: reward, punish, teach_ability, set_preference, reset", "required": true },
+      { "name": "behavior", "type": "string", "description": "Behavior being trained: aggression, caution, healing_priority, looting, scouting, stealth, support", "required": false },
+      { "name": "intensity", "type": "number", "description": "Reward/punishment intensity (0-1, default 0.5)", "required": false },
+      { "name": "ability_name", "type": "string", "description": "Ability name for teach_ability action", "required": false },
+      { "name": "persist", "type": "boolean", "description": "Save training across sessions (default true)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "af_context_injection",
+    "category": "AI Intelligence",
+    "description": "Configure dynamic runtime context injection for NPC prompts. Bind game-state sources (faction data, inventory, weather, quest progress, nearby NPCs) to template slots with refresh rates and token budgets.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "AIForge session identifier", "required": true },
+      { "name": "template_name", "type": "string", "description": "Name for this context injection template", "required": true },
+      { "name": "context_sources", "type": "string", "description": "JSON array of sources: [{\"tag\":\"faction\",\"source_type\":\"game_state\",\"refresh_rate\":5.0}]", "required": true },
+      { "name": "format", "type": "string", "description": "Output format for injected context: json or text (default json)", "required": false },
+      { "name": "max_context_tokens", "type": "number", "description": "Maximum token budget for injected context (default 500)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "af_counter_strategy",
+    "category": "AI Intelligence",
+    "description": "Define how AI counters specific player strategies: camping->flankers, sniping->smoke+rush, turtling->siege. Map detected player strategy to AI response behaviors.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Game session identifier", "required": true },
+      { "name": "player_strategy", "type": "string", "description": "Strategy to counter: camping, sniping, rushing, turtling, kiting, ability_spam, hit_and_run", "required": true },
+      { "name": "counter_response", "type": "string", "description": "AI response: flank, smoke_rush, siege, spread, focus_fire, retreat_regroup, bait", "required": true },
+      { "name": "detection_threshold", "type": "number", "description": "Confidence needed before countering (0-1, default 0.7)", "required": false },
+      { "name": "response_delay", "type": "number", "description": "Seconds before AI begins counter (default 3.0)", "required": false },
+      { "name": "escalation_enabled", "type": "boolean", "description": "Escalate counter if player persists (default true)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "af_difficulty_preset",
+    "category": "AI Intelligence",
+    "description": "Create named difficulty presets with per-system tuning: AI reaction time, accuracy, perception range, health multipliers, resource availability, puzzle hint frequency.",
+    "parameters": [
+      { "name": "preset_name", "type": "string", "description": "Name for this difficulty preset", "required": true },
+      { "name": "base_level", "type": "string", "description": "Base level: easy, normal, hard, nightmare, custom", "required": false },
+      { "name": "ai_reaction_time", "type": "number", "description": "AI reaction delay in seconds (default 0.5)", "required": false },
+      { "name": "ai_accuracy", "type": "number", "description": "AI accuracy multiplier (0-1, default 0.6)", "required": false },
+      { "name": "ai_perception_mult", "type": "number", "description": "AI perception range multiplier (default 1.0)", "required": false },
+      { "name": "enemy_health_mult", "type": "number", "description": "Enemy health multiplier (default 1.0)", "required": false },
+      { "name": "enemy_damage_mult", "type": "number", "description": "Enemy damage multiplier (default 1.0)", "required": false },
+      { "name": "resource_mult", "type": "number", "description": "Resource availability multiplier (default 1.0)", "required": false },
+      { "name": "puzzle_hints", "type": "string", "description": "Puzzle hint level: none, subtle, moderate, obvious", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "af_director_setup",
+    "category": "AI Intelligence",
+    "description": "Configure a meta-AI director that controls pacing, tension curves, resource distribution, and encounter frequency. Inspired by Left 4 Dead Director. Targets emotional arcs.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Game session identifier", "required": true },
+      { "name": "director_style", "type": "string", "description": "Style: cinematic, survival, action, horror, sandbox", "required": false },
+      { "name": "intensity_target", "type": "number", "description": "Target average intensity (0-1, default 0.5)", "required": false },
+      { "name": "pacing_speed", "type": "number", "description": "How fast pacing changes (0.1-3.0, default 1.0)", "required": false },
+      { "name": "rest_min_duration", "type": "number", "description": "Minimum rest period in seconds (default 20)", "required": false },
+      { "name": "climax_interval", "type": "number", "description": "Seconds between climax moments (default 180)", "required": false },
+      { "name": "player_count", "type": "number", "description": "Number of players (scales encounter size, default 1)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "af_ecosystem",
+    "category": "AI Intelligence",
+    "description": "Living world ecosystem simulation: creature populations, food chains, territorial behaviors, migration patterns, breeding seasons, and population balance for a nature sim.",
+    "parameters": [
+      { "name": "ecosystem_id", "type": "string", "description": "Ecosystem identifier", "required": false },
+      { "name": "species_name", "type": "string", "description": "Species to add/configure", "required": true },
+      { "name": "role", "type": "string", "description": "Ecosystem role: apex_predator, predator, herbivore, scavenger, producer, decomposer", "required": true },
+      { "name": "initial_population", "type": "number", "description": "Starting population count (default 20)", "required": false },
+      { "name": "max_population", "type": "number", "description": "Population cap (default 100)", "required": false },
+      { "name": "reproduction_rate", "type": "number", "description": "Offspring per cycle (default 0.1)", "required": false },
+      { "name": "territory_size", "type": "number", "description": "Territory radius per individual (default 500)", "required": false },
+      { "name": "migration_enabled", "type": "boolean", "description": "Enable seasonal migration (default false)", "required": false },
+      { "name": "prey_species", "type": "string", "description": "Comma-separated prey species names", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "af_emergent_rules",
+    "category": "AI Intelligence",
+    "description": "Define interaction rules between AI types: predator-prey, territorial, cooperative, competitive, parasitic. Creates emergent ecosystem behaviors from simple rules.",
+    "parameters": [
+      { "name": "rule_name", "type": "string", "description": "Name for this interaction rule", "required": true },
+      { "name": "agent_type_a", "type": "string", "description": "First AI type (e.g., wolf, guard, merchant)", "required": true },
+      { "name": "agent_type_b", "type": "string", "description": "Second AI type", "required": true },
+      { "name": "relationship", "type": "string", "description": "Relationship: predator_prey, territorial, cooperative, competitive, parasitic, symbiotic, neutral", "required": true },
+      { "name": "interaction_range", "type": "number", "description": "Range at which interaction triggers (default 1000)", "required": false },
+      { "name": "aggression", "type": "number", "description": "Base aggression between types (0-1, default 0.5)", "required": false },
+      { "name": "flee_threshold", "type": "number", "description": "Health ratio below which prey flees (0-1, default 0.5)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "af_encounter_manager",
+    "category": "AI Intelligence",
+    "description": "Dynamic encounter spawning: wave composition based on player performance, cooldowns between encounters, boss triggers, and rest area enforcement.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Game session identifier", "required": true },
+      { "name": "encounter_type", "type": "string", "description": "Type: wave, ambush, patrol, boss, mini_boss, horde", "required": true },
+      { "name": "enemy_budget", "type": "number", "description": "Spawn point budget for this encounter (default 100)", "required": false },
+      { "name": "wave_count", "type": "number", "description": "Number of waves (default 1)", "required": false },
+      { "name": "wave_interval", "type": "number", "description": "Seconds between waves (default 15)", "required": false },
+      { "name": "cooldown_after", "type": "number", "description": "Minimum seconds before next encounter (default 30)", "required": false },
+      { "name": "difficulty_scale", "type": "number", "description": "Scale encounter difficulty (0.5-2.0, default 1.0)", "required": false },
+      { "name": "escape_allowed", "type": "boolean", "description": "Can the player flee this encounter (default true)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "af_event_director",
+    "category": "AI Intelligence",
+    "description": "Trigger narrative/world events based on pacing needs: ambushes, ally arrivals, weather changes, environmental hazards. Event pool with cooldowns and prerequisites.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Game session identifier", "required": true },
+      { "name": "event_name", "type": "string", "description": "Name for this event", "required": true },
+      { "name": "event_type", "type": "string", "description": "Type: ambush, ally_arrival, weather_change, hazard, discovery, narrative_beat, boss_intro", "required": true },
+      { "name": "trigger_condition", "type": "string", "description": "When to fire: tension_peak, tension_valley, player_idle, timer, health_low, area_enter", "required": false },
+      { "name": "cooldown", "type": "number", "description": "Minimum seconds before event can repeat (default 120)", "required": false },
+      { "name": "priority", "type": "number", "description": "Priority when multiple events eligible (1-10, default 5)", "required": false },
+      { "name": "prerequisite_event", "type": "string", "description": "Event that must fire first (empty = none)", "required": false },
+      { "name": "max_occurrences", "type": "number", "description": "Max times this event can fire per session (0 = unlimited, default 0)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "af_inmu_pipeline",
+    "category": "AI Intelligence",
+    "description": "Configure a multi-layer LLM output validation pipeline (Interpretation, Narration, Mutation Gate, Utilization). Prevents hallucinated NPC behaviors and enforces safety rules on AI-generated actions.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "AIForge session identifier", "required": true },
+      { "name": "pipeline_name", "type": "string", "description": "Name for this validation pipeline", "required": true },
+      { "name": "safety_rules", "type": "string", "description": "JSON array of safety rules (e.g. [\"no_player_kill\",\"no_inventory_steal\"])", "required": false },
+      { "name": "mutation_policy", "type": "string", "description": "State mutation policy: restrictive, moderate, permissive (default restrictive)", "required": false },
+      { "name": "allowed_state_changes", "type": "string", "description": "JSON array of allowed NPC state changes (e.g. [\"mood\",\"trust\",\"location\"])", "required": false },
+      { "name": "max_trait_delta", "type": "number", "description": "Maximum per-interaction trait change magnitude (0-1, default 0.1)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "af_line_of_sight",
+    "category": "AI Intelligence",
+    "description": "Configure line-of-sight checks: occlusion modes, foliage penetration, darkness modifier, distance falloff. Multiple check modes (raycast, cone, sphere).",
+    "parameters": [
+      { "name": "agent_id", "type": "string", "description": "AI agent identifier", "required": true },
+      { "name": "check_mode", "type": "string", "description": "LOS check mode: raycast, cone, sphere, multi_ray", "required": false },
+      { "name": "occlusion_enabled", "type": "boolean", "description": "Enable occlusion checks (default true)", "required": false },
+      { "name": "foliage_penetration", "type": "number", "description": "How much foliage reduces visibility (0-1, default 0.5)", "required": false },
+      { "name": "darkness_modifier", "type": "number", "description": "Darkness reduction to sight range (0-1, default 0.7)", "required": false },
+      { "name": "distance_falloff", "type": "string", "description": "Falloff curve: linear, quadratic, exponential, step", "required": false },
+      { "name": "check_interval", "type": "number", "description": "Seconds between LOS checks (default 0.2)", "required": false },
+      { "name": "ray_count", "type": "number", "description": "Number of rays for multi_ray mode (default 5)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "af_local_llm_setup",
+    "category": "AI Intelligence",
+    "description": "Configure local LLM inference for NPC dialogue generation. Set model path, quantization level, context window, GPU/CPU execution mode, and token limits for real-time conversational AI.",
+    "parameters": [
+      { "name": "agent_id", "type": "string", "description": "AI agent identifier for this LLM configuration", "required": true },
+      { "name": "model_path", "type": "string", "description": "Path to GGUF/ONNX model file for local inference", "required": true },
+      { "name": "quantization", "type": "string", "description": "Quantization level: q4_0, q4_1, q5_0, q8_0, f16 (default q4_0)", "required": false },
+      { "name": "context_window", "type": "number", "description": "Context window size in tokens (default 2048)", "required": false },
+      { "name": "max_tokens", "type": "number", "description": "Maximum response tokens per inference call (default 256)", "required": false },
+      { "name": "gpu_layers", "type": "number", "description": "Number of layers to offload to GPU (-1=auto, 0=CPU only, default -1)", "required": false },
+      { "name": "temperature", "type": "number", "description": "Sampling temperature for response diversity (0.0-2.0, default 0.7)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "af_mood_contagion",
+    "category": "AI Intelligence",
+    "description": "Emotional contagion system: panic spreads through crowds, morale boosts propagate, laughter/fear/anger cascades between NPCs. Configurable radius and intensity falloff.",
+    "parameters": [
+      { "name": "config_id", "type": "string", "description": "Contagion config identifier", "required": false },
+      { "name": "emotion", "type": "string", "description": "Emotion: panic, fear, anger, joy, courage, grief, excitement, calm", "required": true },
+      { "name": "spread_radius", "type": "number", "description": "Contagion spread radius (default 1000)", "required": false },
+      { "name": "spread_speed", "type": "number", "description": "Spread speed multiplier (default 1.0)", "required": false },
+      { "name": "intensity_falloff", "type": "string", "description": "Falloff: linear, quadratic, exponential, none", "required": false },
+      { "name": "max_hops", "type": "number", "description": "Maximum NPC-to-NPC spread hops (default 3)", "required": false },
+      { "name": "resistance_factor", "type": "number", "description": "NPC emotional resistance (0-1, default 0.3)", "required": false },
+      { "name": "duration", "type": "number", "description": "How long contagion effect lasts on individual (seconds, default 30)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "af_multiplayer_npc_sync",
+    "category": "AI Intelligence",
+    "description": "Configure NPC cognitive state synchronization for multiplayer: server-authoritative dialogue, state replication priority, deterministic behavior seeds for consistent AI across clients.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "AIForge session identifier", "required": true },
+      { "name": "sync_mode", "type": "string", "description": "Sync mode: server_authoritative, client_predicted, hybrid (default server_authoritative)", "required": false },
+      { "name": "replication_priority", "type": "number", "description": "Replication priority 0-10 (higher = replicated more often, default 5)", "required": false },
+      { "name": "state_fields", "type": "string", "description": "JSON array of state fields to replicate (e.g. [\"mood\",\"trust\",\"dialogue_history\"])", "required": false },
+      { "name": "deterministic_seed", "type": "number", "description": "Random seed for deterministic NPC behavior across clients (0=random)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "af_npc_knowledge_base",
+    "category": "AI Intelligence",
+    "description": "Create and manage RAG knowledge bases for NPC context — character lore, world facts, conversation history. Supports relevance-scored retrieval with configurable memory decay.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "AIForge session identifier", "required": true },
+      { "name": "kb_name", "type": "string", "description": "Knowledge base name (unique per session)", "required": true },
+      { "name": "action", "type": "string", "description": "Action: create, add_document, query (default create)", "required": false },
+      { "name": "content", "type": "string", "description": "Document content to add or query text to search", "required": false },
+      { "name": "relevance_threshold", "type": "number", "description": "Minimum relevance score for results (0-1, default 0.7)", "required": false },
+      { "name": "max_results", "type": "number", "description": "Maximum number of results to return (default 5)", "required": false },
+      { "name": "memory_decay_rate", "type": "number", "description": "Rate at which older memories lose relevance per hour (0-1, default 0.05)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "af_npc_live_dialogue",
+    "category": "AI Intelligence",
+    "description": "Generate dynamic NPC dialogue using local LLM with personality traits, memory context, and game-state injection. Extracts intent-to-action mappings from responses for gameplay integration.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "AIForge session identifier", "required": true },
+      { "name": "npc_name", "type": "string", "description": "NPC character name for dialogue generation", "required": true },
+      { "name": "player_input", "type": "string", "description": "Player dialogue or action text to respond to", "required": true },
+      { "name": "personality_traits", "type": "string", "description": "JSON object of personality traits (e.g. {\"brave\":0.8,\"kind\":0.6})", "required": false },
+      { "name": "mood", "type": "string", "description": "Current NPC mood: neutral, happy, angry, fearful, suspicious, sad (default neutral)", "required": false },
+      { "name": "context_tags", "type": "string", "description": "JSON array of context tags to inject (e.g. [\"quest_active\",\"night_time\"])", "required": false },
+      { "name": "max_response_length", "type": "number", "description": "Maximum response length in words (default 100)", "required": false },
+      { "name": "extract_intents", "type": "string", "description": "Extract intent-to-action mappings from response (true/false, default true)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "af_npc_trust",
+    "category": "AI Intelligence",
+    "description": "Per-NPC trust system: trust levels unlock behaviors (trading, secrets, quest access, romance). Trust earned/lost through player actions with betrayal mechanics.",
+    "parameters": [
+      { "name": "npc_id", "type": "string", "description": "NPC identifier", "required": true },
+      { "name": "action", "type": "string", "description": "Action: set_initial, modify, check, add_unlock, reset", "required": true },
+      { "name": "trust_change", "type": "number", "description": "Trust modification amount (-1 to 1, for modify action)", "required": false },
+      { "name": "reason", "type": "string", "description": "Reason for trust change (for logging)", "required": false },
+      { "name": "unlock_behavior", "type": "string", "description": "Behavior to unlock: trading, secrets, quest_access, romance, safe_haven, discount, companion_recruit", "required": false },
+      { "name": "unlock_threshold", "type": "number", "description": "Trust level needed for unlock (0-1, default 0.5)", "required": false },
+      { "name": "betrayal_penalty", "type": "number", "description": "Trust lost on betrayal (0-1, default 0.8)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "af_negotiation",
+    "category": "AI Intelligence",
+    "description": "AI negotiation and bartering system: persuasion, intimidation, bribery, deception. Skill checks with personality modifiers, counter-offers, and deal-breaking thresholds.",
+    "parameters": [
+      { "name": "npc_id", "type": "string", "description": "NPC involved in negotiation", "required": true },
+      { "name": "approach", "type": "string", "description": "Approach: persuasion, intimidation, bribery, deception, charm, logic", "required": true },
+      { "name": "player_skill", "type": "number", "description": "Player skill level for this approach (0-100, default 50)", "required": false },
+      { "name": "offer_value", "type": "number", "description": "Value of player offer (for bribery/trade, default 0)", "required": false },
+      { "name": "npc_disposition", "type": "string", "description": "NPC disposition: friendly, neutral, hostile, fearful, greedy", "required": false },
+      { "name": "stakes", "type": "string", "description": "Negotiation stakes: low, medium, high, critical", "required": false },
+      { "name": "allow_counter_offer", "type": "boolean", "description": "Allow NPC to counter-offer (default true)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "af_perception_setup",
+    "category": "AI Intelligence",
+    "description": "Configure AI perception senses: sight (cone angle, range, peripheral), hearing (range, attenuation, sound types), smell (range, decay). Multiple presets available.",
+    "parameters": [
+      { "name": "agent_id", "type": "string", "description": "AI agent identifier", "required": true },
+      { "name": "preset", "type": "string", "description": "Preset: human, predator, guard, robot, zombie, custom", "required": false },
+      { "name": "sight_range", "type": "number", "description": "Sight range in units (default 2000)", "required": false },
+      { "name": "sight_cone_angle", "type": "number", "description": "Sight cone half-angle in degrees (default 60)", "required": false },
+      { "name": "peripheral_range", "type": "number", "description": "Peripheral vision range (default 800)", "required": false },
+      { "name": "hearing_range", "type": "number", "description": "Hearing range in units (default 1500)", "required": false },
+      { "name": "hearing_attenuation", "type": "number", "description": "Hearing falloff curve (0-1, default 0.5)", "required": false },
+      { "name": "smell_range", "type": "number", "description": "Smell detection range (default 0 = disabled)", "required": false },
+      { "name": "smell_decay", "type": "number", "description": "Smell trail decay rate per second (default 0.2)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "af_player_profiling",
+    "category": "AI Intelligence",
+    "description": "Build player profile: classify playstyle (aggressive/cautious/explorer/completionist), estimate skill level, identify preferred mechanics. Feeds AI director decisions.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Game session identifier", "required": true },
+      { "name": "tracking_metrics", "type": "string", "description": "Comma-separated metrics: combat_time,exploration_time,deaths,collectibles,side_quests,speedrun_tendency", "required": false },
+      { "name": "update_interval", "type": "number", "description": "Seconds between profile updates (default 60)", "required": false },
+      { "name": "history_depth", "type": "number", "description": "Number of play sessions to consider (default 5)", "required": false },
+      { "name": "broadcast_to_ai", "type": "boolean", "description": "Share profile with AI agents in real-time (default true)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "af_resource_director",
+    "category": "AI Intelligence",
+    "description": "Dynamic resource distribution: ammo, health, currency placement based on player need. Scarcity vs abundance phases tied to tension curve for dramatic pacing.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Game session identifier", "required": true },
+      { "name": "resource_type", "type": "string", "description": "Resource: health, ammo, currency, ability_charge, crafting_material, key_item", "required": true },
+      { "name": "distribution_mode", "type": "string", "description": "Mode: need_based, tension_linked, random, fixed_rate", "required": false },
+      { "name": "scarcity", "type": "number", "description": "Overall scarcity (0=abundant, 1=scarce, default 0.5)", "required": false },
+      { "name": "desperation_threshold", "type": "number", "description": "Player health/ammo % that triggers emergency drops (default 0.15)", "required": false },
+      { "name": "desperation_multiplier", "type": "number", "description": "Drop rate multiplier in desperation (default 2.0)", "required": false },
+      { "name": "max_stockpile", "type": "number", "description": "Max amount player can hoard before drops stop (default 0 = unlimited)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "af_sense_filter",
+    "category": "AI Intelligence",
+    "description": "Configure what stimuli each AI type responds to. Filter by stimulus type, source affiliation, and priority weighting. Ignore friendly footsteps, react to gunshots, etc.",
+    "parameters": [
+      { "name": "agent_id", "type": "string", "description": "AI agent identifier", "required": true },
+      { "name": "stimulus_type", "type": "string", "description": "Stimulus to configure: footstep, gunshot, explosion, voice, impact, door, alarm, custom", "required": true },
+      { "name": "action", "type": "string", "description": "Action: ignore, low_priority, medium_priority, high_priority, critical", "required": true },
+      { "name": "source_filter", "type": "string", "description": "Source affiliation: any, friendly, hostile, neutral, self", "required": false },
+      { "name": "range_override", "type": "number", "description": "Override detection range for this stimulus (0 = use default)", "required": false },
+      { "name": "cooldown", "type": "number", "description": "Seconds before responding to same stimulus again (default 0)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "af_stealth_config",
+    "category": "AI Intelligence",
+    "description": "Configure stealth system: visibility calculation (light level, movement speed, cover, camouflage), detection meter, noise generation from player actions.",
+    "parameters": [
+      { "name": "config_id", "type": "string", "description": "Stealth config identifier", "required": false },
+      { "name": "light_weight", "type": "number", "description": "How much light affects visibility (0-1, default 0.4)", "required": false },
+      { "name": "movement_weight", "type": "number", "description": "How much movement speed affects visibility (0-1, default 0.3)", "required": false },
+      { "name": "cover_weight", "type": "number", "description": "How much cover reduces visibility (0-1, default 0.2)", "required": false },
+      { "name": "camouflage_weight", "type": "number", "description": "How much camouflage reduces visibility (0-1, default 0.1)", "required": false },
+      { "name": "detection_speed", "type": "number", "description": "Detection meter fill rate (default 1.0)", "required": false },
+      { "name": "detection_drain", "type": "number", "description": "Detection meter drain rate when hidden (default 0.5)", "required": false },
+      { "name": "noise_crouch_walk", "type": "number", "description": "Noise from crouch walking (0-1, default 0.1)", "required": false },
+      { "name": "noise_walk", "type": "number", "description": "Noise from walking (0-1, default 0.3)", "required": false },
+      { "name": "noise_sprint", "type": "number", "description": "Noise from sprinting (0-1, default 0.8)", "required": false },
+      { "name": "noise_attack", "type": "number", "description": "Noise from attacking (0-1, default 1.0)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "af_tension_curve",
+    "category": "AI Intelligence",
+    "description": "Define tension/intensity curves over time with peaks, valleys, crescendos, and denouements. Maps to spawn rates, enemy difficulty, music intensity, and weather systems.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Game session identifier", "required": true },
+      { "name": "curve_name", "type": "string", "description": "Name for this tension curve", "required": true },
+      { "name": "shape", "type": "string", "description": "Curve shape: sawtooth, sine, crescendo, rollercoaster, flat, custom", "required": false },
+      { "name": "duration", "type": "number", "description": "Curve duration in seconds (default 300)", "required": false },
+      { "name": "peak_intensity", "type": "number", "description": "Maximum intensity (0-1, default 0.9)", "required": false },
+      { "name": "valley_intensity", "type": "number", "description": "Minimum intensity (0-1, default 0.1)", "required": false },
+      { "name": "peak_count", "type": "number", "description": "Number of peaks in the curve (default 3)", "required": false },
+      { "name": "affects_spawns", "type": "boolean", "description": "Map to enemy spawn rate (default true)", "required": false },
+      { "name": "affects_music", "type": "boolean", "description": "Map to music intensity (default true)", "required": false },
+      { "name": "affects_weather", "type": "boolean", "description": "Map to weather severity (default false)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "af_volition_config",
+    "category": "AI Intelligence",
+    "description": "Configure autonomous NPC decision-making: brain modes (Hybrid/Utility/Passive), action queue depth, reflex thresholds, goal injection, and auto-loop behavior for self-directed NPCs.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "AIForge session identifier", "required": true },
+      { "name": "agent_id", "type": "string", "description": "AI agent identifier for volition config", "required": true },
+      { "name": "brain_mode", "type": "string", "description": "Brain mode: hybrid, utility, passive (default hybrid)", "required": false },
+      { "name": "max_action_queue", "type": "number", "description": "Maximum queued actions before blocking new ones (default 10)", "required": false },
+      { "name": "reflex_threshold", "type": "number", "description": "Urgency threshold that triggers immediate reflex actions (0-1, default 0.8)", "required": false },
+      { "name": "auto_loop", "type": "string", "description": "Enable autonomous action loop (true/false, default true)", "required": false },
+      { "name": "queue_refill_threshold", "type": "number", "description": "Queue size below which new goals are injected (default 3)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  }
+]

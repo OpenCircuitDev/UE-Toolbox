@@ -1,0 +1,1173 @@
+[
+  {
+    "name": "gf_actions_list",
+    "category": "GitForge",
+    "description": "List GitHub Actions workflow runs with optional filtering by workflow and status.",
+    "parameters": [
+      {
+        "name": "repo",
+        "type": "string",
+        "description": "Repository in owner/repo format",
+        "required": true
+      },
+      {
+        "name": "workflow_id",
+        "type": "string",
+        "description": "Workflow file name or ID to filter by",
+        "required": false
+      },
+      {
+        "name": "status",
+        "type": "string",
+        "description": "Filter by status: completed, in_progress, queued",
+        "required": false
+      },
+      {
+        "name": "per_page",
+        "type": "number",
+        "description": "Results per page (default: 30)",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "gf_actions_run",
+    "category": "GitForge",
+    "description": "Trigger a GitHub Actions workflow dispatch with optional ref and input parameters.",
+    "parameters": [
+      {
+        "name": "repo",
+        "type": "string",
+        "description": "Repository in owner/repo format",
+        "required": true
+      },
+      {
+        "name": "workflow_id",
+        "type": "string",
+        "description": "Workflow file name or ID to trigger",
+        "required": true
+      },
+      {
+        "name": "ref",
+        "type": "string",
+        "description": "Git ref to run the workflow on (default: main)",
+        "required": false
+      },
+      {
+        "name": "inputs",
+        "type": "string",
+        "description": "JSON object of workflow input key-value pairs",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "gf_auth",
+    "category": "Git Core",
+    "description": "Configure Git identity and GitHub authentication. Set user name/email, manage GitHub tokens, and verify credential status.",
+    "parameters": [
+      {
+        "name": "action",
+        "type": "string",
+        "description": "Action: status, set_identity, set_token, clear_token, test",
+        "required": true
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "description": "Git user name (for set_identity)",
+        "required": false
+      },
+      {
+        "name": "email",
+        "type": "string",
+        "description": "Git user email (for set_identity)",
+        "required": false
+      },
+      {
+        "name": "token",
+        "type": "string",
+        "description": "GitHub personal access token (for set_token)",
+        "required": false
+      },
+      {
+        "name": "scope",
+        "type": "string",
+        "description": "Config scope: global or local (default: global)",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "gf_bisect",
+    "category": "Workflow",
+    "description": "Binary search for a bug-introducing commit.",
+    "parameters": [
+      {
+        "name": "action",
+        "type": "string",
+        "description": "Bisect action: start, good, bad, reset, or log",
+        "required": true
+      },
+      {
+        "name": "ref",
+        "type": "string",
+        "description": "Commit ref for good/bad marking",
+        "required": false
+      },
+      {
+        "name": "command",
+        "type": "string",
+        "description": "Test command for automatic bisect",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "gf_blame",
+    "category": "Git Info",
+    "description": "Show file annotation with commit info per line, identifying who last modified each line.",
+    "parameters": [
+      {
+        "name": "file",
+        "type": "string",
+        "description": "Path to the file to annotate.",
+        "required": true
+      },
+      {
+        "name": "start_line",
+        "type": "number",
+        "description": "Start line number for range annotation.",
+        "required": false
+      },
+      {
+        "name": "end_line",
+        "type": "number",
+        "description": "End line number for range annotation.",
+        "required": false
+      },
+      {
+        "name": "rev",
+        "type": "string",
+        "description": "Revision or branch to blame from. Defaults to HEAD.",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "gf_branch",
+    "category": "Git Core",
+    "description": "Create, list, or delete branches.",
+    "parameters": [
+      {
+        "name": "action",
+        "type": "string",
+        "description": "Branch action: create, list, delete, or rename",
+        "required": true
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "description": "Branch name to create, delete, or rename",
+        "required": false
+      },
+      {
+        "name": "from",
+        "type": "string",
+        "description": "Source branch or commit to create from",
+        "required": false
+      },
+      {
+        "name": "new_name",
+        "type": "string",
+        "description": "New name when renaming a branch",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "gf_checkout",
+    "category": "Git Core",
+    "description": "Switch branches or restore files.",
+    "parameters": [
+      {
+        "name": "target",
+        "type": "string",
+        "description": "Branch name, tag, or commit hash to check out",
+        "required": true
+      },
+      {
+        "name": "create",
+        "type": "boolean",
+        "description": "Create a new branch with the target name before switching",
+        "required": false
+      },
+      {
+        "name": "files",
+        "type": "string",
+        "description": "Comma-separated file paths to restore instead of switching branches",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "gf_cherry_pick",
+    "category": "Workflow",
+    "description": "Cherry-pick commits from another branch.",
+    "parameters": [
+      {
+        "name": "commits",
+        "type": "string",
+        "description": "Comma-separated commit SHAs to cherry-pick",
+        "required": true
+      },
+      {
+        "name": "no_commit",
+        "type": "boolean",
+        "description": "Apply changes without creating commits",
+        "required": false
+      },
+      {
+        "name": "strategy",
+        "type": "string",
+        "description": "Merge strategy to use for cherry-pick",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "gf_clone",
+    "category": "Git Core",
+    "description": "Clone a remote repository.",
+    "parameters": [
+      {
+        "name": "url",
+        "type": "string",
+        "description": "Remote repository URL to clone",
+        "required": true
+      },
+      {
+        "name": "path",
+        "type": "string",
+        "description": "Local directory path to clone into",
+        "required": false
+      },
+      {
+        "name": "branch",
+        "type": "string",
+        "description": "Specific branch to clone",
+        "required": false
+      },
+      {
+        "name": "depth",
+        "type": "number",
+        "description": "Shallow clone depth (number of commits)",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "gf_commit",
+    "category": "Git Core",
+    "description": "Stage files and create a commit.",
+    "parameters": [
+      {
+        "name": "message",
+        "type": "string",
+        "description": "Commit message",
+        "required": true
+      },
+      {
+        "name": "files",
+        "type": "string",
+        "description": "Comma-separated files to stage, or 'all' for all changes",
+        "required": false
+      },
+      {
+        "name": "amend",
+        "type": "boolean",
+        "description": "Amend the previous commit instead of creating a new one",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "gf_conflict_resolve",
+    "category": "Workflow",
+    "description": "Analyze and resolve merge conflicts.",
+    "parameters": [
+      {
+        "name": "file",
+        "type": "string",
+        "description": "Path to the file with merge conflicts",
+        "required": true
+      },
+      {
+        "name": "strategy",
+        "type": "string",
+        "description": "Resolution strategy: ours, theirs, or manual",
+        "required": false
+      },
+      {
+        "name": "preview",
+        "type": "boolean",
+        "description": "Preview the resolution without applying changes",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "gf_diff",
+    "category": "Git Core",
+    "description": "Show differences between commits, branches, or working tree.",
+    "parameters": [
+      {
+        "name": "target",
+        "type": "string",
+        "description": "Commit, branch, or range to diff against (e.g. HEAD~1, main..feature)",
+        "required": false
+      },
+      {
+        "name": "cached",
+        "type": "boolean",
+        "description": "Show staged changes instead of working tree changes",
+        "required": false
+      },
+      {
+        "name": "stat",
+        "type": "boolean",
+        "description": "Show diffstat summary instead of full patch",
+        "required": false
+      },
+      {
+        "name": "path",
+        "type": "string",
+        "description": "Limit diff to a specific file or directory path",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "gf_init",
+    "category": "Git Core",
+    "description": "Initialize a new git repository.",
+    "parameters": [
+      {
+        "name": "path",
+        "type": "string",
+        "description": "Directory path to initialize as a git repository",
+        "required": true
+      },
+      {
+        "name": "initial_branch",
+        "type": "string",
+        "description": "Name of the initial branch (default: main)",
+        "required": false
+      },
+      {
+        "name": "template",
+        "type": "string",
+        "description": "Template directory to use for the new repository",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "gf_issue_create",
+    "category": "GitForge",
+    "description": "Create a GitHub issue with title, body, labels, assignees, and milestone.",
+    "parameters": [
+      {
+        "name": "repo",
+        "type": "string",
+        "description": "Repository in owner/repo format",
+        "required": true
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "description": "Issue title",
+        "required": true
+      },
+      {
+        "name": "body",
+        "type": "string",
+        "description": "Issue body in Markdown",
+        "required": false
+      },
+      {
+        "name": "labels",
+        "type": "string",
+        "description": "Comma-separated label names",
+        "required": false
+      },
+      {
+        "name": "assignees",
+        "type": "string",
+        "description": "Comma-separated GitHub usernames to assign",
+        "required": false
+      },
+      {
+        "name": "milestone",
+        "type": "number",
+        "description": "Milestone number to associate",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "gf_issue_list",
+    "category": "GitForge",
+    "description": "List GitHub issues for a repository with filtering by state, labels, assignee, and sorting.",
+    "parameters": [
+      {
+        "name": "repo",
+        "type": "string",
+        "description": "Repository in owner/repo format",
+        "required": true
+      },
+      {
+        "name": "state",
+        "type": "string",
+        "description": "Filter by state: open, closed, all",
+        "required": false
+      },
+      {
+        "name": "labels",
+        "type": "string",
+        "description": "Comma-separated label names to filter by",
+        "required": false
+      },
+      {
+        "name": "assignee",
+        "type": "string",
+        "description": "GitHub username to filter by assignee",
+        "required": false
+      },
+      {
+        "name": "sort",
+        "type": "string",
+        "description": "Sort by: created, updated, comments",
+        "required": false
+      },
+      {
+        "name": "per_page",
+        "type": "number",
+        "description": "Results per page (default: 30)",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "gf_log",
+    "category": "Git Info",
+    "description": "Show commit history with optional filtering by branch, author, date, or path.",
+    "parameters": [
+      {
+        "name": "count",
+        "type": "number",
+        "description": "Maximum number of commits to show. Defaults to 20.",
+        "required": false
+      },
+      {
+        "name": "branch",
+        "type": "string",
+        "description": "Branch or ref to show history for.",
+        "required": false
+      },
+      {
+        "name": "author",
+        "type": "string",
+        "description": "Filter commits by author name or email.",
+        "required": false
+      },
+      {
+        "name": "since",
+        "type": "string",
+        "description": "Show commits after this date (e.g. '2025-01-01' or '2 weeks ago').",
+        "required": false
+      },
+      {
+        "name": "path",
+        "type": "string",
+        "description": "Filter commits that touch this file or directory path.",
+        "required": false
+      },
+      {
+        "name": "oneline",
+        "type": "boolean",
+        "description": "Use compact one-line format per commit.",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "gf_merge",
+    "category": "Git Core",
+    "description": "Merge a branch.",
+    "parameters": [
+      {
+        "name": "branch",
+        "type": "string",
+        "description": "Branch to merge into the current branch",
+        "required": true
+      },
+      {
+        "name": "strategy",
+        "type": "string",
+        "description": "Merge strategy: recursive, ours, theirs, or octopus",
+        "required": false
+      },
+      {
+        "name": "no_ff",
+        "type": "boolean",
+        "description": "Create a merge commit even for fast-forward merges",
+        "required": false
+      },
+      {
+        "name": "squash",
+        "type": "boolean",
+        "description": "Squash all commits into a single commit before merging",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "gf_pr_create",
+    "category": "GitForge",
+    "description": "Create a pull request with head/base branches, optional body, and draft mode.",
+    "parameters": [
+      {
+        "name": "repo",
+        "type": "string",
+        "description": "Repository in owner/repo format",
+        "required": true
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "description": "Pull request title",
+        "required": true
+      },
+      {
+        "name": "head",
+        "type": "string",
+        "description": "Branch containing changes (e.g. feature-branch)",
+        "required": true
+      },
+      {
+        "name": "base",
+        "type": "string",
+        "description": "Branch to merge into (default: main)",
+        "required": false
+      },
+      {
+        "name": "body",
+        "type": "string",
+        "description": "Pull request description in Markdown",
+        "required": false
+      },
+      {
+        "name": "draft",
+        "type": "boolean",
+        "description": "Create as draft pull request",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "gf_pr_list",
+    "category": "GitForge",
+    "description": "List pull requests for a repository with filtering by state, sorting, and pagination.",
+    "parameters": [
+      {
+        "name": "repo",
+        "type": "string",
+        "description": "Repository in owner/repo format",
+        "required": true
+      },
+      {
+        "name": "state",
+        "type": "string",
+        "description": "Filter by state: open, closed, all",
+        "required": false
+      },
+      {
+        "name": "sort",
+        "type": "string",
+        "description": "Sort by: created, updated, popularity",
+        "required": false
+      },
+      {
+        "name": "direction",
+        "type": "string",
+        "description": "Sort direction: asc, desc",
+        "required": false
+      },
+      {
+        "name": "per_page",
+        "type": "number",
+        "description": "Results per page (default: 30)",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "gf_pr_review",
+    "category": "GitForge",
+    "description": "Review a pull request by approving, requesting changes, or leaving a comment.",
+    "parameters": [
+      {
+        "name": "repo",
+        "type": "string",
+        "description": "Repository in owner/repo format",
+        "required": true
+      },
+      {
+        "name": "pr_number",
+        "type": "number",
+        "description": "Pull request number",
+        "required": true
+      },
+      {
+        "name": "action",
+        "type": "string",
+        "description": "Review action: approve, request_changes, comment",
+        "required": true
+      },
+      {
+        "name": "body",
+        "type": "string",
+        "description": "Review comment body (required for request_changes and comment)",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "gf_pull",
+    "category": "Git Core",
+    "description": "Pull and merge from remote.",
+    "parameters": [
+      {
+        "name": "remote",
+        "type": "string",
+        "description": "Remote name (default: origin)",
+        "required": false
+      },
+      {
+        "name": "branch",
+        "type": "string",
+        "description": "Branch to pull from",
+        "required": false
+      },
+      {
+        "name": "rebase",
+        "type": "boolean",
+        "description": "Rebase local commits on top of pulled changes instead of merging",
+        "required": false
+      },
+      {
+        "name": "strategy",
+        "type": "string",
+        "description": "Merge strategy to use",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "gf_push",
+    "category": "Git Core",
+    "description": "Push commits to remote.",
+    "parameters": [
+      {
+        "name": "remote",
+        "type": "string",
+        "description": "Remote name (default: origin)",
+        "required": false
+      },
+      {
+        "name": "branch",
+        "type": "string",
+        "description": "Branch to push",
+        "required": false
+      },
+      {
+        "name": "force",
+        "type": "boolean",
+        "description": "Force push (overwrite remote history)",
+        "required": false
+      },
+      {
+        "name": "tags",
+        "type": "boolean",
+        "description": "Push all tags along with commits",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "gf_rebase",
+    "category": "Workflow",
+    "description": "Rebase current branch onto another.",
+    "parameters": [
+      {
+        "name": "onto",
+        "type": "string",
+        "description": "Target branch or commit to rebase onto",
+        "required": true
+      },
+      {
+        "name": "interactive",
+        "type": "boolean",
+        "description": "Enable interactive rebase mode",
+        "required": false
+      },
+      {
+        "name": "preserve_merges",
+        "type": "boolean",
+        "description": "Preserve merge commits during rebase",
+        "required": false
+      },
+      {
+        "name": "autosquash",
+        "type": "boolean",
+        "description": "Automatically squash fixup and squash commits",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "gf_release_create",
+    "category": "GitForge",
+    "description": "Create a GitHub release with tag, release notes, and draft/prerelease options.",
+    "parameters": [
+      {
+        "name": "repo",
+        "type": "string",
+        "description": "Repository in owner/repo format",
+        "required": true
+      },
+      {
+        "name": "tag_name",
+        "type": "string",
+        "description": "Git tag for the release (e.g. v1.0.0)",
+        "required": true
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "description": "Release title",
+        "required": false
+      },
+      {
+        "name": "body",
+        "type": "string",
+        "description": "Release notes in Markdown",
+        "required": false
+      },
+      {
+        "name": "draft",
+        "type": "boolean",
+        "description": "Create as unpublished draft release",
+        "required": false
+      },
+      {
+        "name": "prerelease",
+        "type": "boolean",
+        "description": "Mark as pre-release version",
+        "required": false
+      },
+      {
+        "name": "target",
+        "type": "string",
+        "description": "Target commitish (branch or SHA, default: default branch)",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "gf_remote",
+    "category": "Git Info",
+    "description": "Manage remote repositories: list, add, remove, rename, or get URL.",
+    "parameters": [
+      {
+        "name": "action",
+        "type": "string",
+        "description": "Action to perform: list, add, remove, rename, or get-url.",
+        "required": true
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "description": "Remote name (required for add, remove, rename, get-url).",
+        "required": false
+      },
+      {
+        "name": "url",
+        "type": "string",
+        "description": "Remote URL (required for add).",
+        "required": false
+      },
+      {
+        "name": "new_name",
+        "type": "string",
+        "description": "New name for the remote (required for rename).",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "gf_repo_create",
+    "category": "GitForge",
+    "description": "Create a new GitHub repository with configurable visibility, gitignore template, and license.",
+    "parameters": [
+      {
+        "name": "name",
+        "type": "string",
+        "description": "Repository name",
+        "required": true
+      },
+      {
+        "name": "description",
+        "type": "string",
+        "description": "Repository description",
+        "required": false
+      },
+      {
+        "name": "private",
+        "type": "boolean",
+        "description": "Whether the repository is private (default: true)",
+        "required": false
+      },
+      {
+        "name": "gitignore_template",
+        "type": "string",
+        "description": "Gitignore template name (e.g. UnrealEngine, Unity, C++)",
+        "required": false
+      },
+      {
+        "name": "license",
+        "type": "string",
+        "description": "License template (e.g. mit, apache-2.0, gpl-3.0)",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "gf_repo_list",
+    "category": "GitForge",
+    "description": "List GitHub repositories for the authenticated user with filtering and sorting options.",
+    "parameters": [
+      {
+        "name": "type",
+        "type": "string",
+        "description": "Filter by type: all, owner, member, public",
+        "required": false
+      },
+      {
+        "name": "sort",
+        "type": "string",
+        "description": "Sort by: updated, created, pushed, name",
+        "required": false
+      },
+      {
+        "name": "per_page",
+        "type": "number",
+        "description": "Results per page (default: 30)",
+        "required": false
+      },
+      {
+        "name": "page",
+        "type": "number",
+        "description": "Page number for pagination",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "gf_stash",
+    "category": "Git Core",
+    "description": "Stash or restore working changes.",
+    "parameters": [
+      {
+        "name": "action",
+        "type": "string",
+        "description": "Stash action: push, pop, list, apply, or drop",
+        "required": true
+      },
+      {
+        "name": "message",
+        "type": "string",
+        "description": "Optional message to describe the stashed changes",
+        "required": false
+      },
+      {
+        "name": "index",
+        "type": "number",
+        "description": "Stash index for pop, apply, or drop operations",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "gf_status",
+    "category": "Git Info",
+    "description": "Show working tree status including staged, unstaged, and untracked changes.",
+    "parameters": [
+      {
+        "name": "path",
+        "type": "string",
+        "description": "Repository path. Defaults to current project directory.",
+        "required": false
+      },
+      {
+        "name": "short_format",
+        "type": "boolean",
+        "description": "Use short status format for compact output.",
+        "required": false
+      },
+      {
+        "name": "include_untracked",
+        "type": "boolean",
+        "description": "Include untracked files in output. Defaults to true.",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "gf_tag",
+    "category": "Git Info",
+    "description": "Create, list, delete, or push tags in the repository.",
+    "parameters": [
+      {
+        "name": "action",
+        "type": "string",
+        "description": "Action to perform: create, list, delete, or push.",
+        "required": true
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "description": "Tag name (required for create, delete, push).",
+        "required": false
+      },
+      {
+        "name": "message",
+        "type": "string",
+        "description": "Annotation message for creating an annotated tag.",
+        "required": false
+      },
+      {
+        "name": "target",
+        "type": "string",
+        "description": "Commit or ref to tag. Defaults to HEAD.",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "gf_validate",
+    "category": "Workflow",
+    "description": "Validate repository health and configuration.",
+    "parameters": [
+      {
+        "name": "checks",
+        "type": "string",
+        "description": "Comma-separated checks to run: hooks, remotes, lfs, gitignore, branches",
+        "required": false
+      },
+      {
+        "name": "fix",
+        "type": "boolean",
+        "description": "Attempt to automatically fix detected issues",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  }
+]

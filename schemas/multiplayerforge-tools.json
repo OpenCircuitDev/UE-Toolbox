@@ -1,0 +1,841 @@
+[
+  {
+    "name": "mp_game_session",
+    "category": "Session",
+    "description": "Create game session configuration with max players, map rotation, and game rules.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "MultiplayerForge session identifier", "required": true },
+      { "name": "max_players", "type": "number", "description": "Maximum player count", "required": true },
+      { "name": "game_mode", "type": "string", "description": "Mode: deathmatch, team_dm, capture_flag, domination, coop, custom", "required": true },
+      { "name": "map_rotation", "type": "array", "description": "Array of map names for rotation", "required": false },
+      { "name": "time_limit", "type": "number", "description": "Match time limit in minutes (0 = unlimited)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "mp_lobby",
+    "category": "Session",
+    "description": "Create a lobby system with host/join flow, ready check, chat, team selection, and countdown.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "MultiplayerForge session identifier", "required": true },
+      { "name": "lobby_type", "type": "string", "description": "Type: host_join, matchmade, persistent, party", "required": true },
+      { "name": "team_count", "type": "number", "description": "Number of teams (0 = FFA)", "required": false },
+      { "name": "ready_check", "type": "boolean", "description": "Require all players ready before start", "required": false },
+      { "name": "lobby_chat", "type": "boolean", "description": "Enable lobby text chat", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "mp_matchmaking",
+    "category": "Session",
+    "description": "Configure matchmaking with skill-based rating, ping limits, region preferences, and queue management.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "MultiplayerForge session identifier", "required": true },
+      { "name": "algorithm", "type": "string", "description": "Algorithm: skill_based, ping_based, hybrid, random, ranked", "required": true },
+      { "name": "skill_range", "type": "number", "description": "Acceptable skill rating difference", "required": false },
+      { "name": "max_ping", "type": "number", "description": "Maximum acceptable ping in ms", "required": false },
+      { "name": "queue_timeout", "type": "number", "description": "Max queue wait in seconds before relaxing criteria", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "mp_dedicated_server",
+    "category": "Session",
+    "description": "Generate dedicated server configuration with tickrate, startup parameters, and auto-scaling.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "MultiplayerForge session identifier", "required": true },
+      { "name": "tickrate", "type": "number", "description": "Server tick rate (default 60)", "required": false },
+      { "name": "max_instances", "type": "number", "description": "Maximum server instances for auto-scaling", "required": false },
+      { "name": "headless", "type": "boolean", "description": "Run in headless mode (default true)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "mp_player_state",
+    "category": "Session",
+    "description": "Create a custom player state with replicated stats, score, team, and persistent progression.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "MultiplayerForge session identifier", "required": true },
+      { "name": "stats", "type": "array", "description": "Replicated stat definitions: kills, deaths, score, assists, etc.", "required": true },
+      { "name": "team_support", "type": "boolean", "description": "Include team assignment", "required": false },
+      { "name": "persistent_stats", "type": "boolean", "description": "Persist stats across sessions", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "mp_game_state",
+    "category": "Gameplay",
+    "description": "Create a custom game state with match timer, score tracking, round system, and win conditions.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "MultiplayerForge session identifier", "required": true },
+      { "name": "win_condition", "type": "string", "description": "Condition: score_limit, time_limit, elimination, objective, rounds", "required": true },
+      { "name": "score_limit", "type": "number", "description": "Score to win (for score-based modes)", "required": false },
+      { "name": "round_count", "type": "number", "description": "Number of rounds (for round-based modes)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "mp_team_system",
+    "category": "Gameplay",
+    "description": "Create a team system with auto-balance, team switching, spawn points, and friendly fire settings.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "MultiplayerForge session identifier", "required": true },
+      { "name": "team_count", "type": "number", "description": "Number of teams", "required": true },
+      { "name": "auto_balance", "type": "boolean", "description": "Auto-balance teams on join (default true)", "required": false },
+      { "name": "friendly_fire", "type": "boolean", "description": "Enable friendly fire (default false)", "required": false },
+      { "name": "team_switch_cooldown", "type": "number", "description": "Seconds between team switches", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "mp_spectator",
+    "category": "Gameplay",
+    "description": "Create spectator system with free cam, player follow, kill cam, and broadcast overlay.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "MultiplayerForge session identifier", "required": true },
+      { "name": "modes", "type": "array", "description": "Spectator modes: free_cam, follow_player, top_down, killcam", "required": false },
+      { "name": "show_names", "type": "boolean", "description": "Show player names in spectator view", "required": false },
+      { "name": "delay", "type": "number", "description": "Spectator delay in seconds (anti-ghosting)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "mp_anti_cheat",
+    "category": "Gameplay",
+    "description": "Setup anti-cheat hooks with speed validation, position validation, damage caps, and rate limiting.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "MultiplayerForge session identifier", "required": true },
+      { "name": "checks", "type": "array", "description": "Checks: speed_hack, teleport, damage_cap, fire_rate, wallhack_trace", "required": true },
+      { "name": "action_on_detect", "type": "string", "description": "Action: log, kick, ban, flag_for_review", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "mp_lag_compensation",
+    "category": "Gameplay",
+    "description": "Setup lag compensation with server-side rewind, hit validation, and latency interpolation.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "MultiplayerForge session identifier", "required": true },
+      { "name": "rewind_history", "type": "number", "description": "Rewind buffer duration in ms (default 200)", "required": false },
+      { "name": "interp_delay", "type": "number", "description": "Client interpolation delay in ms (default 100)", "required": false },
+      { "name": "hit_validation", "type": "boolean", "description": "Server-side hit validation (default true)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "mp_voice_chat",
+    "category": "Gameplay",
+    "description": "Create voice chat system with proximity, team, squad channels, push-to-talk, and volume controls.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "MultiplayerForge session identifier", "required": true },
+      { "name": "channel_type", "type": "string", "description": "Channel: proximity, team, squad, global, party", "required": true },
+      { "name": "proximity_range", "type": "number", "description": "Voice falloff distance (for proximity mode)", "required": false },
+      { "name": "push_to_talk", "type": "boolean", "description": "Require push-to-talk (default true)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "mp_rpc_create",
+    "category": "Replication",
+    "description": "Create RPC functions: Server, Client, Multicast with reliability and validation.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "MultiplayerForge session identifier", "required": true },
+      { "name": "rpc_name", "type": "string", "description": "RPC function name", "required": true },
+      { "name": "rpc_type", "type": "string", "description": "Type: server, client, multicast", "required": true },
+      { "name": "reliable", "type": "boolean", "description": "Use reliable RPC (default true for server)", "required": false },
+      { "name": "validation", "type": "boolean", "description": "Add _Validate function for server RPCs", "required": false },
+      { "name": "parameters", "type": "array", "description": "RPC parameter definitions", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "mp_property_replication",
+    "category": "Replication",
+    "description": "Configure advanced property replication: conditions, callbacks, subobject replication, and push model.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "MultiplayerForge session identifier", "required": true },
+      { "name": "class_name", "type": "string", "description": "Class to add replication to", "required": true },
+      { "name": "properties", "type": "array", "description": "Properties with replication conditions and notify callbacks", "required": true },
+      { "name": "push_model", "type": "boolean", "description": "Use push-based replication for performance", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "mp_replicated_component",
+    "category": "Replication",
+    "description": "Create a replicated actor component with configurable replicated properties and RPCs.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "MultiplayerForge session identifier", "required": true },
+      { "name": "component_name", "type": "string", "description": "Component class name", "required": true },
+      { "name": "replicated_props", "type": "array", "description": "Property definitions with name, type, and condition", "required": true },
+      { "name": "replication_condition", "type": "string", "description": "Default condition: always, owner_only, skip_owner, custom", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "mp_net_role",
+    "category": "Replication",
+    "description": "Setup actor net role and ownership: authority, autonomous proxy, simulated proxy configuration.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "MultiplayerForge session identifier", "required": true },
+      { "name": "actor_class", "type": "string", "description": "Actor class to configure", "required": true },
+      { "name": "replication_mode", "type": "string", "description": "Mode: replicated, static, dormant_initial, dormant_all", "required": true },
+      { "name": "relevancy", "type": "string", "description": "Relevancy: always, owner_only, distance_based, custom", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "mp_net_prediction",
+    "category": "Replication",
+    "description": "Setup client-side prediction with server reconciliation for movement and abilities.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "MultiplayerForge session identifier", "required": true },
+      { "name": "prediction_type", "type": "string", "description": "Type: movement, ability, weapon, custom", "required": true },
+      { "name": "correction_threshold", "type": "number", "description": "Error threshold before server correction", "required": false },
+      { "name": "smooth_correction", "type": "boolean", "description": "Smoothly interpolate corrections (default true)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "mp_chat_system",
+    "category": "Utility",
+    "description": "Create a text chat system with channels, commands, mute, profanity filter, and message history.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "MultiplayerForge session identifier", "required": true },
+      { "name": "channels", "type": "array", "description": "Chat channels: all, team, party, whisper, system", "required": false },
+      { "name": "profanity_filter", "type": "boolean", "description": "Enable profanity filter (default true)", "required": false },
+      { "name": "max_history", "type": "number", "description": "Max stored messages per channel", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "mp_leaderboard",
+    "category": "Utility",
+    "description": "Create leaderboard system with rankings, seasonal resets, stat categories, and display widgets.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "MultiplayerForge session identifier", "required": true },
+      { "name": "categories", "type": "array", "description": "Leaderboard categories: kills, wins, score, time_played", "required": true },
+      { "name": "seasonal", "type": "boolean", "description": "Reset rankings seasonally", "required": false },
+      { "name": "display_count", "type": "number", "description": "Number of entries shown (default 100)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "mp_net_stats",
+    "category": "Utility",
+    "description": "Generate network statistics overlay showing ping, packet loss, FPS, bandwidth, and replication stats.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "MultiplayerForge session identifier", "required": true },
+      { "name": "show_ping", "type": "boolean", "description": "Show latency/ping (default true)", "required": false },
+      { "name": "show_packet_loss", "type": "boolean", "description": "Show packet loss percentage", "required": false },
+      { "name": "show_bandwidth", "type": "boolean", "description": "Show up/down bandwidth usage", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "mp_validate",
+    "category": "Utility",
+    "description": "Validate multiplayer setup: check replication, RPC signatures, net role conflicts, and bandwidth estimates.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "MultiplayerForge session identifier", "required": true }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "eos_auth_setup",
+    "category": "EOS",
+    "description": "Configure Epic Online Services SDK credentials and subsystem settings for the project. Sets Product ID, Sandbox ID, Deployment ID, and client credentials in DefaultEngine.ini.",
+    "parameters": [
+      { "name": "product_id", "type": "string", "description": "EOS Product ID from the Developer Portal", "required": true },
+      { "name": "sandbox_id", "type": "string", "description": "EOS Sandbox ID (environment: Dev, Stage, or Live)", "required": true },
+      { "name": "deployment_id", "type": "string", "description": "EOS Deployment ID for the target environment", "required": true },
+      { "name": "client_id", "type": "string", "description": "EOS Client ID for authentication", "required": true },
+      { "name": "client_secret", "type": "string", "description": "EOS Client Secret for authentication", "required": true },
+      { "name": "enable_overlay", "type": "boolean", "description": "Enable the EOS Social Overlay (default: true)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "eos_auth_login",
+    "category": "EOS",
+    "description": "Generate authentication login blueprint logic for EOS. Supports Epic Account, Device ID, Developer Auth Tool, and external platform auth (Steam, PSN, Xbox Live).",
+    "parameters": [
+      { "name": "auth_type", "type": "string", "description": "Authentication type: 'epic_account', 'device_id', 'developer', 'steam', 'psn', 'xbox_live', 'apple', 'google'", "required": true },
+      { "name": "auto_login", "type": "boolean", "description": "Enable automatic login on game start (default: true)", "required": false },
+      { "name": "create_account", "type": "boolean", "description": "Auto-create account if none exists (default: true for device_id)", "required": false },
+      { "name": "scope_flags", "type": "array", "description": "Permission scopes: 'basic_profile', 'friends_list', 'presence', 'country'", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "eos_lobby_create",
+    "category": "EOS",
+    "description": "Create an EOS lobby with configurable settings including max players, permissions, bucket ID, and custom attributes for filtering.",
+    "parameters": [
+      { "name": "max_players", "type": "number", "description": "Maximum number of players in the lobby (2-64, default: 8)", "required": false },
+      { "name": "permission_level", "type": "string", "description": "Lobby visibility: 'public', 'friends_only', 'invite_only' (default: public)", "required": false },
+      { "name": "bucket_id", "type": "string", "description": "Bucket ID for lobby grouping (e.g., 'ranked:us-east', 'casual:eu-west')", "required": false },
+      { "name": "allow_join_in_progress", "type": "boolean", "description": "Allow players to join after the game has started (default: true)", "required": false },
+      { "name": "attributes", "type": "array", "description": "Custom lobby attributes as [{key, value, visibility}] objects. Visibility: 'public', 'member', 'owner'", "required": false },
+      { "name": "voice_enabled", "type": "boolean", "description": "Enable EOS voice chat room for this lobby (default: false)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "eos_lobby_join",
+    "category": "EOS",
+    "description": "Join an existing EOS lobby by ID or from search results. Handles join-via-presence, invite acceptance, and lobby member events.",
+    "parameters": [
+      { "name": "lobby_id", "type": "string", "description": "Lobby ID to join (from eos_lobby_create or eos_lobby_search results)", "required": true },
+      { "name": "join_method", "type": "string", "description": "How the player joins: 'direct', 'presence', 'invite' (default: direct)", "required": false },
+      { "name": "member_attributes", "type": "array", "description": "Attributes to set on the joining member as [{key, value}] objects", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "eos_lobby_search",
+    "category": "EOS",
+    "description": "Search for EOS lobbies by bucket ID, custom attributes, available slots, and region. Returns matching lobbies sorted by relevance.",
+    "parameters": [
+      { "name": "bucket_id", "type": "string", "description": "Filter by bucket ID (e.g., 'ranked:us-east')", "required": false },
+      { "name": "min_open_slots", "type": "number", "description": "Minimum available player slots (default: 1)", "required": false },
+      { "name": "max_results", "type": "number", "description": "Maximum lobbies to return (1-100, default: 20)", "required": false },
+      { "name": "attribute_filters", "type": "array", "description": "Attribute filters as [{key, value, comparison}] where comparison is 'equal', 'not_equal', 'greater', 'less', 'contains'", "required": false }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "eos_matchmaking",
+    "category": "EOS",
+    "description": "Create an EOS matchmaking ticket with skill rating, region preferences, game mode, and custom rules. Supports ranked and casual queues.",
+    "parameters": [
+      { "name": "game_mode", "type": "string", "description": "Game mode to match (e.g., 'deathmatch', 'race', 'coop', 'battle_royale')", "required": true },
+      { "name": "skill_level", "type": "number", "description": "Player skill rating (0-5000, used for ELO/MMR matching)", "required": false },
+      { "name": "regions", "type": "array", "description": "Preferred regions: 'us-east', 'us-west', 'eu-west', 'eu-central', 'asia-east', 'oceania'", "required": false },
+      { "name": "queue_type", "type": "string", "description": "Queue type: 'ranked', 'casual', 'custom' (default: casual)", "required": false },
+      { "name": "party_size", "type": "number", "description": "Number of players in the party (default: 1)", "required": false },
+      { "name": "max_wait_seconds", "type": "number", "description": "Maximum wait time before expanding search criteria (default: 60)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "eos_presence",
+    "category": "EOS",
+    "description": "Manage EOS player presence status. Set online/away/in-game state, rich presence strings, and joinable game info for friends list display.",
+    "parameters": [
+      { "name": "action", "type": "string", "description": "Action: 'set' to update presence, 'get' to query current presence state", "required": true },
+      { "name": "status", "type": "string", "description": "(set) Presence status: 'online', 'away', 'in_game', 'extended_away', 'do_not_disturb'", "required": false },
+      { "name": "rich_text", "type": "string", "description": "(set) Rich presence string shown to friends (e.g., 'Racing on Canyon Track - Lap 3/5')", "required": false },
+      { "name": "joinable", "type": "boolean", "description": "(set) Whether friends can join the current session (default: false)", "required": false },
+      { "name": "join_info", "type": "string", "description": "(set) Connection string for join-via-presence (lobby/session ID)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "eos_sanctions",
+    "category": "EOS",
+    "description": "Manage EOS player sanctions for anti-cheat and moderation. Create bans, kicks, and warnings with durations, reasons, and appeal support.",
+    "parameters": [
+      { "name": "action", "type": "string", "description": "Action: 'create' to issue a sanction, 'query' to check active sanctions, 'revoke' to remove a sanction", "required": true },
+      { "name": "sanction_type", "type": "string", "description": "(create) Type: 'ban', 'temp_ban', 'kick', 'warning', 'mute'", "required": false },
+      { "name": "reason", "type": "string", "description": "(create) Human-readable reason for the sanction", "required": false },
+      { "name": "duration_hours", "type": "number", "description": "(create/temp_ban) Duration in hours (0 = permanent, default: 24)", "required": false },
+      { "name": "sanction_id", "type": "string", "description": "(revoke) Sanction ID to revoke", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "eos_stats",
+    "category": "EOS",
+    "description": "Create, update, and query EOS player statistics. Supports custom stat definitions, aggregation types (sum, latest, max, min), and bulk ingest for leaderboard backing.",
+    "parameters": [
+      { "name": "action", "type": "string", "description": "Action: 'define' to create stat definition, 'ingest' to update values, 'query' to read current stats", "required": true },
+      { "name": "stat_name", "type": "string", "description": "Stat identifier (e.g., 'total_kills', 'best_lap_time', 'wins', 'playtime_hours')", "required": true },
+      { "name": "aggregation", "type": "string", "description": "(define) How values combine: 'sum', 'latest', 'max', 'min' (default: sum)", "required": false },
+      { "name": "value", "type": "number", "description": "(ingest) Value to submit for the stat", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "eos_voice_setup",
+    "category": "EOS",
+    "description": "Configure EOS voice chat rooms with spatial audio, mute controls, volume settings, and team-based channels. Integrates with EOS lobby voice.",
+    "parameters": [
+      { "name": "room_name", "type": "string", "description": "Voice room identifier (e.g., 'lobby_voice', 'team_alpha', 'proximity')", "required": true },
+      { "name": "channel_type", "type": "string", "description": "Channel type: 'global', 'team', 'proximity', 'lobby' (default: global)", "required": false },
+      { "name": "spatial_audio", "type": "boolean", "description": "Enable 3D spatial audio (attenuation by distance, default: false)", "required": false },
+      { "name": "max_distance", "type": "number", "description": "Max audible distance in Unreal units for spatial/proximity chat (default: 5000)", "required": false },
+      { "name": "default_volume", "type": "number", "description": "Default voice volume 0.0-1.0 (default: 0.8)", "required": false },
+      { "name": "push_to_talk", "type": "boolean", "description": "Enable push-to-talk mode (default: false for open mic)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "nakama_server_config",
+    "category": "Nakama",
+    "description": "Configure Nakama game server connection. Sets host, port, server key, SSL mode, and timeout for the Nakama client. Supports both self-hosted and Heroic Cloud.",
+    "parameters": [
+      { "name": "host", "type": "string", "description": "Nakama server hostname (default: 127.0.0.1 for local, or yourapp.heroiclabs.com for cloud)", "required": false },
+      { "name": "port", "type": "number", "description": "Server port (default: 7350 for gRPC, 7351 for console)", "required": false },
+      { "name": "server_key", "type": "string", "description": "Nakama server key (default: 'defaultkey' for local dev)", "required": false },
+      { "name": "use_ssl", "type": "boolean", "description": "Enable SSL/TLS encryption (default: false for local, true for cloud)", "required": false },
+      { "name": "timeout_ms", "type": "number", "description": "Connection timeout in milliseconds (default: 5000)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "nakama_auth",
+    "category": "Nakama",
+    "description": "Authenticate with Nakama server. Supports email/password, device ID, Steam, Apple, Google, Facebook, and custom ID authentication.",
+    "parameters": [
+      { "name": "auth_type", "type": "string", "description": "Auth method: 'email', 'device', 'steam', 'apple', 'google', 'facebook', 'custom'", "required": true },
+      { "name": "create_account", "type": "boolean", "description": "Create account if it doesn't exist (default: true)", "required": false },
+      { "name": "username", "type": "string", "description": "Display username for new accounts", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "nakama_realtime_match",
+    "category": "Nakama",
+    "description": "Create or join Nakama realtime matches. Supports authoritative (server-managed) and relayed (client-managed) match types with configurable tick rates.",
+    "parameters": [
+      { "name": "action", "type": "string", "description": "Action: 'create', 'join', 'leave', 'list'", "required": true },
+      { "name": "match_type", "type": "string", "description": "(create) Match type: 'authoritative', 'relayed' (default: relayed)", "required": false },
+      { "name": "match_id", "type": "string", "description": "(join/leave) Match ID to join or leave", "required": false },
+      { "name": "module_name", "type": "string", "description": "(create/authoritative) Server module handling match logic", "required": false },
+      { "name": "max_players", "type": "number", "description": "Maximum players (default: 8)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "nakama_match_state",
+    "category": "Nakama",
+    "description": "Send and receive match state data in Nakama realtime matches. Configure op codes for different message types (position, input, events).",
+    "parameters": [
+      { "name": "match_id", "type": "string", "description": "Match ID to send state to", "required": true },
+      { "name": "op_code", "type": "number", "description": "Operation code identifying message type (e.g., 1=position, 2=input, 3=event)", "required": true },
+      { "name": "description", "type": "string", "description": "Human-readable description of this op code's purpose", "required": false },
+      { "name": "reliable", "type": "boolean", "description": "Use reliable delivery (default: false for position, true for events)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "nakama_chat",
+    "category": "Nakama",
+    "description": "Configure Nakama realtime chat channels. Supports room channels (public), direct messages (1-on-1), and group channels. Messages persist server-side with history.",
+    "parameters": [
+      { "name": "action", "type": "string", "description": "Action: 'join', 'leave', 'send', 'history'", "required": true },
+      { "name": "channel_type", "type": "string", "description": "(join) Channel type: 'room', 'direct_message', 'group'", "required": false },
+      { "name": "target", "type": "string", "description": "(join) Room name, user ID for DM, or group ID", "required": false },
+      { "name": "channel_id", "type": "string", "description": "(send/leave/history) Channel ID from join response", "required": false },
+      { "name": "persistence", "type": "boolean", "description": "(join) Store messages on server (default: true)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "nakama_friends",
+    "category": "Nakama",
+    "description": "Manage Nakama friends list. Add, remove, block, and list friends with state tracking (mutual, invited, pending, blocked).",
+    "parameters": [
+      { "name": "action", "type": "string", "description": "Action: 'add', 'remove', 'block', 'unblock', 'list'", "required": true },
+      { "name": "user_id", "type": "string", "description": "(add/remove/block/unblock) Target user ID", "required": false },
+      { "name": "username", "type": "string", "description": "(add) Target username (alternative to user_id)", "required": false },
+      { "name": "state", "type": "string", "description": "(list) Filter by state: 'mutual', 'invited', 'pending', 'blocked', 'all' (default: all)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "nakama_group",
+    "category": "Nakama",
+    "description": "Manage Nakama groups (guilds/clans). Create, join, leave, promote/demote members, and update group metadata.",
+    "parameters": [
+      { "name": "action", "type": "string", "description": "Action: 'create', 'join', 'leave', 'list', 'members', 'promote', 'kick', 'update'", "required": true },
+      { "name": "group_name", "type": "string", "description": "(create) Group display name", "required": false },
+      { "name": "group_id", "type": "string", "description": "Group ID (for join/leave/members/promote/kick/update)", "required": false },
+      { "name": "open", "type": "boolean", "description": "(create/update) Whether anyone can join without approval (default: true)", "required": false },
+      { "name": "max_count", "type": "number", "description": "(create) Maximum group members (default: 100)", "required": false },
+      { "name": "user_id", "type": "string", "description": "(promote/kick) Target user ID", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "nakama_leaderboard",
+    "category": "Nakama",
+    "description": "Create, submit scores to, and query Nakama leaderboards. Supports ascending/descending sort, score operators (set/best/increment/decrement), and reset schedules.",
+    "parameters": [
+      { "name": "action", "type": "string", "description": "Action: 'create', 'submit', 'query', 'query_around'", "required": true },
+      { "name": "leaderboard_id", "type": "string", "description": "Leaderboard identifier", "required": true },
+      { "name": "sort_order", "type": "string", "description": "(create) Sort: 'descending' (highest first) or 'ascending' (lowest first, for times)", "required": false },
+      { "name": "operator", "type": "string", "description": "(create/submit) Score operator: 'set', 'best', 'increment', 'decrement'", "required": false },
+      { "name": "score", "type": "number", "description": "(submit) Score value to submit", "required": false },
+      { "name": "limit", "type": "number", "description": "(query) Max records to return (default: 20)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "nakama_tournament",
+    "category": "Nakama",
+    "description": "Create, join, and query Nakama tournaments. Configure duration, reset schedules, entry fees, and rewards. Time-limited competitive leaderboards.",
+    "parameters": [
+      { "name": "action", "type": "string", "description": "Action: 'create', 'join', 'submit', 'query', 'list'", "required": true },
+      { "name": "tournament_id", "type": "string", "description": "Tournament identifier", "required": false },
+      { "name": "duration_hours", "type": "number", "description": "(create) Tournament duration in hours", "required": false },
+      { "name": "max_participants", "type": "number", "description": "(create) Maximum participants (0=unlimited)", "required": false },
+      { "name": "score", "type": "number", "description": "(submit) Score to submit", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "nakama_storage",
+    "category": "Nakama",
+    "description": "Read, write, and delete Nakama server-side storage objects. Store player data, game state, inventories, and settings with collection/key organization and permission control.",
+    "parameters": [
+      { "name": "action", "type": "string", "description": "Action: 'write', 'read', 'delete', 'list'", "required": true },
+      { "name": "collection", "type": "string", "description": "Storage collection name (e.g., 'player_data', 'inventory', 'settings')", "required": true },
+      { "name": "key", "type": "string", "description": "Object key within the collection", "required": false },
+      { "name": "read_permission", "type": "number", "description": "(write) Read permission: 0=no read, 1=owner only, 2=public (default: 1)", "required": false },
+      { "name": "write_permission", "type": "number", "description": "(write) Write permission: 0=server only, 1=owner (default: 1)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "nakama_notification",
+    "category": "Multiplayer",
+    "description": "Manage Nakama persistent notifications -- send, list, or delete notifications for players. Supports custom subject/content and scheduled delivery.",
+    "parameters": [
+      { "name": "action", "type": "string", "description": "Action: send, list, delete, delete_all", "required": true },
+      { "name": "user_id", "type": "string", "description": "Target user ID (required for send)", "required": false },
+      { "name": "subject", "type": "string", "description": "Notification subject line (for send)", "required": false },
+      { "name": "content", "type": "string", "description": "JSON content payload (for send)", "required": false },
+      { "name": "code", "type": "number", "description": "Notification code (0-99 custom, 100+ reserved). Default: 1", "required": false },
+      { "name": "persistent", "type": "boolean", "description": "Whether notification persists when user offline. Default: true", "required": false },
+      { "name": "notification_id", "type": "string", "description": "Notification ID (for delete)", "required": false },
+      { "name": "limit", "type": "number", "description": "Max notifications to list. Default: 50", "required": false },
+      { "name": "cursor", "type": "string", "description": "Pagination cursor for list", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "nakama_rpc",
+    "category": "Multiplayer",
+    "description": "Call or register Nakama server-side RPC functions. RPCs allow clients to invoke custom server logic (Go/Lua/TypeScript) for authoritative game operations.",
+    "parameters": [
+      { "name": "action", "type": "string", "description": "Action: call, register, list_examples", "required": true },
+      { "name": "rpc_id", "type": "string", "description": "RPC function identifier (for call/register)", "required": false },
+      { "name": "payload", "type": "string", "description": "JSON payload to send with RPC call", "required": false },
+      { "name": "http_key", "type": "string", "description": "HTTP key for unauthenticated RPC calls (optional)", "required": false },
+      { "name": "runtime", "type": "string", "description": "Server runtime language: go, lua, typescript. Default: typescript", "required": false },
+      { "name": "description", "type": "string", "description": "Description of what the RPC does (for register)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "hosting_recommend",
+    "category": "Multiplayer",
+    "description": "Get a recommended hosting stack based on your game type, expected scale, and requirements. Maps game genres to optimal backend combinations (EOS + Nakama + hosting platform).",
+    "parameters": [
+      { "name": "game_type", "type": "string", "description": "Game type: fps, racing, mmo, battle_royale, coop, rts, fighting, sports, simulation, sandbox", "required": true },
+      { "name": "expected_ccu", "type": "number", "description": "Expected peak concurrent users. Default: 100", "required": false },
+      { "name": "latency_critical", "type": "boolean", "description": "Whether low latency (<50ms) is critical. Default: true", "required": false },
+      { "name": "budget", "type": "string", "description": "Budget tier: free, indie, mid, enterprise. Default: indie", "required": false },
+      { "name": "existing_infra", "type": "string", "description": "Existing infrastructure: none, aws, gcp, azure, kubernetes. Default: none", "required": false }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "hosting_containerize",
+    "category": "Multiplayer",
+    "description": "Generate Dockerfile and container configuration for packaging a UE5/Unity dedicated server as a Docker image. Supports Linux server builds with optimized base images.",
+    "parameters": [
+      { "name": "engine", "type": "string", "description": "Game engine: ue5, unity. Default: ue5", "required": false },
+      { "name": "server_build_path", "type": "string", "description": "Path to packaged server build", "required": false },
+      { "name": "base_image", "type": "string", "description": "Docker base image. Default: ubuntu:22.04", "required": false },
+      { "name": "port", "type": "number", "description": "Game server port to expose. Default: 7777", "required": false },
+      { "name": "protocol", "type": "string", "description": "Network protocol: udp, tcp. Default: udp", "required": false },
+      { "name": "include_steam_sdk", "type": "boolean", "description": "Include SteamCMD/Steamworks SDK. Default: false", "required": false },
+      { "name": "health_check_port", "type": "number", "description": "HTTP health check port. Default: 8080", "required": false },
+      { "name": "optimization", "type": "string", "description": "Image optimization: minimal, standard, debug. Default: standard", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "hosting_deploy",
+    "category": "Multiplayer",
+    "description": "Deploy a dedicated game server to cloud hosting platforms (Edgegap, Hathora, GameLift, Agones). Generates deployment configuration, container specs, and platform-specific setup.",
+    "parameters": [
+      { "name": "platform", "type": "string", "description": "Hosting platform: edgegap, hathora, gamelift, agones", "required": true },
+      { "name": "server_name", "type": "string", "description": "Server deployment name (e.g., 'my-game-server')", "required": true },
+      { "name": "image", "type": "string", "description": "Docker image path (e.g., 'registry.io/game-server:latest')", "required": false },
+      { "name": "region", "type": "string", "description": "Deployment region. Default: us-east", "required": false },
+      { "name": "port", "type": "number", "description": "Game server port. Default: 7777", "required": false },
+      { "name": "protocol", "type": "string", "description": "Network protocol: udp, tcp, websocket. Default: udp", "required": false },
+      { "name": "cpu", "type": "number", "description": "CPU cores to allocate. Default: 2", "required": false },
+      { "name": "memory_mb", "type": "number", "description": "Memory in MB to allocate. Default: 2048", "required": false },
+      { "name": "max_players", "type": "number", "description": "Max players per server instance. Default: 16", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "hosting_fleet",
+    "category": "Multiplayer",
+    "description": "Manage server fleets -- create, update, delete, and list fleets across hosting platforms. Fleets define the server template (image, resources, ports) that auto-scaling provisions.",
+    "parameters": [
+      { "name": "action", "type": "string", "description": "Action: create, update, delete, list, status", "required": true },
+      { "name": "platform", "type": "string", "description": "Hosting platform: edgegap, hathora, gamelift, agones", "required": true },
+      { "name": "fleet_name", "type": "string", "description": "Fleet name (for create/update)", "required": false },
+      { "name": "fleet_id", "type": "string", "description": "Fleet ID (for update/delete/status)", "required": false },
+      { "name": "image", "type": "string", "description": "Docker image for the fleet (for create/update)", "required": false },
+      { "name": "instance_type", "type": "string", "description": "Instance type (GameLift: c5.large, Agones: custom). Default: c5.large", "required": false },
+      { "name": "desired_count", "type": "number", "description": "Desired running instances. Default: 2", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "hosting_scale",
+    "category": "Multiplayer",
+    "description": "Configure auto-scaling policies for game server fleets. Set min/max instances, scaling triggers (player count, CPU, queue depth), and cooldown periods.",
+    "parameters": [
+      { "name": "platform", "type": "string", "description": "Hosting platform: edgegap, hathora, gamelift, agones", "required": true },
+      { "name": "fleet_id", "type": "string", "description": "Fleet or application identifier", "required": true },
+      { "name": "min_instances", "type": "number", "description": "Minimum server instances. Default: 1", "required": false },
+      { "name": "max_instances", "type": "number", "description": "Maximum server instances. Default: 10", "required": false },
+      { "name": "scale_trigger", "type": "string", "description": "Trigger: player_count, cpu_usage, queue_depth, buffer_size. Default: buffer_size", "required": false },
+      { "name": "target_value", "type": "number", "description": "Target value for trigger (e.g., 70 for 70% CPU). Default: 5", "required": false },
+      { "name": "cooldown_seconds", "type": "number", "description": "Cooldown between scaling events. Default: 120", "required": false },
+      { "name": "scale_strategy", "type": "string", "description": "Strategy: aggressive, balanced, conservative. Default: balanced", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "hosting_region",
+    "category": "Multiplayer",
+    "description": "Configure multi-region deployment strategy and region selection for game servers. Includes latency-based routing, failover rules, and region capacity planning.",
+    "parameters": [
+      { "name": "action", "type": "string", "description": "Action: list_regions, configure, recommend", "required": true },
+      { "name": "platform", "type": "string", "description": "Hosting platform: edgegap, hathora, gamelift, agones", "required": true },
+      { "name": "primary_regions", "type": "string", "description": "Comma-separated primary regions (e.g., 'us-east,eu-west,ap-southeast')", "required": false },
+      { "name": "failover_enabled", "type": "boolean", "description": "Enable automatic failover to nearest region. Default: true", "required": false },
+      { "name": "latency_threshold_ms", "type": "number", "description": "Max acceptable latency before region switch. Default: 100", "required": false },
+      { "name": "player_distribution", "type": "string", "description": "Expected player distribution: global, na_focused, eu_focused, asia_focused. Default: global", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "hosting_monitor",
+    "category": "Multiplayer",
+    "description": "Monitor game server fleet health, metrics, and status. View active deployments, player counts, latency, CPU/memory usage, and error rates across hosting platforms.",
+    "parameters": [
+      { "name": "platform", "type": "string", "description": "Hosting platform: edgegap, hathora, gamelift, agones", "required": true },
+      { "name": "metric", "type": "string", "description": "Metric: status, player_count, latency, resources, errors, all. Default: all", "required": false },
+      { "name": "fleet_id", "type": "string", "description": "Fleet or application identifier", "required": false },
+      { "name": "time_range", "type": "string", "description": "Time range: 1h, 6h, 24h, 7d. Default: 1h", "required": false }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "hosting_health",
+    "category": "Multiplayer",
+    "description": "Configure health check endpoints and liveness/readiness probes for game servers. Ensures hosting platforms can detect and replace unhealthy server instances.",
+    "parameters": [
+      { "name": "action", "type": "string", "description": "Action: configure, generate_endpoint, test", "required": true },
+      { "name": "health_port", "type": "number", "description": "HTTP port for health checks. Default: 8080", "required": false },
+      { "name": "health_path", "type": "string", "description": "Health check URL path. Default: /health", "required": false },
+      { "name": "check_interval_seconds", "type": "number", "description": "How often to check health. Default: 30", "required": false },
+      { "name": "timeout_seconds", "type": "number", "description": "Health check timeout. Default: 3", "required": false },
+      { "name": "unhealthy_threshold", "type": "number", "description": "Consecutive failures before unhealthy. Default: 3", "required": false },
+      { "name": "include_player_count", "type": "boolean", "description": "Include current player count in response. Default: true", "required": false },
+      { "name": "include_match_state", "type": "boolean", "description": "Include match state in response. Default: false", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "hosting_cost",
+    "category": "Multiplayer",
+    "description": "Estimate hosting costs across platforms based on expected player counts, server specs, and usage patterns. Compare pricing between Edgegap, Hathora, GameLift, and Agones/self-hosted.",
+    "parameters": [
+      { "name": "peak_ccu", "type": "number", "description": "Peak concurrent users expected. Default: 100", "required": false },
+      { "name": "avg_session_minutes", "type": "number", "description": "Average play session length in minutes. Default: 30", "required": false },
+      { "name": "players_per_server", "type": "number", "description": "Players per server instance. Default: 16", "required": false },
+      { "name": "hours_per_day", "type": "number", "description": "Active hours per day. Default: 16", "required": false },
+      { "name": "cpu_cores", "type": "number", "description": "CPU cores per instance. Default: 2", "required": false },
+      { "name": "memory_gb", "type": "number", "description": "Memory GB per instance. Default: 2", "required": false },
+      { "name": "regions", "type": "number", "description": "Number of deployment regions. Default: 2", "required": false }
+    ],
+    "annotations": { "readOnly": true, "destructive": false, "idempotent": true, "openWorld": false }
+  },
+  {
+    "name": "playfab_setup",
+    "category": "Multiplayer",
+    "description": "Configure PlayFab SDK settings for the project. Sets Title ID, Developer Secret Key, and connection mode in DefaultEngine.ini. Required before using any other PlayFab tools.",
+    "parameters": [
+      { "name": "title_id", "type": "string", "description": "PlayFab Title ID from Game Manager", "required": true },
+      { "name": "secret_key", "type": "string", "description": "Developer Secret Key for server-to-server API calls", "required": true },
+      { "name": "connection_mode", "type": "string", "description": "Connection mode: cloud, local_dev_server. Default: cloud", "required": false },
+      { "name": "catalog_version", "type": "string", "description": "Default catalog version. Default: main", "required": false },
+      { "name": "enable_compression", "type": "boolean", "description": "Enable API response compression. Default: true", "required": false },
+      { "name": "cloud_name", "type": "string", "description": "PlayFab cloud name for private cloud. Default: empty (public cloud)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "playfab_auth",
+    "category": "Multiplayer",
+    "description": "Generate PlayFab player authentication code. Supports Custom ID, Email/Password, Platform (Steam/Xbox/PlayStation/Nintendo/Epic), and Device ID login methods with optional display name and link/unlink.",
+    "parameters": [
+      { "name": "action", "type": "string", "description": "Action: login, register, link, unlink, get_profile", "required": true },
+      { "name": "method", "type": "string", "description": "Auth method: custom_id, email, steam, xbox, playstation, nintendo, epic, device, google, apple", "required": true },
+      { "name": "custom_id", "type": "string", "description": "Custom ID for custom_id method", "required": false },
+      { "name": "email", "type": "string", "description": "Email for email method", "required": false },
+      { "name": "password", "type": "string", "description": "Password for email method", "required": false },
+      { "name": "platform_token", "type": "string", "description": "Platform-specific auth token (Steam ticket, Xbox token, etc.)", "required": false },
+      { "name": "display_name", "type": "string", "description": "Player display name", "required": false },
+      { "name": "create_account", "type": "boolean", "description": "Create account if not exists. Default: true", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "playfab_player_data",
+    "category": "Multiplayer",
+    "description": "Manage PlayFab player data -- read, write, and delete key-value data for players. Supports Title Data (shared), User Data (player-visible), Internal Data (server-only), and Read-Only Data.",
+    "parameters": [
+      { "name": "action", "type": "string", "description": "Action: get, set, delete, get_all", "required": true },
+      { "name": "data_type", "type": "string", "description": "Data type: title_data, user_data, internal_data, read_only_data", "required": true },
+      { "name": "player_id", "type": "string", "description": "Target PlayFab ID. Default: current player", "required": false },
+      { "name": "keys", "type": "string", "description": "JSON array of key names to read/delete", "required": false },
+      { "name": "data", "type": "string", "description": "JSON object of key-value pairs to set", "required": false },
+      { "name": "permission", "type": "string", "description": "Permission for user_data: public, private. Default: private", "required": false },
+      { "name": "version", "type": "number", "description": "Expected data version for optimistic concurrency", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "playfab_economy",
+    "category": "Multiplayer",
+    "description": "Manage PlayFab Economy v2 -- virtual currencies, catalog items, player inventories, stores, and purchases. Create catalogs, define items with prices, grant currency, and process transactions.",
+    "parameters": [
+      { "name": "action", "type": "string", "description": "Action: create_currency, grant_currency, get_inventory, create_item, purchase, get_catalog, create_store, get_balance", "required": true },
+      { "name": "currency_code", "type": "string", "description": "Virtual currency code (2 chars, e.g., GD, GM, SC)", "required": false },
+      { "name": "currency_name", "type": "string", "description": "Display name for currency", "required": false },
+      { "name": "initial_deposit", "type": "number", "description": "Initial balance for new players. Default: 0", "required": false },
+      { "name": "amount", "type": "number", "description": "Amount for grant/purchase operations", "required": false },
+      { "name": "item_id", "type": "string", "description": "Catalog item ID", "required": false },
+      { "name": "item_class", "type": "string", "description": "Item class: consumable, durable, bundle, container, subscription", "required": false },
+      { "name": "display_name", "type": "string", "description": "Item display name", "required": false },
+      { "name": "price_currency", "type": "string", "description": "Currency code for price", "required": false },
+      { "name": "price_amount", "type": "number", "description": "Price in virtual currency", "required": false },
+      { "name": "player_id", "type": "string", "description": "Target player ID. Default: current player", "required": false },
+      { "name": "catalog_version", "type": "string", "description": "Catalog version. Default: main", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "playfab_leaderboard",
+    "category": "Multiplayer",
+    "description": "Manage PlayFab leaderboards and player statistics. Create statistics definitions, submit scores, retrieve leaderboard rankings with configurable reset periods and aggregation methods.",
+    "parameters": [
+      { "name": "action", "type": "string", "description": "Action: create_statistic, update_statistic, get_leaderboard, get_player_rank, reset, list_statistics", "required": true },
+      { "name": "statistic_name", "type": "string", "description": "Statistic/leaderboard name (e.g., HighScore, TotalWins)", "required": false },
+      { "name": "value", "type": "number", "description": "Statistic value to submit", "required": false },
+      { "name": "aggregation", "type": "string", "description": "Aggregation: last, max, min, sum. Default: last", "required": false },
+      { "name": "reset_period", "type": "string", "description": "Reset: never, hour, day, week, month. Default: never", "required": false },
+      { "name": "start_position", "type": "number", "description": "Leaderboard start rank. Default: 0", "required": false },
+      { "name": "max_results", "type": "number", "description": "Max results to return. Default: 10", "required": false },
+      { "name": "player_id", "type": "string", "description": "Target player ID. Default: current player", "required": false },
+      { "name": "version", "type": "number", "description": "Specific leaderboard version (for historical data)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "playfab_matchmaking",
+    "category": "Multiplayer",
+    "description": "Configure and manage PlayFab Matchmaking queues. Create matchmaking tickets, define queue rules (skill-based, region, team size), check ticket status, and cancel pending matches.",
+    "parameters": [
+      { "name": "action", "type": "string", "description": "Action: create_queue, create_ticket, get_ticket, cancel_ticket, list_queues, get_match", "required": true },
+      { "name": "queue_name", "type": "string", "description": "Matchmaking queue name", "required": false },
+      { "name": "player_id", "type": "string", "description": "Player requesting matchmaking. Default: current player", "required": false },
+      { "name": "team_size", "type": "number", "description": "Players per team. Default: 1", "required": false },
+      { "name": "min_players", "type": "number", "description": "Min players to start match. Default: 2", "required": false },
+      { "name": "max_players", "type": "number", "description": "Max players per match. Default: 10", "required": false },
+      { "name": "skill_attribute", "type": "string", "description": "Player skill attribute name for SBMM", "required": false },
+      { "name": "skill_value", "type": "number", "description": "Player's skill rating", "required": false },
+      { "name": "region_preference", "type": "string", "description": "Preferred server region. Default: any", "required": false },
+      { "name": "timeout_seconds", "type": "number", "description": "Match search timeout. Default: 120", "required": false },
+      { "name": "ticket_id", "type": "string", "description": "Ticket ID for status/cancel operations", "required": false },
+      { "name": "match_id", "type": "string", "description": "Match ID for get_match operation", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "playfab_multiplayer",
+    "category": "Multiplayer",
+    "description": "Manage PlayFab Multiplayer Servers and Party networking. Allocate dedicated servers, manage builds and regions, configure Party networks for voice/data, and create lobbies for player gathering.",
+    "parameters": [
+      { "name": "action", "type": "string", "description": "Action: create_build, allocate_server, list_servers, create_lobby, join_lobby, create_party, configure_voice, get_server_status", "required": true },
+      { "name": "build_name", "type": "string", "description": "Server build name", "required": false },
+      { "name": "build_image", "type": "string", "description": "Container image for server build (e.g., registry/game:latest)", "required": false },
+      { "name": "vm_size", "type": "string", "description": "VM size: Standard_D2as_v4, Standard_D4as_v4, Standard_D8as_v4, Standard_F4s_v2. Default: Standard_D2as_v4", "required": false },
+      { "name": "regions", "type": "string", "description": "JSON array of regions (e.g., [\"EastUs\",\"WestEurope\",\"SoutheastAsia\"])", "required": false },
+      { "name": "standby_servers", "type": "number", "description": "Standby servers per region. Default: 1", "required": false },
+      { "name": "max_servers", "type": "number", "description": "Max servers per region. Default: 5", "required": false },
+      { "name": "ports", "type": "string", "description": "JSON array of port mappings: [{name,num,protocol}]", "required": false },
+      { "name": "lobby_name", "type": "string", "description": "Lobby display name", "required": false },
+      { "name": "max_players", "type": "number", "description": "Max players in lobby/party. Default: 8", "required": false },
+      { "name": "session_id", "type": "string", "description": "Session/server ID for status queries", "required": false },
+      { "name": "voice_enabled", "type": "boolean", "description": "Enable Party voice chat. Default: true", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "playfab_cloudscript",
+    "category": "Multiplayer",
+    "description": "Manage PlayFab CloudScript and Azure Functions. Generate, deploy, and invoke server-side logic for secure game operations -- economy transactions, anti-cheat validation, and custom server events.",
+    "parameters": [
+      { "name": "action", "type": "string", "description": "Action: generate, invoke, list, get_logs, setup_azure", "required": true },
+      { "name": "function_name", "type": "string", "description": "CloudScript function name", "required": false },
+      { "name": "function_parameter", "type": "string", "description": "JSON object passed to function", "required": false },
+      { "name": "language", "type": "string", "description": "Script language: javascript, csharp, typescript. Default: javascript", "required": false },
+      { "name": "template", "type": "string", "description": "Code template: grant_item, process_purchase, validate_score, custom_event, daily_reward, tournament_end", "required": false },
+      { "name": "revision", "type": "number", "description": "Script revision to invoke. Default: latest", "required": false },
+      { "name": "generate_specific_revision", "type": "boolean", "description": "Generate for specific revision. Default: false", "required": false },
+      { "name": "azure_function_url", "type": "string", "description": "Azure Functions app URL for setup_azure action", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "playfab_analytics",
+    "category": "Multiplayer",
+    "description": "Configure PlayFab PlayStream analytics and custom telemetry events. Define event rules, create event triggers, set up real-time actions, and query event data for game analytics dashboards.",
+    "parameters": [
+      { "name": "action", "type": "string", "description": "Action: write_event, create_rule, list_rules, query_events, create_segment, get_segment", "required": true },
+      { "name": "event_name", "type": "string", "description": "Custom event name (e.g., level_complete, item_purchased, match_result)", "required": false },
+      { "name": "event_body", "type": "string", "description": "JSON object with event properties", "required": false },
+      { "name": "entity_type", "type": "string", "description": "Entity type: title, master_player_account, title_player_account, character. Default: title_player_account", "required": false },
+      { "name": "rule_name", "type": "string", "description": "PlayStream rule name", "required": false },
+      { "name": "rule_trigger", "type": "string", "description": "Trigger event type for rule", "required": false },
+      { "name": "rule_action", "type": "string", "description": "Rule action: send_email, grant_item, ban_player, increment_statistic, execute_cloudscript", "required": false },
+      { "name": "segment_name", "type": "string", "description": "Player segment name", "required": false },
+      { "name": "segment_filter", "type": "string", "description": "JSON filter for segment definition", "required": false },
+      { "name": "date_range_days", "type": "number", "description": "Query date range in days. Default: 7", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "playfab_liveops",
+    "category": "Multiplayer",
+    "description": "Manage PlayFab LiveOps features -- title news, store management, scheduled tasks, push notifications, and content updates. Essential for post-launch game operations and player engagement.",
+    "parameters": [
+      { "name": "action", "type": "string", "description": "Action: post_news, get_news, create_store, update_store, schedule_task, send_push, create_email_template, manage_ab_test", "required": true },
+      { "name": "title", "type": "string", "description": "News title or task name", "required": false },
+      { "name": "body", "type": "string", "description": "News body, notification message, or email content (Markdown supported)", "required": false },
+      { "name": "timestamp", "type": "string", "description": "Publish timestamp (ISO 8601). Default: now", "required": false },
+      { "name": "store_id", "type": "string", "description": "Store ID for store operations", "required": false },
+      { "name": "store_items", "type": "string", "description": "JSON array of store items with prices", "required": false },
+      { "name": "task_type", "type": "string", "description": "Scheduled task type: cloudscript, insight_rule, action_on_segment", "required": false },
+      { "name": "schedule_cron", "type": "string", "description": "Cron expression for scheduling (e.g., 0 0 * * * for daily)", "required": false },
+      { "name": "push_message", "type": "string", "description": "Push notification message", "required": false },
+      { "name": "push_platform", "type": "string", "description": "Push platform: ios, android, all. Default: all", "required": false },
+      { "name": "segment_id", "type": "string", "description": "Target player segment for push/email", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  }
+]

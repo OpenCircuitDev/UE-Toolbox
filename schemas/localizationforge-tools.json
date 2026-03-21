@@ -1,0 +1,358 @@
+[
+  {
+    "name": "localize_project_init",
+    "category": "Localization",
+    "description": "Initialize a localization project with source language and target languages. Creates session state for string tables, glossaries, and translation memory.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Localization session identifier", "required": true },
+      { "name": "project_name", "type": "string", "description": "Name of the localization project", "required": true },
+      { "name": "source_language", "type": "string", "description": "Source language locale code (default: en)", "required": true },
+      { "name": "target_languages", "type": "string", "description": "Comma-separated target locale codes (e.g. fr,de,ja,ko,zh-CN)", "required": true }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "localize_project_status",
+    "category": "Localization",
+    "description": "Show localization progress across all target languages. Returns per-language completion percentages, untranslated counts, and review status.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Localization session identifier", "required": true }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "localize_language_add",
+    "category": "Localization",
+    "description": "Add a new target language to the localization project. Initializes empty translation entries for all existing source strings.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Localization session identifier", "required": true },
+      { "name": "language_code", "type": "string", "description": "ISO locale code (e.g. fr, de, ja, ko, zh-CN, pt-BR)", "required": true },
+      { "name": "language_name", "type": "string", "description": "Human-readable language name (auto-detected if omitted)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "localize_language_remove",
+    "category": "Localization",
+    "description": "Remove a target language from the localization project. Deletes all translations for that language.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Localization session identifier", "required": true },
+      { "name": "language_code", "type": "string", "description": "ISO locale code to remove", "required": true }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "localize_string_add",
+    "category": "Localization",
+    "description": "Add a new localizable string entry to the string table. Supports context hints and max-length constraints for UI elements.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Localization session identifier", "required": true },
+      { "name": "key", "type": "string", "description": "Unique string key (e.g. UI_MAIN_MENU_PLAY)", "required": true },
+      { "name": "source_text", "type": "string", "description": "Source language text content", "required": true },
+      { "name": "context", "type": "string", "description": "Context hint for translators (e.g. button label, tooltip, dialogue)", "required": false },
+      { "name": "max_length", "type": "number", "description": "Maximum character length for translations (for UI constraints)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "localize_string_edit",
+    "category": "Localization",
+    "description": "Edit an existing string entry. Can modify the source text or a specific language translation. Marks affected translations as needs_review when source changes.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Localization session identifier", "required": true },
+      { "name": "key", "type": "string", "description": "String key to edit", "required": true },
+      { "name": "language_code", "type": "string", "description": "Language to edit (edits source text if omitted)", "required": false },
+      { "name": "new_text", "type": "string", "description": "New text content", "required": true }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "localize_string_search",
+    "category": "Localization",
+    "description": "Search localized strings by key, source text, or translation content. Supports filtering by translation status (translated, untranslated, needs_review).",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Localization session identifier", "required": true },
+      { "name": "query", "type": "string", "description": "Search query text", "required": true },
+      { "name": "search_in", "type": "string", "description": "Where to search: keys, source, translations, all (default: all)", "required": false },
+      { "name": "language_code", "type": "string", "description": "Limit search to a specific language", "required": false },
+      { "name": "status_filter", "type": "string", "description": "Filter by status: translated, untranslated, needs_review", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "localize_string_import",
+    "category": "Localization",
+    "description": "Import localizable strings from CSV, JSON, PO, XLIFF, or Unreal .locres files. Merges into existing string table, detecting new/changed/removed keys.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Localization session identifier", "required": true },
+      { "name": "source_path", "type": "string", "description": "Path to the source file to import", "required": true },
+      { "name": "format", "type": "string", "description": "File format: csv, json, po, xliff, unreal", "required": true },
+      { "name": "namespace", "type": "string", "description": "Optional namespace to scope imported strings", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "localize_string_export",
+    "category": "Localization",
+    "description": "Export localized strings to CSV, JSON, PO, XLIFF, or Unreal format. Can export a single language or all languages.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Localization session identifier", "required": true },
+      { "name": "format", "type": "string", "description": "Export format: csv, json, po, xliff, unreal", "required": true },
+      { "name": "language_code", "type": "string", "description": "Language to export (all languages if omitted)", "required": false },
+      { "name": "output_path", "type": "string", "description": "Destination file path for the export", "required": true }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "localize_translate_single",
+    "category": "Localization",
+    "description": "AI-translate a single string to a target language with fine-grained control over tone and context. Returns translation with confidence score.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Localization session identifier", "required": true },
+      { "name": "key", "type": "string", "description": "String key to translate", "required": true },
+      { "name": "target_language", "type": "string", "description": "Target language locale code", "required": true },
+      { "name": "context", "type": "string", "description": "Additional context for the translator (e.g. this is a menu button)", "required": false },
+      { "name": "tone", "type": "string", "description": "Translation tone: formal, casual, technical, narrative", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "localize_translate_batch",
+    "category": "Localization",
+    "description": "AI batch-translate untranslated strings for a target language. Uses glossary and context hints for consistent, game-aware translations.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Localization session identifier", "required": true },
+      { "name": "target_language", "type": "string", "description": "Target language locale code", "required": true },
+      { "name": "namespace", "type": "string", "description": "Limit batch to a specific namespace", "required": false },
+      { "name": "max_count", "type": "number", "description": "Maximum strings to translate in this batch (default: 50)", "required": false },
+      { "name": "context_hint", "type": "string", "description": "Global context hint for this batch (e.g. RPG menus, sci-fi dialogue)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "localize_translate_context",
+    "category": "Localization",
+    "description": "Set context hints for a string to improve translation quality. Specifies whether the string is UI, dialogue, tooltip, tutorial, item name, or quest text.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Localization session identifier", "required": true },
+      { "name": "key", "type": "string", "description": "String key to annotate", "required": true },
+      { "name": "context_type", "type": "string", "description": "Context type: ui_element, dialogue, tooltip, tutorial, item_name, quest", "required": true },
+      { "name": "speaker", "type": "string", "description": "Speaker name (for dialogue context)", "required": false },
+      { "name": "scene", "type": "string", "description": "Scene or level name where the string appears", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "localize_translate_glossary",
+    "category": "Localization",
+    "description": "Manage the translation glossary — add, remove, or list terms. Glossary terms enforce consistent translation of game-specific vocabulary.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Localization session identifier", "required": true },
+      { "name": "action", "type": "string", "description": "Glossary action: add, remove, list", "required": true },
+      { "name": "term", "type": "string", "description": "Source term (required for add/remove)", "required": false },
+      { "name": "translation", "type": "string", "description": "Translated term (required for add)", "required": false },
+      { "name": "language_code", "type": "string", "description": "Language for the glossary entry", "required": false },
+      { "name": "notes", "type": "string", "description": "Usage notes or context for the glossary term", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "localize_translate_review",
+    "category": "Localization",
+    "description": "Review a translation entry — approve, reject, or edit. Tracks review history and updates translation status.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Localization session identifier", "required": true },
+      { "name": "key", "type": "string", "description": "String key to review", "required": true },
+      { "name": "language_code", "type": "string", "description": "Language of the translation to review", "required": true },
+      { "name": "action", "type": "string", "description": "Review action: approve, reject, edit", "required": true },
+      { "name": "revised_text", "type": "string", "description": "Revised translation text (required when action is edit)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "localize_dialogue_import",
+    "category": "Localization",
+    "description": "Import dialogue strings from a dialogue tree. Supports JSON, Yarn Spinner, Ink, and CSV formats. Extracts speaker names, node IDs, and branching context.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Localization session identifier", "required": true },
+      { "name": "dialogue_tree_id", "type": "string", "description": "Dialogue tree identifier", "required": true },
+      { "name": "source_format", "type": "string", "description": "Source format: json, yarn, ink, csv", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "localize_dialogue_translate",
+    "category": "Localization",
+    "description": "AI-translate dialogue strings preserving character voice, tone, and personality. Uses character name context to maintain consistent speech patterns across languages.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Localization session identifier", "required": true },
+      { "name": "dialogue_tree_id", "type": "string", "description": "Dialogue tree identifier", "required": true },
+      { "name": "target_language", "type": "string", "description": "Target language locale code", "required": true },
+      { "name": "character_name", "type": "string", "description": "Character name for voice-consistent translation", "required": false },
+      { "name": "preserve_tone", "type": "boolean", "description": "Preserve original tone and emotional nuance (default: true)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "localize_dialogue_validate",
+    "category": "Localization",
+    "description": "Validate translated dialogue for length overflow, missing variables, broken format specifiers, and lip-sync timing. Returns per-node validation results.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Localization session identifier", "required": true },
+      { "name": "dialogue_tree_id", "type": "string", "description": "Dialogue tree identifier", "required": true },
+      { "name": "language_code", "type": "string", "description": "Language to validate", "required": true },
+      { "name": "checks", "type": "string", "description": "Checks to run: length, variables, formatting, all (default: all)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "localize_dialogue_export",
+    "category": "Localization",
+    "description": "Export translated dialogue tree to JSON, Yarn Spinner, Ink, or CSV format. Preserves node structure, branching, and metadata.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Localization session identifier", "required": true },
+      { "name": "dialogue_tree_id", "type": "string", "description": "Dialogue tree identifier", "required": true },
+      { "name": "language_code", "type": "string", "description": "Language to export", "required": true },
+      { "name": "output_format", "type": "string", "description": "Output format: json, yarn, ink, csv", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "localize_dialogue_lip_sync",
+    "category": "Localization",
+    "description": "Generate lip-sync timing data for translated dialogue. Produces phoneme-aligned viseme sequences for each language based on text or audio input.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Localization session identifier", "required": true },
+      { "name": "dialogue_tree_id", "type": "string", "description": "Dialogue tree identifier", "required": true },
+      { "name": "language_code", "type": "string", "description": "Language for lip-sync generation", "required": true },
+      { "name": "audio_path", "type": "string", "description": "Path to recorded audio file (generates from text if omitted)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "localize_tts_generate",
+    "category": "Localization",
+    "description": "Generate text-to-speech audio for a single localized string. Supports per-language voice selection, emotion, and speed control.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Localization session identifier", "required": true },
+      { "name": "key", "type": "string", "description": "String key to generate TTS for", "required": true },
+      { "name": "language_code", "type": "string", "description": "Language locale code", "required": true },
+      { "name": "voice_id", "type": "string", "description": "TTS voice identifier (uses mapped voice if omitted)", "required": false },
+      { "name": "emotion", "type": "string", "description": "Emotion: neutral, happy, sad, angry, excited", "required": false },
+      { "name": "speed", "type": "number", "description": "Playback speed multiplier (default: 1.0)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "localize_tts_preview",
+    "category": "Localization",
+    "description": "Preview TTS audio for arbitrary text in a given language and voice. Useful for auditioning voices before committing to full batch generation.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Localization session identifier", "required": true },
+      { "name": "text", "type": "string", "description": "Text to synthesize", "required": true },
+      { "name": "language_code", "type": "string", "description": "Language locale code", "required": true },
+      { "name": "voice_id", "type": "string", "description": "TTS voice identifier", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "localize_tts_batch",
+    "category": "Localization",
+    "description": "Batch-generate TTS audio for all strings in a language. Queues generation jobs using the mapped voice for each character or a default voice.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Localization session identifier", "required": true },
+      { "name": "language_code", "type": "string", "description": "Target language locale code", "required": true },
+      { "name": "namespace", "type": "string", "description": "Limit batch to a specific namespace", "required": false },
+      { "name": "voice_id", "type": "string", "description": "Default voice ID (overridden by character voice map)", "required": false },
+      { "name": "max_count", "type": "number", "description": "Maximum strings to generate in this batch (default: 100)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "localize_tts_export",
+    "category": "Localization",
+    "description": "Export all generated TTS audio files for a language. Organizes output by string key with configurable audio format.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Localization session identifier", "required": true },
+      { "name": "language_code", "type": "string", "description": "Language to export audio for", "required": true },
+      { "name": "output_dir", "type": "string", "description": "Destination directory for audio files", "required": true },
+      { "name": "format", "type": "string", "description": "Audio format: wav, mp3, ogg (default: wav)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "localize_tts_voice_map",
+    "category": "Localization",
+    "description": "Map a character name to a TTS voice ID per language. Enables automatic voice selection during batch TTS generation.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Localization session identifier", "required": true },
+      { "name": "character_name", "type": "string", "description": "Character name to map", "required": true },
+      { "name": "language_code", "type": "string", "description": "Language for this voice mapping", "required": true },
+      { "name": "voice_id", "type": "string", "description": "TTS voice identifier", "required": true },
+      { "name": "voice_provider", "type": "string", "description": "TTS provider: elevenlabs, azure, google, system", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "localize_validate_completeness",
+    "category": "Localization",
+    "description": "Check for missing translations across all or a specific language. Returns untranslated key counts, completion percentage, and lists of missing strings.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Localization session identifier", "required": true },
+      { "name": "language_code", "type": "string", "description": "Language to check (all languages if omitted)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "localize_validate_formatting",
+    "category": "Localization",
+    "description": "Validate that format specifiers ({0}, %s, %d) in translations match the source string. Detects missing, extra, or reordered placeholders.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Localization session identifier", "required": true },
+      { "name": "language_code", "type": "string", "description": "Language to validate", "required": true }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "localize_validate_length",
+    "category": "Localization",
+    "description": "Check that translations do not exceed length constraints. Flags strings that expand beyond the allowed percentage relative to the source text.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Localization session identifier", "required": true },
+      { "name": "language_code", "type": "string", "description": "Language to validate", "required": true },
+      { "name": "max_expansion_percent", "type": "number", "description": "Maximum allowed expansion percentage (default: 40)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "localize_culture_info",
+    "category": "Localization",
+    "description": "Get detailed locale information for a language code. Returns native name, script direction, plural rules, number/date formatting, and text expansion factor.",
+    "parameters": [
+      { "name": "language_code", "type": "string", "description": "ISO locale code to look up (e.g. ja, zh-CN, ar, de)", "required": true }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "localize_pseudo_localize",
+    "category": "Localization",
+    "description": "Generate pseudo-localized versions of all source strings. Replaces characters with accented equivalents and expands text to simulate translation length for UI testing.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Localization session identifier", "required": true },
+      { "name": "expansion_factor", "type": "number", "description": "Text expansion multiplier (default: 1.3)", "required": false },
+      { "name": "add_accents", "type": "boolean", "description": "Replace ASCII with accented equivalents (default: true)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "localize_report_generate",
+    "category": "Localization",
+    "description": "Generate a comprehensive localization report. Includes per-language completion stats, validation issues, glossary coverage, and TTS generation status.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "Localization session identifier", "required": true },
+      { "name": "format", "type": "string", "description": "Report format: json, csv, markdown (default: json)", "required": false },
+      { "name": "include_untranslated", "type": "boolean", "description": "Include list of untranslated keys (default: true)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  }
+]

@@ -1,0 +1,932 @@
+[
+  {
+    "name": "pb_api_doc_generate",
+    "category": "PublishForge",
+    "description": "Generate API and tool documentation from the tool registry. Outputs formatted documentation with parameter descriptions, examples, and usage notes.",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Session identifier for tracking",
+        "required": true
+      },
+      {
+        "name": "tool_names",
+        "type": "array",
+        "description": "Specific tool names to document (empty = all registered tools)",
+        "required": false
+      },
+      {
+        "name": "format",
+        "type": "string",
+        "description": "Output format: markdown, html, json_schema",
+        "required": false
+      },
+      {
+        "name": "include_examples",
+        "type": "boolean",
+        "description": "Include usage examples per tool (default: true)",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": true,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "pb_changelog_generate",
+    "category": "PublishForge",
+    "description": "Generate a formatted changelog from version data following Keep-a-Changelog conventions. Categorizes changes by type and counts per category.",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Session identifier for tracking",
+        "required": true
+      },
+      {
+        "name": "version",
+        "type": "string",
+        "description": "Version string (e.g. 1.2.0)",
+        "required": true
+      },
+      {
+        "name": "changes",
+        "type": "array",
+        "description": "Array of change objects with type (added/changed/fixed/removed) and description",
+        "required": true
+      },
+      {
+        "name": "date",
+        "type": "string",
+        "description": "Release date in YYYY-MM-DD format (defaults to today)",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "pb_competitor_checklist",
+    "category": "PublishForge",
+    "description": "Generate a competitive analysis checklist with comparison categories for feature parity, pricing, support, documentation, and update frequency.",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Session identifier for tracking",
+        "required": true
+      },
+      {
+        "name": "product_type",
+        "type": "string",
+        "description": "Product type: plugin, asset_pack, template, complete_project",
+        "required": true
+      },
+      {
+        "name": "features",
+        "type": "array",
+        "description": "List of feature names to compare against competitors",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": true,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "pb_gif_demo_plan",
+    "category": "PublishForge",
+    "description": "Plan animated GIF demos for store pages. Derives frame rate based on size constraints and generates demo descriptions with recommended dimensions.",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Session identifier for tracking",
+        "required": true
+      },
+      {
+        "name": "demo_count",
+        "type": "number",
+        "description": "Number of GIF demos to plan (default: 3)",
+        "required": false
+      },
+      {
+        "name": "max_duration",
+        "type": "number",
+        "description": "Maximum GIF duration in seconds (default: 10)",
+        "required": false
+      },
+      {
+        "name": "max_size_mb",
+        "type": "number",
+        "description": "Maximum file size in MB (default: 5)",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": true,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "pb_key_art_spec",
+    "category": "PublishForge",
+    "description": "Define key art and hero image specifications including canvas size, safe zones, text areas, and layer composition for store header images.",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Session identifier for tracking",
+        "required": true
+      },
+      {
+        "name": "style",
+        "type": "string",
+        "description": "Art style: photorealistic, stylized, diagram, screenshot_composite, abstract",
+        "required": false
+      },
+      {
+        "name": "include_logo",
+        "type": "boolean",
+        "description": "Include product logo layer (default: true)",
+        "required": false
+      },
+      {
+        "name": "include_tagline",
+        "type": "boolean",
+        "description": "Include tagline text layer (default: true)",
+        "required": false
+      },
+      {
+        "name": "resolution",
+        "type": "string",
+        "description": "Target resolution: 1080p, 4k",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": true,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "pb_keyword_optimize",
+    "category": "PublishForge",
+    "description": "Generate SEO-optimized keywords and tags for store listings. Suggests keywords based on category and platform, with search volume hints.",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Session identifier for tracking",
+        "required": true
+      },
+      {
+        "name": "product_name",
+        "type": "string",
+        "description": "Name of the product",
+        "required": true
+      },
+      {
+        "name": "category",
+        "type": "string",
+        "description": "Product category: plugin, asset, tool, template",
+        "required": false
+      },
+      {
+        "name": "platform",
+        "type": "string",
+        "description": "Target platform: fab, unity_asset_store, steam",
+        "required": false
+      },
+      {
+        "name": "max_tags",
+        "type": "number",
+        "description": "Maximum number of tags to generate (default: 15)",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": true,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "pb_marketing_copy",
+    "category": "PublishForge",
+    "description": "Generate marketing copy variants tailored for different channels. Derives max length per channel and generates copy sections with appropriate tone.",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Session identifier for tracking",
+        "required": true
+      },
+      {
+        "name": "product_name",
+        "type": "string",
+        "description": "Name of the product",
+        "required": true
+      },
+      {
+        "name": "channel",
+        "type": "string",
+        "description": "Marketing channel: store_page, social_media, email, press_release, blog",
+        "required": true
+      },
+      {
+        "name": "tone",
+        "type": "string",
+        "description": "Writing tone: professional, casual, technical, enthusiastic (default: professional)",
+        "required": false
+      },
+      {
+        "name": "max_length",
+        "type": "number",
+        "description": "Maximum character length (auto-derived per channel if omitted)",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "pb_mobile_cert_check",
+    "category": "PublishForge",
+    "description": "Validate mobile app certificates, signing credentials, and provisioning profiles for Android and iOS. Checks keystore configuration, certificate validity, provisioning profile types, entitlements, and provides renewal timeline recommendations.",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Session identifier for tracking",
+        "required": true
+      },
+      {
+        "name": "platform",
+        "type": "string",
+        "description": "Target platform: android, ios",
+        "required": true
+      },
+      {
+        "name": "check_type",
+        "type": "string",
+        "description": "Check scope: signing, provisioning, entitlements, all (default: all)",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": true,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "pb_mobile_preflight_android",
+    "category": "PublishForge",
+    "description": "Run comprehensive Android preflight checks for Google Play Store submission readiness. Validates manifest, signing, permissions, assets, performance, and compliance across 6 categories with pass/fail/warning items and an overall readiness score.",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Session identifier for tracking",
+        "required": true
+      },
+      {
+        "name": "target_sdk",
+        "type": "number",
+        "description": "Target Android SDK API level (default: 34)",
+        "required": false
+      },
+      {
+        "name": "min_sdk",
+        "type": "number",
+        "description": "Minimum Android SDK API level (default: 26)",
+        "required": false
+      },
+      {
+        "name": "check_categories",
+        "type": "array",
+        "description": "Categories to check: manifest, signing, permissions, assets, performance, compliance (default: all)",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": true,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "pb_mobile_preflight_ios",
+    "category": "PublishForge",
+    "description": "Run comprehensive iOS preflight checks for App Store submission readiness. Validates Info.plist, signing, privacy, assets, performance, and App Store Review Guidelines across 6 categories with pass/fail/warning items and rejection risk assessment.",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Session identifier for tracking",
+        "required": true
+      },
+      {
+        "name": "min_ios",
+        "type": "string",
+        "description": "Minimum iOS version supported (default: 16.0)",
+        "required": false
+      },
+      {
+        "name": "target_ios",
+        "type": "string",
+        "description": "Target iOS version (default: 18.0)",
+        "required": false
+      },
+      {
+        "name": "check_categories",
+        "type": "array",
+        "description": "Categories to check: info_plist, signing, privacy, assets, performance, review_guidelines (default: all)",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": true,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "pb_mobile_store_compliance",
+    "category": "PublishForge",
+    "description": "Check compliance with Google Play and App Store policies for content, privacy, monetization, accessibility, and legal requirements. Supports single platform or cross-platform comparison with per-area scoring and blocking issue identification.",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Session identifier for tracking",
+        "required": true
+      },
+      {
+        "name": "platform",
+        "type": "string",
+        "description": "Target platform: android, ios, both",
+        "required": true
+      },
+      {
+        "name": "compliance_areas",
+        "type": "array",
+        "description": "Areas to check: content, privacy, monetization, accessibility, legal (default: all)",
+        "required": false
+      },
+      {
+        "name": "has_ads",
+        "type": "boolean",
+        "description": "Whether the app contains advertising (default: false)",
+        "required": false
+      },
+      {
+        "name": "has_iap",
+        "type": "boolean",
+        "description": "Whether the app has in-app purchases (default: false)",
+        "required": false
+      },
+      {
+        "name": "target_audience",
+        "type": "string",
+        "description": "Target audience: everyone, teen, mature (default: everyone)",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": true,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "pb_platform_requirements",
+    "category": "PublishForge",
+    "description": "Generate platform-specific technical requirements and submission guidelines. Derives required fields per store (Fab, Unity Asset Store, Steam) including engine compatibility and system requirements.",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Session identifier for tracking",
+        "required": true
+      },
+      {
+        "name": "platform",
+        "type": "string",
+        "description": "Target platform: fab, unity_asset_store, steam",
+        "required": true
+      },
+      {
+        "name": "engine_version",
+        "type": "string",
+        "description": "Current engine version (e.g. 5.4, 2022.3)",
+        "required": false
+      },
+      {
+        "name": "min_engine_version",
+        "type": "string",
+        "description": "Minimum supported engine version",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": true,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "pb_pricing_strategy",
+    "category": "PublishForge",
+    "description": "Plan pricing tiers, bundles, and discounts. Calculates discounted prices and revenue per sale after platform commission cuts.",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Session identifier for tracking",
+        "required": true
+      },
+      {
+        "name": "base_price",
+        "type": "number",
+        "description": "Base price for the product",
+        "required": true
+      },
+      {
+        "name": "currency",
+        "type": "string",
+        "description": "Currency code: USD, EUR, GBP (default: USD)",
+        "required": false
+      },
+      {
+        "name": "tiers",
+        "type": "array",
+        "description": "Pricing tiers: individual, bundle, complete",
+        "required": false
+      },
+      {
+        "name": "launch_discount",
+        "type": "number",
+        "description": "Launch discount percentage 0-100 (default: 0)",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": true,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "pb_readme_generate",
+    "category": "PublishForge",
+    "description": "Generate a structured README or documentation outline with section templates. Estimates word count and reading time for the generated document.",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Session identifier for tracking",
+        "required": true
+      },
+      {
+        "name": "product_name",
+        "type": "string",
+        "description": "Name of the product",
+        "required": true
+      },
+      {
+        "name": "sections",
+        "type": "array",
+        "description": "Sections to include: overview, installation, quick_start, features, api_reference, faq, changelog, support",
+        "required": false
+      },
+      {
+        "name": "format",
+        "type": "string",
+        "description": "Output format: markdown, html, pdf",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "pb_release_checklist",
+    "category": "PublishForge",
+    "description": "Generate a comprehensive pre-release checklist grouped by phase (code freeze, testing, store prep, marketing, launch, post-launch). Counts total and critical items.",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Session identifier for tracking",
+        "required": true
+      },
+      {
+        "name": "platform",
+        "type": "string",
+        "description": "Target platform: fab, unity_asset_store, steam, multi",
+        "required": true
+      },
+      {
+        "name": "version",
+        "type": "string",
+        "description": "Version being released",
+        "required": true
+      },
+      {
+        "name": "release_type",
+        "type": "string",
+        "description": "Release type: initial, update, hotfix",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "pb_screenshot_plan",
+    "category": "PublishForge",
+    "description": "Plan required screenshots with composition guidelines per platform. Derives resolution requirements and generates a shot list with descriptions.",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Session identifier for tracking",
+        "required": true
+      },
+      {
+        "name": "platform",
+        "type": "string",
+        "description": "Target platform: fab, unity_asset_store, steam",
+        "required": true
+      },
+      {
+        "name": "screenshot_count",
+        "type": "number",
+        "description": "Number of screenshots to plan (default: 5)",
+        "required": false
+      },
+      {
+        "name": "aspect_ratio",
+        "type": "string",
+        "description": "Aspect ratio: 16_9, 4_3, 1_1 (default: 16_9)",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": true,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "pb_store_description",
+    "category": "PublishForge",
+    "description": "Generate or validate a long product description with formatting. Counts sections, estimates word count, and validates length constraints per platform.",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Session identifier for tracking",
+        "required": true
+      },
+      {
+        "name": "listing_id",
+        "type": "string",
+        "description": "Listing ID from pb_store_listing_create",
+        "required": true
+      },
+      {
+        "name": "sections",
+        "type": "array",
+        "description": "Description sections to include: features, highlights, requirements, changelog, faq",
+        "required": false
+      },
+      {
+        "name": "max_length",
+        "type": "number",
+        "description": "Maximum character length (default: 4000)",
+        "required": false
+      },
+      {
+        "name": "format",
+        "type": "string",
+        "description": "Output format: markdown, html, bbcode, plain",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "pb_store_listing_create",
+    "category": "PublishForge",
+    "description": "Generate a store listing document with all required fields for a given platform. Derives required sections and generates a listing template.",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Session identifier for tracking",
+        "required": true
+      },
+      {
+        "name": "product_name",
+        "type": "string",
+        "description": "Name of the product being listed",
+        "required": true
+      },
+      {
+        "name": "platform",
+        "type": "string",
+        "description": "Target store platform: fab, unity_asset_store, steam, epic, itch_io, gog",
+        "required": true
+      },
+      {
+        "name": "short_description",
+        "type": "string",
+        "description": "Short product description (max 140 chars)",
+        "required": false
+      },
+      {
+        "name": "target_audience",
+        "type": "string",
+        "description": "Target audience: indie, studio, enterprise, hobbyist",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "pb_support_template",
+    "category": "PublishForge",
+    "description": "Generate support page and FAQ templates. Creates common FAQ entries and support channel configuration templates.",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Session identifier for tracking",
+        "required": true
+      },
+      {
+        "name": "support_channels",
+        "type": "array",
+        "description": "Support channels: email, discord, github_issues, forum",
+        "required": false
+      },
+      {
+        "name": "faq_count",
+        "type": "number",
+        "description": "Number of FAQ entries to generate (default: 10)",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "pb_tutorial_outline",
+    "category": "PublishForge",
+    "description": "Generate a tutorial or getting-started guide outline with step-by-step structure. Sets prerequisites per difficulty level and estimates completion time.",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Session identifier for tracking",
+        "required": true
+      },
+      {
+        "name": "tutorial_name",
+        "type": "string",
+        "description": "Title of the tutorial",
+        "required": true
+      },
+      {
+        "name": "difficulty",
+        "type": "string",
+        "description": "Difficulty level: beginner, intermediate, advanced",
+        "required": false
+      },
+      {
+        "name": "estimated_time",
+        "type": "number",
+        "description": "Estimated completion time in minutes (default: 30)",
+        "required": false
+      },
+      {
+        "name": "steps",
+        "type": "array",
+        "description": "Custom step names (auto-generated if omitted)",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "pb_validate",
+    "category": "PublishForge",
+    "description": "Validate release readiness across all publishing requirements. Runs checks on listing, media, docs, pricing, and technical categories and generates a readiness score.",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Session identifier for tracking",
+        "required": true
+      },
+      {
+        "name": "platform",
+        "type": "string",
+        "description": "Target platform: fab, unity_asset_store, steam, all (default: all)",
+        "required": false
+      },
+      {
+        "name": "check_types",
+        "type": "array",
+        "description": "Check categories: listing, media, docs, pricing, technical (all if omitted)",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": true,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "pb_version_bump",
+    "category": "PublishForge",
+    "description": "Plan a version number bump following semver conventions. Computes the new version and lists all files that need updating (.uplugin, package.json, Build.cs, etc).",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Session identifier for tracking",
+        "required": true
+      },
+      {
+        "name": "current_version",
+        "type": "string",
+        "description": "Current version string (e.g. 1.2.3)",
+        "required": true
+      },
+      {
+        "name": "bump_type",
+        "type": "string",
+        "description": "Bump type: major, minor, patch, pre_release",
+        "required": true
+      },
+      {
+        "name": "pre_release_tag",
+        "type": "string",
+        "description": "Pre-release tag: alpha, beta, rc (only for pre_release bump type)",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": true,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "pb_video_trailer_plan",
+    "category": "PublishForge",
+    "description": "Plan a product trailer or demo video with scene breakdown, timing, and production notes. Generates a scene list based on duration and style.",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Session identifier for tracking",
+        "required": true
+      },
+      {
+        "name": "duration_seconds",
+        "type": "number",
+        "description": "Target video duration in seconds (default: 60)",
+        "required": false
+      },
+      {
+        "name": "style",
+        "type": "string",
+        "description": "Video style: feature_walkthrough, cinematic, tutorial, comparison, montage",
+        "required": false
+      },
+      {
+        "name": "include_narration",
+        "type": "boolean",
+        "description": "Include narration/voiceover planning",
+        "required": false
+      },
+      {
+        "name": "include_music",
+        "type": "boolean",
+        "description": "Include background music planning (default: true)",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": true,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "pb_watermark_badge",
+    "category": "PublishForge",
+    "description": "Generate badge and watermark specifications for version labels, platform indicators, sale banners, and feature badges with size, font, and positioning.",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "Session identifier for tracking",
+        "required": true
+      },
+      {
+        "name": "badge_type",
+        "type": "string",
+        "description": "Badge type: version, platform, sale, new, update, featured",
+        "required": true
+      },
+      {
+        "name": "text",
+        "type": "string",
+        "description": "Custom badge text (auto-derived if omitted)",
+        "required": false
+      },
+      {
+        "name": "color",
+        "type": "string",
+        "description": "Badge color as hex (e.g. #FF5500)",
+        "required": false
+      },
+      {
+        "name": "position",
+        "type": "string",
+        "description": "Badge position: top_left, top_right, bottom_left, bottom_right",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": true,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  }
+]

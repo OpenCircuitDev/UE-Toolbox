@@ -1,0 +1,142 @@
+[
+  {
+    "name": "ax_colorblind",
+    "category": "Visual",
+    "description": "Setup colorblind modes: protanopia, deuteranopia, tritanopia with shader post-process and UI recoloring.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "AccessForge session identifier", "required": true },
+      { "name": "modes", "type": "array", "description": "Colorblind modes to support: protanopia, deuteranopia, tritanopia, achromatopsia", "required": true },
+      { "name": "affect_ui", "type": "boolean", "description": "Recolor UI elements (default true)", "required": false },
+      { "name": "affect_world", "type": "boolean", "description": "Apply post-process filter to world (default true)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "ax_font_scaling",
+    "category": "Visual",
+    "description": "Create font size scaling system with presets, per-widget overrides, and dynamic text fitting.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "AccessForge session identifier", "required": true },
+      { "name": "presets", "type": "array", "description": "Size presets: small, normal, large, extra_large", "required": false },
+      { "name": "min_size", "type": "number", "description": "Minimum font size in points (default 10)", "required": false },
+      { "name": "max_size", "type": "number", "description": "Maximum font size in points (default 36)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "ax_hud_scaling",
+    "category": "Visual",
+    "description": "Create HUD scaling system with per-element size adjustments and safe zone configuration.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "AccessForge session identifier", "required": true },
+      { "name": "min_scale", "type": "number", "description": "Minimum HUD scale (default 0.5)", "required": false },
+      { "name": "max_scale", "type": "number", "description": "Maximum HUD scale (default 2.0)", "required": false },
+      { "name": "safe_zone", "type": "boolean", "description": "Show safe zone adjustment (default true)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "ax_subtitles",
+    "category": "Visual",
+    "description": "Create subtitle system with speaker names, colors, background panels, and positioning options.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "AccessForge session identifier", "required": true },
+      { "name": "show_speaker", "type": "boolean", "description": "Show speaker name (default true)", "required": false },
+      { "name": "speaker_colors", "type": "boolean", "description": "Color-code by speaker (default true)", "required": false },
+      { "name": "background_opacity", "type": "number", "description": "Background panel opacity (0-1, default 0.7)", "required": false },
+      { "name": "max_lines", "type": "number", "description": "Maximum visible subtitle lines (default 3)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "ax_audio_cues",
+    "category": "Audio",
+    "description": "Add audio accessibility cues: directional indicators, spatial awareness pings, menu narration.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "AccessForge session identifier", "required": true },
+      { "name": "cue_types", "type": "array", "description": "Cue types: directional_indicator, spatial_ping, menu_narration, enemy_alert, item_proximity", "required": true },
+      { "name": "volume_scale", "type": "number", "description": "Cue volume relative to master (default 1.0)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "ax_screen_reader",
+    "category": "Audio",
+    "description": "Setup screen reader hooks for native OS accessibility: focus order, ARIA-like labels, live regions.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "AccessForge session identifier", "required": true },
+      { "name": "focus_order", "type": "array", "description": "Widget focus traversal order", "required": false },
+      { "name": "live_regions", "type": "array", "description": "Widgets that announce changes (like ARIA live regions)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "ax_text_to_speech",
+    "category": "Audio",
+    "description": "Setup text-to-speech for UI elements, chat messages, and menu navigation.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "AccessForge session identifier", "required": true },
+      { "name": "tts_targets", "type": "array", "description": "What to read: menus, tooltips, chat, notifications, quest_text", "required": true },
+      { "name": "voice", "type": "string", "description": "TTS voice preset: default, male, female, child", "required": false },
+      { "name": "speed", "type": "number", "description": "Speech rate multiplier (default 1.0)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "ax_input_remap",
+    "category": "Controls",
+    "description": "Generate input remapping UI allowing players to rebind all controls with conflict detection.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "AccessForge session identifier", "required": true },
+      { "name": "default_preset", "type": "string", "description": "Default preset: standard, left_handed, one_handed, custom", "required": false },
+      { "name": "allow_duplicates", "type": "boolean", "description": "Allow same key bound to multiple actions", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "ax_localization_setup",
+    "category": "Localization",
+    "description": "Setup localization system with target languages, string table generation, and font fallbacks.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "AccessForge session identifier", "required": true },
+      { "name": "languages", "type": "array", "description": "Target language codes: en, es, fr, de, ja, ko, zh, pt, ru, ar", "required": true },
+      { "name": "default_language", "type": "string", "description": "Default/fallback language (default en)", "required": false },
+      { "name": "rtl_support", "type": "boolean", "description": "Support right-to-left languages (Arabic, Hebrew)", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "ax_csv_import",
+    "category": "Localization",
+    "description": "Import localization strings from CSV with column mapping, encoding detection, and merge strategy.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "AccessForge session identifier", "required": true },
+      { "name": "csv_path", "type": "string", "description": "Path to CSV file", "required": true },
+      { "name": "key_column", "type": "string", "description": "Column name for string key", "required": true },
+      { "name": "merge_strategy", "type": "string", "description": "Strategy: overwrite, skip_existing, merge_new_only", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "ax_string_replace",
+    "category": "Localization",
+    "description": "Batch replace placeholder strings with localized versions across all string tables.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "AccessForge session identifier", "required": true },
+      { "name": "language", "type": "string", "description": "Target language code", "required": true },
+      { "name": "replacements", "type": "object", "description": "Map of key to localized string", "required": true }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  },
+  {
+    "name": "ax_audit_report",
+    "category": "System",
+    "description": "Generate accessibility audit report checking contrast ratios, text sizes, input requirements, and WCAG compliance.",
+    "parameters": [
+      { "name": "session_id", "type": "string", "description": "AccessForge session identifier", "required": true },
+      { "name": "wcag_level", "type": "string", "description": "Target WCAG level: A, AA, AAA", "required": false },
+      { "name": "check_areas", "type": "array", "description": "Areas to audit: contrast, text_size, input, audio, motion, cognitive", "required": false }
+    ],
+    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+  }
+]
