@@ -4,238 +4,1011 @@
     "category": "Editor Automation",
     "description": "Audit project assets for issues: missing references, unused assets, oversized textures, duplicate materials, orphaned files, naming violations.",
     "parameters": [
-      { "name": "audit_types", "type": "string", "description": "Comma-separated audit types: missing_references, unused_assets, oversized_textures, duplicate_materials, orphaned_files, naming_violations", "required": true },
-      { "name": "directory", "type": "string", "description": "Root directory to audit (default /Game/)", "required": false },
-      { "name": "naming_convention", "type": "string", "description": "Naming convention regex (e.g., '^(SM|SK|T|M|BP)_[A-Z].*')", "required": false }
+      {
+        "name": "audit_types",
+        "type": "string",
+        "description": "Comma-separated audit types: missing_references, unused_assets, oversized_textures, duplicate_materials, orphaned_files, naming_violations",
+        "required": true
+      },
+      {
+        "name": "directory",
+        "type": "string",
+        "description": "Root directory to audit (default /Game/)",
+        "required": false
+      },
+      {
+        "name": "naming_convention",
+        "type": "string",
+        "description": "Naming convention regex (e.g., '^(SM|SK|T|M|BP)_[A-Z].*')",
+        "required": false
+      }
     ],
-    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
   },
   {
     "name": "at_batch_rename",
     "category": "Editor Automation",
     "description": "Batch rename assets using regex pattern matching with capture group support. Preview mode shows changes without applying them.",
     "parameters": [
-      { "name": "directory", "type": "string", "description": "Directory containing assets to rename", "required": true },
-      { "name": "pattern", "type": "string", "description": "Regex pattern to match asset names", "required": true },
-      { "name": "replacement", "type": "string", "description": "Replacement string (supports $1, $2 capture groups)", "required": true },
-      { "name": "asset_types", "type": "string", "description": "Comma-separated asset type filter (e.g., StaticMesh, Texture2D)", "required": false },
-      { "name": "preview_only", "type": "boolean", "description": "Only preview changes without applying (default true)", "required": false }
+      {
+        "name": "directory",
+        "type": "string",
+        "description": "Directory containing assets to rename",
+        "required": true
+      },
+      {
+        "name": "pattern",
+        "type": "string",
+        "description": "Regex pattern to match asset names",
+        "required": true
+      },
+      {
+        "name": "replacement",
+        "type": "string",
+        "description": "Replacement string (supports $1, $2 capture groups)",
+        "required": true
+      },
+      {
+        "name": "asset_types",
+        "type": "string",
+        "description": "Comma-separated asset type filter (e.g., StaticMesh, Texture2D)",
+        "required": false
+      },
+      {
+        "name": "preview_only",
+        "type": "boolean",
+        "description": "Only preview changes without applying (default true)",
+        "required": false
+      }
     ],
-    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
   },
   {
     "name": "at_blueprint_compile",
     "category": "Editor Automation",
     "description": "Compile Blueprints programmatically. Target all Blueprints, a specific one, or all in a directory.",
     "parameters": [
-      { "name": "target", "type": "string", "description": "Compile target: all, specific_blueprint, directory", "required": true },
-      { "name": "blueprint_path", "type": "string", "description": "Asset path of a specific blueprint (required if target=specific_blueprint)", "required": false },
-      { "name": "directory", "type": "string", "description": "Directory to scan (required if target=directory, default /Game/)", "required": false },
-      { "name": "report_warnings", "type": "boolean", "description": "Include warnings in the report (default true)", "required": false }
+      {
+        "name": "target",
+        "type": "string",
+        "description": "Compile target: all, specific_blueprint, directory",
+        "required": true
+      },
+      {
+        "name": "blueprint_path",
+        "type": "string",
+        "description": "Asset path of a specific blueprint (required if target=specific_blueprint)",
+        "required": false
+      },
+      {
+        "name": "directory",
+        "type": "string",
+        "description": "Directory to scan (required if target=directory, default /Game/)",
+        "required": false
+      },
+      {
+        "name": "report_warnings",
+        "type": "boolean",
+        "description": "Include warnings in the report (default true)",
+        "required": false
+      }
     ],
-    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "at_build_and_restart",
+    "category": "CI/CD Pipeline",
+    "description": "Build the project plugin and hot-restart the editor. Combines packaging with automatic editor reload for rapid iteration.",
+    "parameters": [
+      {
+        "name": "plugin_name",
+        "type": "string",
+        "description": "Name of the plugin to build",
+        "required": true
+      },
+      {
+        "name": "configuration",
+        "type": "string",
+        "description": "Build configuration: development, shipping, debug (default: development)",
+        "required": false
+      },
+      {
+        "name": "platform",
+        "type": "string",
+        "description": "Target platform: win64, mac, linux (default: win64)",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
   },
   {
     "name": "at_build_project",
     "category": "CI/CD Pipeline",
     "description": "Trigger a project build/cook for a target platform and configuration. Tracks build progress and reports errors.",
     "parameters": [
-      { "name": "platform", "type": "string", "description": "Target platform: win64, mac, linux, android, ios, xbox, ps5, switch", "required": true },
-      { "name": "configuration", "type": "string", "description": "Build configuration: development, shipping, debug", "required": true },
-      { "name": "cook_maps", "type": "string", "description": "Comma-separated list of maps to cook (optional, default: all)", "required": false },
-      { "name": "compress_content", "type": "boolean", "description": "Enable content compression (default true)", "required": false }
+      {
+        "name": "platform",
+        "type": "string",
+        "description": "Target platform: win64, mac, linux, android, ios, xbox, ps5, switch",
+        "required": true
+      },
+      {
+        "name": "configuration",
+        "type": "string",
+        "description": "Build configuration: development, shipping, debug",
+        "required": true
+      },
+      {
+        "name": "cook_maps",
+        "type": "string",
+        "description": "Comma-separated list of maps to cook (optional, default: all)",
+        "required": false
+      },
+      {
+        "name": "compress_content",
+        "type": "boolean",
+        "description": "Enable content compression (default true)",
+        "required": false
+      }
     ],
-    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
   },
   {
     "name": "at_deploy_build",
     "category": "CI/CD Pipeline",
     "description": "Deploy a build to a target destination: local device, network share, Steam depot, Fab upload, or custom URL.",
     "parameters": [
-      { "name": "build_path", "type": "string", "description": "Path to the build output directory", "required": true },
-      { "name": "target", "type": "string", "description": "Deploy target: local_device, network_share, steam_depot, fab_upload, custom_url", "required": true },
-      { "name": "target_path", "type": "string", "description": "Target path or URL for deployment", "required": false },
-      { "name": "credentials_key", "type": "string", "description": "Credentials key name for store uploads (optional)", "required": false }
+      {
+        "name": "build_path",
+        "type": "string",
+        "description": "Path to the build output directory",
+        "required": true
+      },
+      {
+        "name": "target",
+        "type": "string",
+        "description": "Deploy target: local_device, network_share, steam_depot, fab_upload, custom_url",
+        "required": true
+      },
+      {
+        "name": "target_path",
+        "type": "string",
+        "description": "Target path or URL for deployment",
+        "required": false
+      },
+      {
+        "name": "credentials_key",
+        "type": "string",
+        "description": "Credentials key name for store uploads (optional)",
+        "required": false
+      }
     ],
-    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
   },
   {
     "name": "at_editor_command",
     "category": "Editor Automation",
     "description": "Execute Unreal Editor console commands programmatically. Validates against a blocked commands list for safety.",
     "parameters": [
-      { "name": "command", "type": "string", "description": "Console command to execute", "required": true },
-      { "name": "wait_for_completion", "type": "boolean", "description": "Wait for command to complete before returning (default true)", "required": false }
+      {
+        "name": "command",
+        "type": "string",
+        "description": "Console command to execute",
+        "required": true
+      },
+      {
+        "name": "wait_for_completion",
+        "type": "boolean",
+        "description": "Wait for command to complete before returning (default true)",
+        "required": false
+      }
     ],
-    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
   },
   {
     "name": "at_editor_scripting",
     "category": "Editor Automation",
     "description": "Execute Python or Blueprint editor utility scripts in a sandboxed environment with parameter passing.",
     "parameters": [
-      { "name": "script_type", "type": "string", "description": "Script type: python, blueprint_utility", "required": true },
-      { "name": "script_content", "type": "string", "description": "Inline script content to execute (or use script_path)", "required": false },
-      { "name": "script_path", "type": "string", "description": "Path to script file on disk (or use script_content)", "required": false },
-      { "name": "parameters", "type": "string", "description": "JSON-encoded parameter map passed to script", "required": false }
+      {
+        "name": "script_type",
+        "type": "string",
+        "description": "Script type: python, blueprint_utility",
+        "required": true
+      },
+      {
+        "name": "script_content",
+        "type": "string",
+        "description": "Inline script content to execute (or use script_path)",
+        "required": false
+      },
+      {
+        "name": "script_path",
+        "type": "string",
+        "description": "Path to script file on disk (or use script_content)",
+        "required": false
+      },
+      {
+        "name": "parameters",
+        "type": "string",
+        "description": "JSON-encoded parameter map passed to script",
+        "required": false
+      }
     ],
-    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
   },
   {
     "name": "at_level_validate",
     "category": "Editor Automation",
     "description": "Validate a level for common issues: lighting build, navigation, collision, streaming volumes, performance, and blueprint errors.",
     "parameters": [
-      { "name": "level_path", "type": "string", "description": "Level asset path (default: current open level)", "required": false },
-      { "name": "checks", "type": "string", "description": "Comma-separated checks: lighting_build, navigation, collision, streaming, performance, blueprints (default: all)", "required": false }
+      {
+        "name": "level_path",
+        "type": "string",
+        "description": "Level asset path (default: current open level)",
+        "required": false
+      },
+      {
+        "name": "checks",
+        "type": "string",
+        "description": "Comma-separated checks: lighting_build, navigation, collision, streaming, performance, blueprints (default: all)",
+        "required": false
+      }
     ],
-    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
   },
   {
     "name": "at_package_plugin",
     "category": "CI/CD Pipeline",
     "description": "Package a plugin for distribution. Builds for specified platforms, optionally includes source, and outputs to a target directory.",
     "parameters": [
-      { "name": "plugin_name", "type": "string", "description": "Name of the plugin to package", "required": true },
-      { "name": "target_platforms", "type": "string", "description": "Comma-separated target platforms (e.g., win64,mac,linux)", "required": true },
-      { "name": "include_source", "type": "boolean", "description": "Include source code in the package (default false)", "required": false },
-      { "name": "output_directory", "type": "string", "description": "Output directory for the packaged plugin", "required": true },
-      { "name": "version_string", "type": "string", "description": "Version string for the package (e.g., 1.0.0)", "required": false }
+      {
+        "name": "plugin_name",
+        "type": "string",
+        "description": "Name of the plugin to package",
+        "required": true
+      },
+      {
+        "name": "target_platforms",
+        "type": "string",
+        "description": "Comma-separated target platforms (e.g., win64,mac,linux)",
+        "required": true
+      },
+      {
+        "name": "include_source",
+        "type": "boolean",
+        "description": "Include source code in the package (default false)",
+        "required": false
+      },
+      {
+        "name": "output_directory",
+        "type": "string",
+        "description": "Output directory for the packaged plugin",
+        "required": true
+      },
+      {
+        "name": "version_string",
+        "type": "string",
+        "description": "Version string for the package (e.g., 1.0.0)",
+        "required": false
+      }
     ],
-    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
   },
   {
     "name": "at_pie_actor_control",
     "category": "PIE Control",
     "description": "Control actors during a PIE session. Move, rotate, scale, spawn, destroy, set properties, or call functions on actors.",
     "parameters": [
-      { "name": "session_id", "type": "string", "description": "PIE session identifier", "required": true },
-      { "name": "actor_name", "type": "string", "description": "Actor name or label to target (or use actor_class)", "required": false },
-      { "name": "actor_class", "type": "string", "description": "Actor class to target (used if actor_name not specified)", "required": false },
-      { "name": "action", "type": "string", "description": "Action: move, rotate, scale, destroy, spawn, set_property, call_function", "required": true },
-      { "name": "location", "type": "string", "description": "Location as 'x,y,z' for move/spawn actions", "required": false },
-      { "name": "rotation", "type": "string", "description": "Rotation as 'pitch,yaw,roll' for rotate action", "required": false },
-      { "name": "scale", "type": "string", "description": "Scale as 'x,y,z' for scale action", "required": false },
-      { "name": "property_name", "type": "string", "description": "Property name for set_property action", "required": false },
-      { "name": "property_value", "type": "string", "description": "Property value for set_property action", "required": false },
-      { "name": "function_name", "type": "string", "description": "Function name for call_function action", "required": false },
-      { "name": "function_args", "type": "string", "description": "JSON-encoded function arguments for call_function", "required": false }
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "PIE session identifier",
+        "required": true
+      },
+      {
+        "name": "actor_name",
+        "type": "string",
+        "description": "Actor name or label to target (or use actor_class)",
+        "required": false
+      },
+      {
+        "name": "actor_class",
+        "type": "string",
+        "description": "Actor class to target (used if actor_name not specified)",
+        "required": false
+      },
+      {
+        "name": "action",
+        "type": "string",
+        "description": "Action: move, rotate, scale, destroy, spawn, set_property, call_function",
+        "required": true
+      },
+      {
+        "name": "location",
+        "type": "string",
+        "description": "Location as 'x,y,z' for move/spawn actions",
+        "required": false
+      },
+      {
+        "name": "rotation",
+        "type": "string",
+        "description": "Rotation as 'pitch,yaw,roll' for rotate action",
+        "required": false
+      },
+      {
+        "name": "scale",
+        "type": "string",
+        "description": "Scale as 'x,y,z' for scale action",
+        "required": false
+      },
+      {
+        "name": "property_name",
+        "type": "string",
+        "description": "Property name for set_property action",
+        "required": false
+      },
+      {
+        "name": "property_value",
+        "type": "string",
+        "description": "Property value for set_property action",
+        "required": false
+      },
+      {
+        "name": "function_name",
+        "type": "string",
+        "description": "Function name for call_function action",
+        "required": false
+      },
+      {
+        "name": "function_args",
+        "type": "string",
+        "description": "JSON-encoded function arguments for call_function",
+        "required": false
+      }
     ],
-    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
   },
   {
     "name": "at_pie_camera_control",
     "category": "PIE Control",
-    "description": "Control the viewport camera during PIE. Move to location, look at target, orbit, follow actor, free cam, or cinematic path.",
+    "description": "Control the viewport camera during PIE. Moves the actual editor viewport camera via FLevelEditorViewportClient. Actions: move_to (set location), look_at (face target), orbit (circle around actor at radius), follow_actor (track actor movement), free_cam, cinematic_path.",
     "parameters": [
-      { "name": "session_id", "type": "string", "description": "PIE session identifier", "required": true },
-      { "name": "action", "type": "string", "description": "Camera action: move_to, look_at, orbit, follow_actor, free_cam, cinematic_path", "required": true },
-      { "name": "target", "type": "string", "description": "Target: 'x,y,z' location, actor name, or path name depending on action", "required": false },
-      { "name": "transition_time", "type": "number", "description": "Transition time in seconds (default 0 for instant)", "required": false },
-      { "name": "easing", "type": "string", "description": "Easing function: linear, ease_in, ease_out, ease_in_out (default linear)", "required": false }
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "PIE session identifier",
+        "required": true
+      },
+      {
+        "name": "action",
+        "type": "string",
+        "description": "Camera action: move_to, look_at, orbit, follow_actor, free_cam, cinematic_path",
+        "required": true
+      },
+      {
+        "name": "target",
+        "type": "string",
+        "description": "Target: 'x,y,z' location, actor name, or path name depending on action",
+        "required": false
+      },
+      {
+        "name": "transition_time",
+        "type": "number",
+        "description": "Transition time in seconds (default 0 for instant)",
+        "required": false
+      },
+      {
+        "name": "easing",
+        "type": "string",
+        "description": "Easing function: linear, ease_in, ease_out, ease_in_out (default linear)",
+        "required": false
+      }
     ],
-    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
   },
   {
     "name": "at_pie_capture",
     "category": "PIE Control",
-    "description": "Capture screenshots or video during a PIE session. Supports PNG, JPG, EXR for screenshots and MP4 for video.",
+    "description": "Capture screenshots or video during a PIE session. Actually writes files to disk using FScreenShotRequest and ImageWrapper. Supports PNG, JPG, EXR for screenshots and MP4 for video. Files saved to Saved/Screenshots/ or Saved/VideoCaptures/.",
     "parameters": [
-      { "name": "session_id", "type": "string", "description": "PIE session identifier", "required": true },
-      { "name": "capture_type", "type": "string", "description": "Capture type: screenshot, video_start, video_stop", "required": true },
-      { "name": "resolution", "type": "string", "description": "Resolution: 720p, 1080p, 4k (default 1080p)", "required": false },
-      { "name": "format", "type": "string", "description": "Output format: png, jpg, exr for screenshots; mp4 for video (default png)", "required": false },
-      { "name": "include_ui", "type": "boolean", "description": "Include UI overlay in capture (default false)", "required": false },
-      { "name": "output_path", "type": "string", "description": "Output file path (default: project Saved/Screenshots/)", "required": false }
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "PIE session identifier",
+        "required": true
+      },
+      {
+        "name": "capture_type",
+        "type": "string",
+        "description": "Capture type: screenshot, video_start, video_stop",
+        "required": true
+      },
+      {
+        "name": "resolution",
+        "type": "string",
+        "description": "Resolution: 720p, 1080p, 4k (default 1080p)",
+        "required": false
+      },
+      {
+        "name": "format",
+        "type": "string",
+        "description": "Output format: png, jpg, exr for screenshots; mp4 for video (default png)",
+        "required": false
+      },
+      {
+        "name": "include_ui",
+        "type": "boolean",
+        "description": "Include UI overlay in capture (default false)",
+        "required": false
+      },
+      {
+        "name": "output_path",
+        "type": "string",
+        "description": "Output file path (default: project Saved/Screenshots/)",
+        "required": false
+      }
     ],
-    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+    "annotations": {
+      "readOnly": true,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "at_pie_capture_at_frames",
+    "category": "PIE Control",
+    "description": "Capture screenshots at specific frame numbers during a PIE session. Useful for frame-perfect regression testing and visual validation.",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "PIE session identifier",
+        "required": true
+      },
+      {
+        "name": "frame_numbers",
+        "type": "string",
+        "description": "Comma-separated frame numbers to capture (e.g., 0,15,30,60)",
+        "required": true
+      },
+      {
+        "name": "format",
+        "type": "string",
+        "description": "Output format: png, jpg, exr (default png)",
+        "required": false
+      },
+      {
+        "name": "output_directory",
+        "type": "string",
+        "description": "Directory for captured frames (default: Saved/Screenshots/FrameCaptures/)",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
   },
   {
     "name": "at_pie_metrics",
     "category": "PIE Control",
-    "description": "Get real-time performance metrics from the active PIE session. FPS, draw calls, memory, GPU time, thread stats.",
+    "description": "Get real-time performance metrics from the active PIE session. Reads actual engine counters: FPS from FApp::GetDeltaTime(), frame time, draw calls from GNumDrawCallsRHI, triangle count, memory from FPlatformMemory::GetStats(), game thread time, render thread time, physics time.",
     "parameters": [
-      { "name": "session_id", "type": "string", "description": "PIE session identifier", "required": true },
-      { "name": "metrics", "type": "string", "description": "Comma-separated metrics: fps, frame_time, draw_calls, triangles, memory, gpu_time, game_thread, render_thread, physics (default: all)", "required": false }
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "PIE session identifier",
+        "required": true
+      },
+      {
+        "name": "metrics",
+        "type": "string",
+        "description": "Comma-separated metrics: fps, frame_time, draw_calls, triangles, memory, gpu_time, game_thread, render_thread, physics (default: all)",
+        "required": false
+      }
     ],
-    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+    "annotations": {
+      "readOnly": true,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "at_pie_multi_capture",
+    "category": "PIE Control",
+    "description": "Multi-angle diagnostic capture around a target actor in PIE. Captures 8 cardinal angles (front, front-right, right, back-right, back, back-left, left, front-left) with annotated JSON metadata including actor transforms, component lists, and mesh information. Designed for Vision agent visual analysis and object identification.",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "PIE session identifier",
+        "required": true
+      },
+      {
+        "name": "target_actor",
+        "type": "string",
+        "description": "Name or tag of the target actor to orbit around",
+        "required": true
+      },
+      {
+        "name": "radius",
+        "type": "number",
+        "description": "Orbit radius in cm (default: 300)",
+        "required": false
+      },
+      {
+        "name": "height_offset",
+        "type": "number",
+        "description": "Camera height offset in cm (default: 50)",
+        "required": false
+      },
+      {
+        "name": "format",
+        "type": "string",
+        "description": "Output format: png, jpg (default jpg)",
+        "required": false
+      },
+      {
+        "name": "resolution",
+        "type": "string",
+        "description": "Capture resolution: 720p, 1080p, 4k (default 1080p)",
+        "required": false
+      },
+      {
+        "name": "output_directory",
+        "type": "string",
+        "description": "Directory for captures (default: Saved/Screenshots/MultiAngle/)",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": true,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "at_pie_record_inputs",
+    "category": "PIE Control",
+    "description": "Record player input sequences during a PIE session for later replay and regression testing.",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "PIE session identifier",
+        "required": true
+      },
+      {
+        "name": "duration",
+        "type": "number",
+        "description": "Recording duration in seconds (default: 30)",
+        "required": false
+      },
+      {
+        "name": "output_path",
+        "type": "string",
+        "description": "Path to save input recording (default: Saved/InputRecordings/)",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "at_pie_replay_inputs",
+    "category": "PIE Control",
+    "description": "Replay a previously recorded input sequence in a PIE session. Useful for deterministic regression testing.",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "PIE session identifier",
+        "required": true
+      },
+      {
+        "name": "recording_path",
+        "type": "string",
+        "description": "Path to the input recording file",
+        "required": true
+      },
+      {
+        "name": "playback_speed",
+        "type": "number",
+        "description": "Playback speed multiplier (default: 1.0)",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
   },
   {
     "name": "at_pie_start",
     "category": "PIE Control",
     "description": "Start a Play-In-Editor session programmatically. Supports PIE, Simulate, Standalone, and Mobile Preview modes.",
     "parameters": [
-      { "name": "mode", "type": "string", "description": "Play mode: pie, simulate, standalone, mobile_preview", "required": true },
-      { "name": "map_name", "type": "string", "description": "Map to load (default: current level)", "required": false },
-      { "name": "player_count", "type": "number", "description": "Number of players for multiplayer PIE (1-4, default 1)", "required": false },
-      { "name": "start_location", "type": "string", "description": "Start location as 'x,y,z' coordinates (optional)", "required": false }
+      {
+        "name": "mode",
+        "type": "string",
+        "description": "Play mode: pie, simulate, standalone, mobile_preview",
+        "required": true
+      },
+      {
+        "name": "map_name",
+        "type": "string",
+        "description": "Map to load (default: current level)",
+        "required": false
+      },
+      {
+        "name": "player_count",
+        "type": "number",
+        "description": "Number of players for multiplayer PIE (1-4, default 1)",
+        "required": false
+      },
+      {
+        "name": "start_location",
+        "type": "string",
+        "description": "Start location as 'x,y,z' coordinates (optional)",
+        "required": false
+      }
     ],
-    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
   },
   {
     "name": "at_pie_stop",
     "category": "PIE Control",
     "description": "Stop the current Play-In-Editor session. Optionally save the world state before stopping.",
     "parameters": [
-      { "name": "session_id", "type": "string", "description": "PIE session identifier (optional, stops active session)", "required": false },
-      { "name": "save_world_state", "type": "boolean", "description": "Save world state before stopping (default false)", "required": false }
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "PIE session identifier (optional, stops active session)",
+        "required": false
+      },
+      {
+        "name": "save_world_state",
+        "type": "boolean",
+        "description": "Save world state before stopping (default false)",
+        "required": false
+      }
     ],
-    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "at_pie_verify_animation",
+    "category": "PIE Control",
+    "description": "Verify animation bone transforms and slot weights in a PIE session. Compares runtime bone positions against reference poses and validates montage slot bindings.",
+    "parameters": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "description": "PIE session identifier",
+        "required": true
+      },
+      {
+        "name": "target_actor",
+        "type": "string",
+        "description": "Skeletal mesh actor to verify",
+        "required": true
+      },
+      {
+        "name": "reference_pose",
+        "type": "string",
+        "description": "Reference pose asset path for comparison (optional)",
+        "required": false
+      },
+      {
+        "name": "check_slots",
+        "type": "boolean",
+        "description": "Verify montage slot bindings (default true)",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": true,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
   },
   {
     "name": "at_run_tests",
     "category": "CI/CD Pipeline",
     "description": "Run automated tests (unit, functional, performance). Filter by category or specific test name with timeout support.",
     "parameters": [
-      { "name": "test_filter", "type": "string", "description": "Test filter: all, unit, functional, performance, or specific test name", "required": true },
-      { "name": "timeout_seconds", "type": "number", "description": "Timeout in seconds (default 300)", "required": false },
-      { "name": "verbose", "type": "boolean", "description": "Verbose output with per-test details (default false)", "required": false }
+      {
+        "name": "test_filter",
+        "type": "string",
+        "description": "Test filter: all, unit, functional, performance, or specific test name",
+        "required": true
+      },
+      {
+        "name": "timeout_seconds",
+        "type": "number",
+        "description": "Timeout in seconds (default 300)",
+        "required": false
+      },
+      {
+        "name": "verbose",
+        "type": "boolean",
+        "description": "Verbose output with per-test details (default false)",
+        "required": false
+      }
     ],
-    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "at_test_list",
+    "category": "CI/CD Pipeline",
+    "description": "List available automated tests with filtering by category, module, or name pattern.",
+    "parameters": [
+      {
+        "name": "filter",
+        "type": "string",
+        "description": "Filter string for test names (optional)",
+        "required": false
+      },
+      {
+        "name": "category",
+        "type": "string",
+        "description": "Test category: unit, functional, performance, smoke (default: all)",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": true,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
+  },
+  {
+    "name": "at_test_log",
+    "category": "CI/CD Pipeline",
+    "description": "Retrieve and filter test execution logs. Supports historical lookup and real-time tailing.",
+    "parameters": [
+      {
+        "name": "test_name",
+        "type": "string",
+        "description": "Specific test name to retrieve logs for (optional)",
+        "required": false
+      },
+      {
+        "name": "run_id",
+        "type": "string",
+        "description": "Specific test run identifier (optional)",
+        "required": false
+      },
+      {
+        "name": "lines",
+        "type": "number",
+        "description": "Number of log lines to retrieve (default: 100)",
+        "required": false
+      }
+    ],
+    "annotations": {
+      "readOnly": true,
+      "destructive": false,
+      "idempotent": true,
+      "openWorld": false
+    }
   },
   {
     "name": "at_workflow_create",
     "category": "Workflow",
     "description": "Create a multi-step automation workflow with dependency chains, failure policies, and reusable variables.",
     "parameters": [
-      { "name": "name", "type": "string", "description": "Workflow name", "required": true },
-      { "name": "description", "type": "string", "description": "Workflow description", "required": false },
-      { "name": "steps", "type": "string", "description": "JSON array of steps: [{tool_name, parameters, depends_on[], on_failure}]", "required": true },
-      { "name": "variables", "type": "string", "description": "JSON object of reusable variables referenced in step parameters", "required": false }
+      {
+        "name": "name",
+        "type": "string",
+        "description": "Workflow name",
+        "required": true
+      },
+      {
+        "name": "description",
+        "type": "string",
+        "description": "Workflow description",
+        "required": false
+      },
+      {
+        "name": "steps",
+        "type": "string",
+        "description": "JSON array of steps: [{tool_name, parameters, depends_on[], on_failure}]",
+        "required": true
+      },
+      {
+        "name": "variables",
+        "type": "string",
+        "description": "JSON object of reusable variables referenced in step parameters",
+        "required": false
+      }
     ],
-    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
   },
   {
     "name": "at_workflow_execute",
     "category": "Workflow",
     "description": "Execute a saved automation workflow. Supports dry-run mode and variable overrides.",
     "parameters": [
-      { "name": "workflow_id", "type": "string", "description": "Workflow identifier to execute", "required": true },
-      { "name": "dry_run", "type": "boolean", "description": "Simulate execution without running tools (default false)", "required": false },
-      { "name": "override_variables", "type": "string", "description": "JSON object of variable overrides for this execution", "required": false }
+      {
+        "name": "workflow_id",
+        "type": "string",
+        "description": "Workflow identifier to execute",
+        "required": true
+      },
+      {
+        "name": "dry_run",
+        "type": "boolean",
+        "description": "Simulate execution without running tools (default false)",
+        "required": false
+      },
+      {
+        "name": "override_variables",
+        "type": "string",
+        "description": "JSON object of variable overrides for this execution",
+        "required": false
+      }
     ],
-    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
   },
   {
     "name": "at_workflow_list",
     "category": "Workflow",
     "description": "List saved automation workflows with filtering and sorting options.",
     "parameters": [
-      { "name": "filter", "type": "string", "description": "Search filter string (optional)", "required": false },
-      { "name": "sort_by", "type": "string", "description": "Sort by: name, created, last_run (default name)", "required": false }
+      {
+        "name": "filter",
+        "type": "string",
+        "description": "Search filter string (optional)",
+        "required": false
+      },
+      {
+        "name": "sort_by",
+        "type": "string",
+        "description": "Sort by: name, created, last_run (default name)",
+        "required": false
+      }
     ],
-    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
   },
   {
     "name": "at_workflow_schedule",
     "category": "Workflow",
     "description": "Schedule a workflow for recurring execution. Supports cron expressions, event triggers, and one-time scheduling.",
     "parameters": [
-      { "name": "workflow_id", "type": "string", "description": "Workflow identifier to schedule", "required": true },
-      { "name": "schedule_type", "type": "string", "description": "Schedule type: once, daily, on_build, on_commit, manual", "required": true },
-      { "name": "schedule_time", "type": "string", "description": "Cron expression or ISO 8601 datetime for 'once' type", "required": false },
-      { "name": "enabled", "type": "boolean", "description": "Enable the schedule immediately (default true)", "required": false }
+      {
+        "name": "workflow_id",
+        "type": "string",
+        "description": "Workflow identifier to schedule",
+        "required": true
+      },
+      {
+        "name": "schedule_type",
+        "type": "string",
+        "description": "Schedule type: once, daily, on_build, on_commit, manual",
+        "required": true
+      },
+      {
+        "name": "schedule_time",
+        "type": "string",
+        "description": "Cron expression or ISO 8601 datetime for 'once' type",
+        "required": false
+      },
+      {
+        "name": "enabled",
+        "type": "boolean",
+        "description": "Enable the schedule immediately (default true)",
+        "required": false
+      }
     ],
-    "annotations": { "readOnly": false, "destructive": false, "idempotent": false, "openWorld": false }
+    "annotations": {
+      "readOnly": false,
+      "destructive": false,
+      "idempotent": false,
+      "openWorld": false
+    }
   }
 ]

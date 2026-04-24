@@ -2,7 +2,7 @@
 
 **The open-source tool schema registry for AI-assisted game development.**
 
-927 structured tool definitions across 33 schema files â€” covering Blueprint automation, 3D generation, animation, simulation, multiplayer, combat, narrative, cinematics, AI intelligence, media generation, publishing, accessibility, localization, and more. Designed for Unreal Engine 5 and cross-engine workflows.
+927 structured tool definitions across 33 schema files — covering Blueprint automation, 3D generation, animation, simulation, multiplayer, combat, narrative, cinematics, AI intelligence, media generation, publishing, accessibility, localization, and more. Designed for Unreal Engine 5 and cross-engine workflows.
 
 These schemas power [BlueprintForge](https://blueprintforge.studio), but they're published here for anyone building AI-assisted game development tools.
 
@@ -51,7 +51,7 @@ These schemas power [BlueprintForge](https://blueprintforge.studio), but they're
 | `mediaforge-tools.json` | Media Generation | 31 | AI video, music, SFX generation, lip sync, ambient soundscapes |
 | `blenderforge-tools.json` | Blender Bridge | 8 | Blender MCP connection, mesh import/export, scene snapshots |
 | `hudplanning-tools.json` | HUD Prototyping | 24 | Canvas creation, widget placement, data binding, responsive layouts, theming |
-| `creative-suite-tools.json` | Creative Generation (Legacy) | 3 | 3D model, image, and audio generation â€” superseded by MediaForge and ForgeWorks |
+| `creative-suite-tools.json` | Creative Generation (Legacy) | 3 | 3D model, image, and audio generation — superseded by MediaForge and ForgeWorks |
 
 ### Publishing & Production
 
@@ -66,7 +66,7 @@ These schemas power [BlueprintForge](https://blueprintforge.studio), but they're
 | `gitforge-tools.json` | Version Control | 31 | Git operations, GitHub API, PRs, issues, releases, branch management |
 | `engineswap-tools.json` | Cross-Engine | 19 | UE5/Unity/Godot conversion, Blueprint-to-C#, Niagara-to-VFX Graph |
 
-**Total: 927 tool definitions** across 33 schema files.
+**Total: 935 tool definitions** across 33 schema files.
 
 ## Schema Format
 
@@ -111,25 +111,25 @@ Each file is a JSON array of tool objects:
 | `category` | string | Module or domain the tool belongs to |
 | `description` | string | What the tool does |
 | `parameters` | array | Input parameters with name, type, description, required flag, and optional default |
-| `annotations` | object | Behavioral metadata â€” readOnly, destructive, idempotent, openWorld |
+| `annotations` | object | Behavioral metadata — readOnly, destructive, idempotent, openWorld |
 
 ### Annotations
 
-- **readOnly** â€” Tool only reads data, never modifies state
-- **destructive** â€” Tool deletes or irreversibly modifies assets
-- **idempotent** â€” Running the tool twice with the same input produces the same result
-- **openWorld** â€” Tool interacts with external services (AI providers, network, etc.)
+- **readOnly** — Tool only reads data, never modifies state
+- **destructive** — Tool deletes or irreversibly modifies assets
+- **idempotent** — Running the tool twice with the same input produces the same result
+- **openWorld** — Tool interacts with external services (AI providers, network, etc.)
 
 ## Use Cases
 
-- **Build your own AI game dev assistant** â€” Use these schemas as the tool registry for any LLM-powered game development agent
-- **Train game-dev-specific models** â€” Structured data for fine-tuning models on UE5 automation tasks
-- **Create custom integrations** â€” Wire schemas into MCP servers, VS Code extensions, or CI/CD pipelines
-- **Cross-engine tooling** â€” The EngineSwap schemas document 505 API mappings between UE5, Unity, and Godot
+- **Build your own AI game dev assistant** — Use these schemas as the tool registry for any LLM-powered game development agent
+- **Train game-dev-specific models** — Structured data for fine-tuning models on UE5 automation tasks
+- **Create custom integrations** — Wire schemas into MCP servers, VS Code extensions, or CI/CD pipelines
+- **Cross-engine tooling** — The EngineSwap schemas document 505 API mappings between UE5, Unity, and Godot
 
 ## About BlueprintForge
 
-BlueprintForge is a free AI-powered plugin for Unreal Engine 5 with 75+ core tools at zero cost. It's part of the Forge Ecosystem â€” 27 addon modules, 10 studio suites, and 1,000+ tools per engine across UE5, Unity, and Blender.
+BlueprintForge is a free AI-powered plugin for Unreal Engine 5 with 75+ core tools at zero cost. It's part of the Forge Ecosystem — 27 addon modules, 10 studio suites, and 1,000+ tools per engine across UE5, Unity, and Blender.
 
 - Website: [blueprintforge.studio](https://blueprintforge.studio)
 - Fab Store: Coming soon
